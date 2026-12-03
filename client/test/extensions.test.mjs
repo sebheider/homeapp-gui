@@ -5,7 +5,7 @@ import {
   missingSettings, parseBridgeMessage, resolveWrite,
 } from '../src/lib/extensions.ts';
 import { addWidget, scalesContent, WIDGETS } from '../src/lib/widgets.ts';
-import { validateManifest } from '../../server/src/extensions.js';
+import { validateManifest } from '../../server/src/extensions/manifest.js';
 
 // the manifests the client works with are the ones the server cleaned
 const pool = validateManifest({
