@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.1.1] – 2026-12-03
 
 - Fix: web 9.7 crashed (`handleUpgrade() was called more than once`) as soon as a browser opened the HomeApp live connection, because web's own socket server takes every WebSocket upgrade. HomeApp now takes the upgrades of `/homeapp/ws` before web's socket server sees them.
 - Fix: inside web, HomeApp connects to ioBroker with the plain WebSocket protocol; web 9.7 refused the former socket.io connection (“No sid found from 127.0.0.1”), so no states arrived.
