@@ -75,20 +75,46 @@ export function createLivePush() {
 
 /**
  * Serves the WebSocket of `live` on the /ws path of `server`, with the same authentication as the REST API.
+ *
+ * The server may be shared: inside ioBroker.web, web's own socket server upgrades every request, whatever its
+ * path, and a second WebSocket server upgrading the same socket throws (which ends the web process). So the
+ * upgrades of `path` are taken out in `server.emit`, before any 'upgrade' listener sees them.
  * @param {{authorized: (header: string|undefined) => boolean, statusPayload: () => object, onRadarWatch: () => void}} opts
  *   `onRadarWatch` is called whenever a browser opens or leaves the radar page
+ * @returns {() => void} detaches the WebSocket from `server` again and closes all connections
  */
 export function attachLivePush(server, { wss }, { authorized, statusPayload, onRadarWatch, path = '/ws' }) {
-  const onUpgrade = (req, socket, head) => {
-    const requestUrl = new URL(req.url || '/', 'http://localhost');
-    if (requestUrl.pathname !== path) return;
+  const isLivePath = (req) => {
+    try {
+      return new URL(req.url || '/', 'http://localhost').pathname === path;
+    } catch {
+      return false;
+    }
+  };
+  const upgrade = (req, socket, head) => {
     if (!authorized(req) || foreignRequest(req.headers)) {
       socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
       return socket.destroy();
     }
-    wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws));
+    try {
+      wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws));
+    } catch {
+      socket.destroy();
+    }
   };
-  server.on('upgrade', onUpgrade);
+  let attached = true;
+  const originalEmit = server.emit;
+  const emit = function (event, ...args) {
+    if (attached && event === 'upgrade' && isLivePath(args[0])) {
+      upgrade(...args);
+      return true;
+    }
+    return originalEmit.call(this, event, ...args);
+  };
+  server.emit = emit;
+  // Node treats a request as an upgrade only while the server has an 'upgrade' listener
+  const keepUpgrades = () => {};
+  server.on('upgrade', keepUpgrades);
   wss.on('connection', (ws) => {
     ws.isAlive = true;
     ws.radarWatch = false;
@@ -126,7 +152,10 @@ export function attachLivePush(server, { wss }, { authorized, statusPayload, onR
     }
   }, HEARTBEAT_MS);
   return () => {
-    server.off('upgrade', onUpgrade);
+    attached = false;
+    // if someone wrapped emit after us, ours stays in their chain and just passes everything on
+    if (server.emit === emit) server.emit = originalEmit;
+    server.off('upgrade', keepUpgrades);
     clearInterval(heartbeat);
     for (const ws of wss.clients) ws.close();
     wss.close();

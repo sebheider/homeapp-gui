@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+- Fix: web 9.7 crashed (`handleUpgrade() was called more than once`) as soon as a browser opened the HomeApp live connection, because web's own socket server takes every WebSocket upgrade. HomeApp now takes the upgrades of `/homeapp/ws` before web's socket server sees them.
+- Fix: inside web, HomeApp connects to ioBroker with the plain WebSocket protocol; web 9.7 refused the former socket.io connection (“No sid found from 127.0.0.1”), so no states arrived.
+
 ## [1.1.0] – 2026-12-03
 
 - Adapter renamed from `homeapp-gui` to `homeapp` (npm package `iobroker.homeapp`, instance `homeapp.0`, URL `/homeapp/`), matching the project name ioBroker HomeApp. ioBroker installs it as a new adapter; a new instance copies the data of the old `homeapp-gui` instance on its first start. Bookmarks, kiosk URLs, webhooks and the Spotify redirect URI must be changed to `/homeapp/`.

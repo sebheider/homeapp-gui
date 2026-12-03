@@ -73,13 +73,13 @@ test('a host variable implies live mode and Surveillance Station', () => {
 test('adapter runtime defaults provide local ioBroker connection settings', () => {
   const key = Symbol.for('homeapp.environment');
   const previous = globalThis[key];
-  globalThis[key] = { IOBROKER_MODE: 'iobroker', IOBROKER_HOST: '127.0.0.1', IOBROKER_PORT: '8082', IOBROKER_PROTOCOL: 'socketio' };
+  globalThis[key] = { IOBROKER_MODE: 'iobroker', IOBROKER_HOST: '127.0.0.1', IOBROKER_PORT: '8082', IOBROKER_PROTOCOL: 'ws' };
   try {
     const sources = envSources();
     assert.equal(sources.get('iobroker.mode').value, 'iobroker');
     assert.equal(sources.get('iobroker.host').value, '127.0.0.1');
     assert.equal(sources.get('iobroker.port').value, 8082);
-    assert.equal(sources.get('iobroker.protocol').value, 'socketio');
+    assert.equal(sources.get('iobroker.protocol').value, 'ws');
   } finally {
     if (previous === undefined) delete globalThis[key];
     else globalThis[key] = previous;
