@@ -34,7 +34,7 @@ Requirements: js-controller 6.0.11+, Admin 7+, web 9.4.0+.
 3. In the instance settings, set **Web adapter instance** to the web instance serving the page (default `web.0`) and save; web loads the extension without a restart. The extension is mounted at `/homeapp-gui/`.
 4. Open the URL above. On first start, use **Settings → Connections** to enter an ioBroker user and password for the local web adapter connection. Give that account only the state access the dashboard needs. If web authentication is disabled, leave the credentials empty.
 
-The user guide with setup, kiosk, security and troubleshooting notes is available in [German](docs/de/README.md) and [English](docs/en/README.md). Short help is also shown on the **Help** tab of the instance settings and in the app under **Settings → Help**.
+The user guide with setup, kiosk, security and troubleshooting notes is available in [English](docs/en/README.md). Short help is also shown on the **Help** tab of the instance settings and in the app under **Settings → Help**.
 
 The adapter instance's data directory stores the app settings, history and installed modules. Use the web adapter's HTTPS and access-control settings for browser access; the app API and webhook tokens are served under the adapter path.
 
@@ -60,7 +60,7 @@ For frontend work, run the HomeApp server with `PORT=8099 node server/src/index.
 - `io-package.json` — adapter metadata and web-extension configuration
 - `kiosk-agent/` — optional Raspberry Pi wall-display agent
 - `admin/` — adapter icon (`homeapp-gui.svg` is the source) and instance settings page
-- `docs/de/`, `docs/en/` — user guide
+- `docs/en/` — English user guide (`docs/de/README.md` links to it)
 - `docs/MODULES.md` — external module format and SDK
 
 ## License and origin
