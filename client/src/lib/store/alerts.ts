@@ -1,6 +1,7 @@
 /** Notifications the user hid or still has to acknowledge. */
 import type { ActiveAlert } from '../types';
 
+/** localStorage key of the hidden notifications. */
 export const DISMISSED_KEY = 'dismissedAlerts';
 /** Hidden notifications from localStorage (tolerates missing / broken data). */
 export const loadDismissed = (): Record<string, number> => {

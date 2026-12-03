@@ -6,8 +6,10 @@
  */
 import type { Condition } from './weather';
 
+/** Part of the day that tints the backdrop (`data-daypart`, see styles/backdrop.css). */
 export type Daypart = 'dawn' | 'day' | 'dusk' | 'night';
 
+/** One minute in seconds (the sun times are epoch seconds). */
 const MIN = 60;
 
 /**
@@ -65,9 +67,11 @@ const TEMPERATURE_STOPS: readonly [number, [number, number, number]][] = [
   [23, [250, 204, 21]],
   [30, [249, 115, 22]],
 ];
+/** Colours of temperatures below 0 °C and from 30 °C. */
 export const FROST_COLOR = '#60a5fa';
 export const HEAT_COLOR = '#ef4444';
 
+/** `[r, g, b]` (0 … 255, may be fractional) -> "#rrggbb". */
 const hex = (rgb: number[]) => `#${rgb.map((c) => Math.round(c).toString(16).padStart(2, '0')).join('')}`;
 
 /** Look of a temperature (°C): `frost` below 0, `heat` from 30, otherwise `mild` with a colour interpolated along the stops. */
@@ -85,6 +89,7 @@ export function temperatureLook(t: number): TemperatureLook {
 /** Mood of the sun in the weather icon (°C): freezing from −5 °C downwards, sweating from 30 °C, otherwise mild. */
 export type SunMood = 'frost' | 'mild' | 'heat';
 
+/** Mood of the sun in the weather icon for an outside temperature (°C); unknown values are mild. */
 export function sunMood(t: number | null | undefined): SunMood {
   if (t == null || !Number.isFinite(t)) return 'mild';
   if (t <= -5) return 'frost';

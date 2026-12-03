@@ -1,3 +1,7 @@
+/**
+ * Vite configuration: React + Tailwind plugins. In development the API and the WebSocket are proxied to
+ * the local server (port 8099); the production base path is set by the build command (e.g. --base).
+ */
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
