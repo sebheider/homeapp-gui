@@ -30,7 +30,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'Werden meine Einstellungen gesichert?',
-    a: 'Einstellungen, Verlauf und Module liegen im Datenordner der Adapterinstanz (iobroker-data/homeapp-gui.0) und sind im ioBroker-Backup enthalten.',
+    a: 'Einstellungen, Verlauf und Module liegen im Datenordner der Adapterinstanz (iobroker-data/homeapp.0) und sind im ioBroker-Backup enthalten.',
   },
 ];
 

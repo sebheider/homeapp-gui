@@ -1,4 +1,4 @@
-![Logo](../../admin/homeapp-gui.png)
+![Logo](../../admin/homeapp.png)
 
 # ioBroker HomeApp – Help
 
@@ -46,19 +46,23 @@ https://github.com/sebheider/ioBroker-HomeApp/releases/latest/download/homeapp-r
 ```bash
 iobroker repo addset homeapp https://github.com/sebheider/ioBroker-HomeApp/releases/latest/download/homeapp-repository.json
 iobroker update
-iobroker add homeapp-gui
+iobroker add homeapp
 ```
 
 ### Directly from GitHub
 
-Without the repository, HomeApp can be installed from GitHub (no update notices): in Admin enable **expert mode**, open **Adapters**, click the **GitHub icon** (“Install from custom URL”), choose **Custom**, enter `https://github.com/sebheider/ioBroker-HomeApp` and click **Install** – the interface is built during installation, which can take a few minutes. Or run `npm install https://github.com/sebheider/ioBroker-HomeApp.git` and `iobroker add homeapp-gui` in `/opt/iobroker`. Adding the repository later enables updates for this installation too.
+Without the repository, HomeApp can be installed from GitHub (no update notices): in Admin enable **expert mode**, open **Adapters**, click the **GitHub icon** (“Install from custom URL”), choose **Custom**, enter `https://github.com/sebheider/ioBroker-HomeApp` and click **Install** – the interface is built during installation, which can take a few minutes. Or run `npm install https://github.com/sebheider/ioBroker-HomeApp.git` and `iobroker add homeapp` in `/opt/iobroker`. Adding the repository later enables updates for this installation too.
+
+### Switching from `homeapp-gui`
+
+Earlier versions were installed as adapter `homeapp-gui` (URL `/homeapp-gui/`). ioBroker treats the renamed adapter `homeapp` as a new adapter: install it and add an instance as described above. On its first start the new instance copies settings, history and modules from `iobroker-data/homeapp-gui.<n>` of the old instance with the same number. Then delete the old instance and run `iobroker del homeapp-gui`. Bookmarks, home-screen apps, kiosk URLs, webhooks and the Spotify redirect URI must use `/homeapp/` from now on.
 
 ## Updates
 
-Every release is published on npm as `iobroker.homeapp-gui` and listed in the HomeApp repository. When the repository is active, Admin shows a new version on **Adapters** with its release notes. Update there or with:
+Every release is published on npm as `iobroker.homeapp` and listed in the HomeApp repository. When the repository is active, Admin shows a new version on **Adapters** with its release notes. Update there or with:
 
 ```bash
-iobroker upgrade homeapp-gui
+iobroker upgrade homeapp
 ```
 
 The app shows “What's new” after an update. Settings, history and installed modules are kept.
@@ -69,14 +73,14 @@ js-controller can install updates automatically. It only uses the **first** acti
 
 1. In **System settings → Repositories** deactivate the other active repositories (e.g. **Stable**), activate `homeapp`, then activate the others again, so `homeapp` is first. Admin still shows updates from all active repositories; automatic updates then apply to HomeApp only.
 2. Enable **auto upgrade** for the `homeapp` repository in the same table and save.
-3. In the system settings, set the **default upgrade policy** – `patch` (bug fixes) or `minor` (new features); `major` may need manual steps and is not recommended. As only the first repository is used for automatic upgrades, the policy affects HomeApp only. (A policy in `system.adapter.homeapp-gui` itself is not used here, because each upgrade replaces that object from the new `io-package.json`.)
+3. In the system settings, set the **default upgrade policy** – `patch` (bug fixes) or `minor` (new features); `major` may need manual steps and is not recommended. As only the first repository is used for automatic upgrades, the policy affects HomeApp only. (A policy in `system.adapter.homeapp` itself is not used here, because each upgrade replaces that object from the new `io-package.json`.)
 
 `iobroker repo show` lists the active repositories in their order, whether auto upgrade is enabled and the default policy. js-controller checks for upgrades whenever the repository is refreshed and reports successful and failed upgrades as notifications.
 
 ## Setup
 
 1. In the instance settings select the **web adapter instance** (default `web.0`) and save. web loads HomeApp automatically.
-2. Open HomeApp at `http(s)://<ioBroker host>:<web port>/homeapp-gui/` – or use the **Open HomeApp** link in the instance list or the tile on web's start page.
+2. Open HomeApp at `http(s)://<ioBroker host>:<web port>/homeapp/` – or use the **Open HomeApp** link in the instance list or the tile on web's start page.
 3. Without a connection the app starts in **demo mode** with sample data.
 4. In the app, enter user and password of an ioBroker user under **Settings → Connections & access**. If web runs without authentication, leave the fields empty.
 5. Use **Settings → Devices** to discover devices, map states and assign rooms.
@@ -106,13 +110,13 @@ Optionally, the [kiosk agent](../../kiosk-agent/README.md) controls display, pre
 
 ## Data and backup
 
-Settings, history and installed modules are stored in the instance data folder (`iobroker-data/homeapp-gui.0`) and are included in the ioBroker backup.
+Settings, history and installed modules are stored in the instance data folder (`iobroker-data/homeapp.0`) and are included in the ioBroker backup.
 
 ## Troubleshooting
 
 | Problem | Solution |
 | --- | --- |
-| Page not found (404) | Is the right web instance selected and running? The state `homeapp-gui.0.info.extension` shows whether HomeApp has been loaded. |
+| Page not found (404) | Is the right web instance selected and running? The state `homeapp.0.info.extension` shows whether HomeApp has been loaded. |
 | No messages in the HomeApp log | HomeApp runs inside the web process – its messages appear in the log of the web instance. |
 | “Frontend nicht gebaut” (“frontend not built”) in the log | The installation was interrupted. Reinstall the adapter or run `npm run build` in the adapter folder. |
 | No live values | Check user, password and permissions under **Settings → Connections & access**. |

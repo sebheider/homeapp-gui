@@ -5,7 +5,7 @@ import { SEARCH_LIMIT, SpotifyError, spotifyMessage } from './api.js';
 import { ALL_ALLOWED } from './normalize.js';
 
 // Cover URLs are relative on purpose: the frontend always runs at the app's base path (hash routing), so they
-// resolve below the mount prefix inside ioBroker (/homeapp-gui/api/...) as well as at the root standalone.
+// resolve below the mount prefix inside ioBroker (/homeapp/api/...) as well as at the root standalone.
 const DEMO_COVER = (n) => `api/spotify/demo-cover/${n}`;
 
 /** Simulated catalogue (invented titles) for the demo mode. */

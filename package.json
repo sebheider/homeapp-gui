@@ -1,5 +1,5 @@
 {
-  "name": "iobroker.homeapp-gui",
+  "name": "iobroker.homeapp",
   "version": "1.0.0",
   "description": "Integrated smart-home app served as an ioBroker.web extension",
   "main": "main.js",
@@ -51,6 +51,6 @@
     "ws": "$ws"
   },
   "iobroker": {
-    "adapter": "homeapp-gui"
+    "adapter": "homeapp"
   }
 }

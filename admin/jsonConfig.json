@@ -40,8 +40,8 @@
         "_s2": {
           "type": "staticText",
           "text": {
-            "en": "After saving, the selected web instance loads HomeApp automatically. Open it in the browser at http(s)://<ioBroker host>:<web port>/homeapp-gui/ – or use the “Open HomeApp” link in the instance list.",
-            "de": "Nach dem Speichern lädt die gewählte web-Instanz HomeApp automatisch. Aufruf im Browser: http(s)://<ioBroker-Host>:<web-Port>/homeapp-gui/ – oder über den Link „HomeApp öffnen“ in der Instanzübersicht."
+            "en": "After saving, the selected web instance loads HomeApp automatically. Open it in the browser at http(s)://<ioBroker host>:<web port>/homeapp/ – or use the “Open HomeApp” link in the instance list.",
+            "de": "Nach dem Speichern lädt die gewählte web-Instanz HomeApp automatisch. Aufruf im Browser: http(s)://<ioBroker-Host>:<web-Port>/homeapp/ – oder über den Link „HomeApp öffnen“ in der Instanzübersicht."
           },
           "newLine": true,
           "xs": 12,
@@ -122,8 +122,8 @@
         "_h7": {
           "type": "staticText",
           "text": {
-            "en": "3. Open HomeApp at http(s)://<ioBroker host>:<web port>/homeapp-gui/. Without a connection the app starts in demo mode with sample data.",
-            "de": "3. HomeApp unter http(s)://<ioBroker-Host>:<web-Port>/homeapp-gui/ öffnen. Ohne Verbindung startet die App im Demo-Modus mit Beispieldaten."
+            "en": "3. Open HomeApp at http(s)://<ioBroker host>:<web port>/homeapp/. Without a connection the app starts in demo mode with sample data.",
+            "de": "3. HomeApp unter http(s)://<ioBroker-Host>:<web-Port>/homeapp/ öffnen. Ohne Verbindung startet die App im Demo-Modus mit Beispieldaten."
           },
           "newLine": true,
           "xs": 12,
@@ -253,8 +253,8 @@
         "_h18": {
           "type": "staticText",
           "text": {
-            "en": "Page not found (404): is the right web instance selected and running? The state homeapp-gui.0.info.extension shows whether HomeApp has been loaded.",
-            "de": "Seite nicht gefunden (404): Ist die richtige web-Instanz gewählt und läuft sie? Der Datenpunkt homeapp-gui.0.info.extension zeigt, ob HomeApp geladen wurde."
+            "en": "Page not found (404): is the right web instance selected and running? The state homeapp.0.info.extension shows whether HomeApp has been loaded.",
+            "de": "Seite nicht gefunden (404): Ist die richtige web-Instanz gewählt und läuft sie? Der Datenpunkt homeapp.0.info.extension zeigt, ob HomeApp geladen wurde."
           },
           "newLine": true,
           "xs": 12,
@@ -305,8 +305,8 @@
         "_h22": {
           "type": "staticText",
           "text": {
-            "en": "Settings, history and installed modules are stored in the instance data folder (iobroker-data/homeapp-gui.0) and are included in the ioBroker backup.",
-            "de": "Einstellungen, Verlauf und installierte Module liegen im Datenordner der Instanz (iobroker-data/homeapp-gui.0) und werden vom ioBroker-Backup erfasst."
+            "en": "Settings, history and installed modules are stored in the instance data folder (iobroker-data/homeapp.0) and are included in the ioBroker backup.",
+            "de": "Einstellungen, Verlauf und installierte Module liegen im Datenordner der Instanz (iobroker-data/homeapp.0) und werden vom ioBroker-Backup erfasst."
           },
           "newLine": true,
           "xs": 12,
