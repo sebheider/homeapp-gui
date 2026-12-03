@@ -153,6 +153,7 @@ export class OctoPrintSource {
     throw new Error('MJPEG-Stream der Webcam nicht verfügbar');
   }
 
+  /** Closes the keep-alive connections to OctoPrint. */
   close() {
     this.agents.http.destroy();
     this.agents.https.destroy();

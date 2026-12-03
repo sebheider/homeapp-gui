@@ -11,11 +11,18 @@ import { demoWasteEvents, groupByDay, wasteHints } from './hints.js';
 import { fetchIcs, parseIcs } from './ics.js';
 import { wasteKind } from './kinds.js';
 
+/** Regular re-download of the calendar. */
 const REFRESH_MS = 6 * 3600 * 1000;
+/** Retry after a failed download. */
 const RETRY_MS = 15 * 60 * 1000;
+/** Hint re-evaluation interval (hints depend on the time of day, not only on the data). */
 const TICK_MS = 30 * 1000;
 
-/** Checks an address for the settings page: number of dates, kinds of waste and the next pickups. */
+/**
+ * Checks an address for the settings page: number of dates, kinds of waste and the next pickups.
+ * @param {string} url
+ * @param {{fetchImpl?: typeof fetch, now?: Date}} [opts]
+ */
 export async function previewWaste(url, { fetchImpl, now = new Date() } = {}) {
   const clean = sanitizeWaste({ url }).url;
   if (!clean) throw new Error('Bitte eine http(s)- oder webcal-Adresse angeben');
@@ -50,6 +57,9 @@ export class WasteService extends EventEmitter {
     this.timer = null;
     this.tick = null;
     this.sig = '';
+    this.stopped = false;
+    /** @type {{url: string, promise: Promise<void>}|null} download currently in flight */
+    this.inflight = null;
     try {
       const c = this.file ? JSON.parse(fs.readFileSync(this.file, 'utf8')) : null;
       if (c && Array.isArray(c.events)) Object.assign(this, { events: c.events, url: c.url || '', fetchedAt: c.fetchedAt || null });
@@ -60,6 +70,7 @@ export class WasteService extends EventEmitter {
 
   /** Applies the configuration; fetches the calendar if the address changed or the cache is old. */
   configure(cfg, { demo = false } = {}) {
+    this.stopped = false;
     this.cfg = sanitizeWaste(cfg);
     this.demo = demo;
     clearTimeout(this.timer);
@@ -89,16 +100,32 @@ export class WasteService extends EventEmitter {
     return this.demo && !this.cfg.url;
   }
 
+  /** (Re)arms the single download timer; at least 1 s so a bogus delay cannot spin. */
   schedule(ms) {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.refresh(), Math.max(1000, ms));
     this.timer.unref?.();
   }
 
-  /** Downloads and parses the calendar now. */
-  async refresh() {
+  /**
+   * Downloads and parses the calendar now. Concurrent calls for the same address share one
+   * download (e.g. a reconfigure while the first fetch is still running).
+   * @returns {Promise<void>}
+   */
+  refresh() {
     const url = this.cfg.url;
-    if (!url) return;
+    if (!url) return Promise.resolve();
+    if (this.inflight?.url === url) return this.inflight.promise;
+    const promise = this.download(url).finally(() => {
+      if (this.inflight?.promise === promise) this.inflight = null;
+    });
+    this.inflight = { url, promise };
+    return promise;
+  }
+
+  /** One download of `url`; results are dropped if the address changed meanwhile. */
+  async download(url) {
+    let next;
     try {
       const text = await fetchIcs(url, this.fetchImpl);
       if (url !== this.cfg.url) return; // configuration changed meanwhile
@@ -107,16 +134,20 @@ export class WasteService extends EventEmitter {
       this.fetchedAt = Date.now();
       this.error = null;
       this.save();
-      this.schedule(REFRESH_MS);
+      next = REFRESH_MS;
     } catch (err) {
       if (url !== this.cfg.url) return;
       this.error = `Abfuhrkalender nicht abrufbar: ${err.message}`;
       console.warn(`[Müllabfuhr] ${this.error}`);
-      this.schedule(RETRY_MS);
+      next = RETRY_MS;
     }
+    // Only re-arm while the service still runs: a download finishing after stop() or after the
+    // calendar was disabled must not resurrect the timer.
+    if (!this.stopped && this.active && !this.useDemo) this.schedule(next);
     this.update(true);
   }
 
+  /** Writes the downloaded pickups to the cache file (survives restarts, avoids refetching). */
   save() {
     if (!this.file) return;
     try {
@@ -178,8 +209,12 @@ export class WasteService extends EventEmitter {
     this.emit('change');
   }
 
+  /** Stops all timers; in-flight downloads finish but no longer schedule anything. */
   stop() {
+    this.stopped = true;
     clearTimeout(this.timer);
     clearInterval(this.tick);
+    this.timer = null;
+    this.tick = null;
   }
 }

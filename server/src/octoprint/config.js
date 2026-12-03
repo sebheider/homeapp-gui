@@ -7,6 +7,7 @@ import { trimText } from '../util/text.js';
 
 /** Where the webcam pop-up appears and how large it is (same choices as the camera pop-up). */
 export const PRINTER_POPUP_POSITIONS = ['center', 'corner'];
+/** Allowed sizes of the printer pop-up. */
 export const PRINTER_POPUP_SIZES = ['medium', 'large', 'full'];
 /** Kinds of printer connection. */
 export const PRINTER_TYPES = ['octoprint', 'bambu'];

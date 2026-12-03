@@ -82,12 +82,19 @@ export class MotionHub extends EventEmitter {
 
   /** Called for every state change; fires for cameras whose motion / people datapoint switches on. */
   onState(id, entry) {
+    const cams = this.getConfig().cameras.filter((c) => c.motionState === id || c.peopleState === id);
+    // Only motion datapoints are remembered: storing every state of the installation would just
+    // duplicate the whole state cache in memory.
+    if (!cams.length) {
+      this.prev.delete(id);
+      return;
+    }
     const val = entry.val;
     const prev = this.prev.get(id);
     this.prev.set(id, val);
     // only a rising edge (off -> on) counts; the very first value after (re)connecting is ignored
     if (prev === undefined || isOn(prev) || !isOn(val)) return;
-    for (const cam of this.getConfig().cameras) {
+    for (const cam of cams) {
       if (cam.motionState === id) this.trigger({ cameraId: cam.id, source: 'ioBroker', kind: 'motion' });
       if (cam.peopleState === id) this.trigger({ cameraId: cam.id, source: 'ioBroker', kind: 'people' });
     }

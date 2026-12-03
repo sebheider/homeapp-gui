@@ -88,6 +88,7 @@ export class PrinterService extends EventEmitter {
     this.source = null;
   }
 
+  /** Forgets the job tracking (new source or printer went away). */
   resetTracking() {
     this.wasActive = false;
     this.jobId = null;
@@ -108,6 +109,7 @@ export class PrinterService extends EventEmitter {
     return Boolean(this.source && this.kind === 'bambu' && this.bambuCfg.controls);
   }
 
+  /** Printer data while nothing is known (disconnected). */
   baseData() {
     return {
       enabled: Boolean(this.source),
@@ -148,6 +150,7 @@ export class PrinterService extends EventEmitter {
     };
   }
 
+  /** (Re)arms the single poll timer. */
   schedule(ms) {
     const gen = this.generation;
     this.timer = setTimeout(async () => {
@@ -215,6 +218,7 @@ export class PrinterService extends EventEmitter {
     return null;
   }
 
+  /** Emits a `popup` event for the current job. */
   emitPopup(reason, now) {
     this.emit('popup', { id: `${this.jobId}-${now.toString(36)}`, ts: now, reason, jobId: this.jobId });
   }

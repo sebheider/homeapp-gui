@@ -32,7 +32,9 @@ import { writeFileAtomic } from './util/fs.js';
 import { isOn } from './util/states.js';
 import { trimText } from './util/text.js';
 
+/** Comparison operators of an alert rule ('on' / 'off' test booleans). */
 export const ALERT_OPS = ['>', '>=', '<', '<=', '==', '!=', 'on', 'off'];
+/** Alert severities, most important first. */
 export const SEVERITIES = ['alarm', 'warning', 'info'];
 /** Pages of the app a notification can jump to. */
 export const VIEWS = ['home', 'weather', 'rooms', 'lights', 'climate', 'energy', 'cameras', 'mower', 'settings'];

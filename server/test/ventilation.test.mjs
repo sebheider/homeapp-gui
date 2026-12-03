@@ -145,3 +145,15 @@ test('service: kiosk CO₂ readings trigger an evaluation', () => {
   assert.ok(svc.debounce);
   svc.stop();
 });
+
+test('service: stop() clears a pending evaluation so later changes are evaluated again', () => {
+  const svc = new VentilationService({ getConfig: () => ({ rooms: [], devices: [], ventilation: { enabled: true } }), getValue: () => undefined });
+  svc.configure();
+  svc.onState('homeapp.kiosk.flur.co2');
+  const cancelled = svc.debounce;
+  svc.stop();
+  svc.configure();
+  svc.onState('homeapp.kiosk.flur.co2');
+  assert.ok(svc.debounce && svc.debounce !== cancelled);
+  svc.stop();
+});
