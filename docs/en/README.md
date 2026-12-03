@@ -10,6 +10,7 @@ ioBroker HomeApp is an integrated smart-home app for wall tablets, phones and de
 
 - [Requirements](#requirements)
 - [Installation](#installation)
+- [Updates](#updates)
 - [Setup](#setup)
 - [Usage](#usage)
 - [Wall tablet and kiosk](#wall-tablet-and-kiosk)
@@ -28,20 +29,49 @@ ioBroker HomeApp is an integrated smart-home app for wall tablets, phones and de
 
 ## Installation
 
+Install HomeApp from its own ioBroker repository – then Admin also shows its updates. The repository URL is:
+
+```text
+https://github.com/sebheider/ioBroker-HomeApp/releases/latest/download/homeapp-repository.json
+```
+
 ### From the Admin interface
 
-1. Enable **expert mode** at the top of Admin.
-2. Open **Adapters**, click the **GitHub icon** (“Install from custom URL”) and choose the **Custom** tab.
-3. Enter `https://github.com/sebheider/homeapp-gui` and click **Install**. The interface is built during installation, which can take a few minutes.
-4. Add an instance of **ioBroker HomeApp**.
+1. Open **System settings → Repositories**, add a repository named `homeapp` with the URL above, mark it **active** and save.
+2. Open **Adapters**, search for **ioBroker HomeApp** and install it.
+3. Add an instance of **ioBroker HomeApp**.
 
 ### From the command line
 
 ```bash
-cd /opt/iobroker
-npm install https://github.com/sebheider/homeapp-gui.git
+iobroker repo addset homeapp https://github.com/sebheider/ioBroker-HomeApp/releases/latest/download/homeapp-repository.json
+iobroker update
 iobroker add homeapp-gui
 ```
+
+### Directly from GitHub
+
+Without the repository, HomeApp can be installed from GitHub (no update notices): in Admin enable **expert mode**, open **Adapters**, click the **GitHub icon** (“Install from custom URL”), choose **Custom**, enter `https://github.com/sebheider/ioBroker-HomeApp` and click **Install** – the interface is built during installation, which can take a few minutes. Or run `npm install https://github.com/sebheider/ioBroker-HomeApp.git` and `iobroker add homeapp-gui` in `/opt/iobroker`. Adding the repository later enables updates for this installation too.
+
+## Updates
+
+Every release is published on npm as `iobroker.homeapp-gui` and listed in the HomeApp repository. When the repository is active, Admin shows a new version on **Adapters** with its release notes. Update there or with:
+
+```bash
+iobroker upgrade homeapp-gui
+```
+
+The app shows “What's new” after an update. Settings, history and installed modules are kept.
+
+### Automatic updates
+
+js-controller can install updates automatically. It only uses the **first** active repository for this, so the HomeApp repository must be first:
+
+1. In **System settings → Repositories** deactivate the other active repositories (e.g. **Stable**), activate `homeapp`, then activate the others again, so `homeapp` is first. Admin still shows updates from all active repositories; automatic updates then apply to HomeApp only.
+2. Enable **auto upgrade** for the `homeapp` repository in the same table and save.
+3. In the system settings, set the **default upgrade policy** – `patch` (bug fixes) or `minor` (new features); `major` may need manual steps and is not recommended. As only the first repository is used for automatic upgrades, the policy affects HomeApp only. (A policy in `system.adapter.homeapp-gui` itself is not used here, because each upgrade replaces that object from the new `io-package.json`.)
+
+`iobroker repo show` lists the active repositories in their order, whether auto upgrade is enabled and the default policy. js-controller checks for upgrades whenever the repository is refreshed and reports successful and failed upgrades as notifications.
 
 ## Setup
 
@@ -88,4 +118,4 @@ Settings, history and installed modules are stored in the instance data folder (
 | No live values | Check user, password and permissions under **Settings → Connections & access**. |
 | Installation fails on a Raspberry Pi | Building the interface needs a lot of memory; increase swap and install again. |
 
-Please report problems and requests as an [issue on GitHub](https://github.com/sebheider/homeapp-gui/issues).
+Please report problems and requests as an [issue on GitHub](https://github.com/sebheider/ioBroker-HomeApp/issues).

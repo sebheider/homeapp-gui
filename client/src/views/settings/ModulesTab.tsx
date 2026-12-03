@@ -17,7 +17,7 @@ import { Toggle } from '../../components/ui';
 import { Card, CodeBlock, DeleteButton, Field, NumInput, Switch, type TabProps } from './shared';
 
 const MAX_PACKAGE_MB = 5;
-const DOCS_URL = 'https://github.com/sebheider/homeapp-gui/blob/main/docs/MODULES.md';
+const DOCS_URL = 'https://github.com/sebheider/ioBroker-HomeApp/blob/main/docs/MODULES.md';
 
 const BUILT_IN = [
   ['weather', 'Wetter', 'Vorhersage, Regenradar, Mond und lokale Wetterstation.'],

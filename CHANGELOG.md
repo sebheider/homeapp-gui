@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Versioning: `npm run release` turns `[Unreleased]` into the new version, sets it in all package files and `io-package.json` (with news), commits and tags it; `npm run check:version` checks that everything matches. The release tooling also builds the ioBroker repository file `homeapp-repository.json`, so Admin can show updates and js-controller can upgrade automatically.
+- Docs: installation from the HomeApp repository, updates and automatic updates. Repository links point to `sebheider/ioBroker-HomeApp`.
 - Adapter: new icon, translated description and release notes, “Open HomeApp” link in the instance list, a tile image on web's start page and the required versions (web 9.4.0+, Admin 7+, js-controller 6.0.11+).
 - Admin: the instance settings explain the setup and have a **Help** tab with getting started, security and troubleshooting notes. The `admin` folder is now part of the package, so the settings page is also present after an npm or GitHub installation.
 - Docs: user guide in German and English (`docs/de`, `docs/en`) and a **Help** area in the app settings.

@@ -4,7 +4,7 @@ import { BookOpen, Bug, ExternalLink } from 'lucide-react';
 import { VERSION } from '../../lib/version';
 import { Card } from './shared';
 
-const REPO = 'https://github.com/sebheider/homeapp-gui';
+const REPO = 'https://github.com/sebheider/ioBroker-HomeApp';
 
 /** Questions and answers of the troubleshooting list. */
 const FAQ: { q: string; a: string }[] = [

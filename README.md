@@ -23,13 +23,15 @@ The UI is served at `http(s)://<ioBroker-host>:<web-port>/homeapp-gui/`. A wall 
 Requirements: js-controller 6.0.11+, Admin 7+, web 9.4.0+.
 
 1. Install and start the ioBroker **web** adapter. This extension targets `web.0` by default.
-2. Install this repository as an adapter. In Admin, enable expert mode, open **Adapters**, click the GitHub icon, choose **Custom**, enter `https://github.com/sebheider/homeapp-gui` and click **Install**. Or on the ioBroker host:
+2. Add the HomeApp repository so that Admin lists the adapter and shows its updates. In Admin open **System settings → Repositories**, add a repository named `homeapp` with the URL below, mark it **active** and save. Then install **ioBroker HomeApp** from **Adapters**. Or on the ioBroker host:
 
    ```bash
-   cd /opt/iobroker
-   npm install https://github.com/sebheider/homeapp-gui.git
+   iobroker repo addset homeapp https://github.com/sebheider/ioBroker-HomeApp/releases/latest/download/homeapp-repository.json
+   iobroker update
    iobroker add homeapp-gui
    ```
+
+   Without the repository you can still install from GitHub: in Admin enable expert mode, open **Adapters**, click the GitHub icon, choose **Custom**, enter `https://github.com/sebheider/ioBroker-HomeApp` and click **Install**, or run `npm install https://github.com/sebheider/ioBroker-HomeApp.git` and `iobroker add homeapp-gui` in `/opt/iobroker`. Such an installation is not offered updates; adding the repository later fixes that.
 
 3. In the instance settings, set **Web adapter instance** to the web instance serving the page (default `web.0`) and save; web loads the extension without a restart. The extension is mounted at `/homeapp-gui/`.
 4. Open the URL above. On first start, use **Settings → Connections** to enter an ioBroker user and password for the local web adapter connection. Give that account only the state access the dashboard needs. If web authentication is disabled, leave the credentials empty.
@@ -37,6 +39,12 @@ Requirements: js-controller 6.0.11+, Admin 7+, web 9.4.0+.
 The user guide with setup, kiosk, security and troubleshooting notes is available in [English](docs/en/README.md). Short help is also shown on the **Help** tab of the instance settings and in the app under **Settings → Help**.
 
 The adapter instance's data directory stores the app settings, history and installed modules. Use the web adapter's HTTPS and access-control settings for browser access; the app API and webhook tokens are served under the adapter path.
+
+## Updates
+
+Each release is published on npm as `iobroker.homeapp-gui` and listed in the HomeApp repository file above. With the repository active, Admin shows new versions on **Adapters** together with their release notes; update there or with `iobroker upgrade homeapp-gui`. Settings, history and modules are kept.
+
+Automatic updates use js-controller's auto-upgrade, which only reads the **first** active repository – see [Automatic updates](docs/en/README.md#automatic-updates) in the user guide.
 
 ## Development
 
@@ -52,12 +60,24 @@ The frontend is built with base path `/homeapp-gui/`; this matches the ioBroker 
 
 For frontend work, run the HomeApp server with `PORT=8099 node server/src/index.js` and the Vite dev server with `npm --prefix client run dev`. The production build must use `npm run build` at the repository root so asset and API URLs target the adapter mount.
 
+### Versioning and releases
+
+The version is the same in `package.json`, `client/` and `server/` (including their lock files) and `io-package.json`; `npm run check:version` verifies this together with `CHANGELOG.md` and the io-package news. Changes go under `## [Unreleased]` at the top of `CHANGELOG.md`. To release them:
+
+```bash
+npm run release -- patch    # or minor, major, an explicit version like 1.2.0-beta.1; add --dry-run to preview
+git push origin main v1.0.1 # the command prints the exact line
+```
+
+`npm run release` turns `[Unreleased]` into `## [x.y.z] – date`, sets the version in all files, adds the English io-package news, commits and creates the tag `vx.y.z`. The pushed tag starts the release workflow, which publishes the package on npm, creates the GitHub release with the changelog section and attaches `homeapp-repository.json` (the ioBroker repository file for update checks). Publishing needs either an `NPM_TOKEN` secret or npm trusted publishing for this repository and `release.yml`. Versions with a prerelease part go to the npm tag `next` and are not offered as updates.
+
 ## Project layout
 
 - `client/` — React/TypeScript interface
 - `server/` — API and integrations hosted by the web extension
 - `lib/web.js` — ioBroker.web extension entry point
 - `io-package.json` — adapter metadata and web-extension configuration
+- `scripts/` — release and version tooling (`release.mjs`)
 - `kiosk-agent/` — optional Raspberry Pi wall-display agent
 - `admin/` — adapter icon (`homeapp-gui.svg` is the source) and instance settings page
 - `docs/en/` — English user guide (`docs/de/README.md` links to it)
