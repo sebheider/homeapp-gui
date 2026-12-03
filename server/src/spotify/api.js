@@ -10,6 +10,7 @@ export const API = 'https://api.spotify.com/v1';
 
 const REQUEST_TIMEOUT_MS = 10000;
 const RETRY_DELAY_MS = 1000;
+/** Results per category of a search. */
 export const SEARCH_LIMIT = 10; // maximum of the development mode
 const DNS_ERRORS = new Set(['ENOTFOUND', 'EAI_AGAIN', 'EAI_FAIL', 'EAI_NODATA', 'EAI_NONAME']);
 /** The connection could not be made: nothing reached Spotify, so the request may be sent again. */

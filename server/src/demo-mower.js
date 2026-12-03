@@ -217,10 +217,12 @@ export class DemoMower {
     this.trackJson = JSON.stringify({ percentage: this.percentage(), area: this.area(), progressAt: now, points });
   }
 
+  /** Mowing progress of the current run in percent. */
   percentage() {
     return Math.floor(this.fraction() * 100);
   }
 
+  /** Area mowed in the current run (m²). */
   area() {
     return round(this.fraction() * LAWN_AREA, 2);
   }

@@ -113,6 +113,27 @@ test('service fetches, caches and keeps the cache when the download fails', asyn
   other.stop();
 });
 
+test('ICS edge cases: escaped backslash, monthly rules on the 31st, old rules reach the present', () => {
+  const ev = (lines) => ['BEGIN:VCALENDAR', 'BEGIN:VEVENT', ...lines, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  assert.equal(parseIcs(ev(['DTSTART;VALUE=DATE:20260105', 'SUMMARY:A\\\\nB\\nC']))[0].summary, 'A\\nB\nC');
+  const monthly = parseIcs(ev(['DTSTART;VALUE=DATE:20260131', 'RRULE:FREQ=MONTHLY;COUNT=3', 'SUMMARY:M']), { until: '2026-12-31' });
+  assert.deepEqual(monthly.map((e) => e.date), ['2026-01-31', '2026-03-31', '2026-05-31']);
+  const weekly = parseIcs(ev(['DTSTART;VALUE=DATE:20150105', 'RRULE:FREQ=WEEKLY', 'SUMMARY:W']), { until: '2026-12-31' });
+  assert.ok(weekly.some((e) => e.date >= '2026-12-01'));
+});
+
+test('a download finishing after stop() schedules nothing', async () => {
+  let release;
+  const fetchImpl = () => new Promise((r) => (release = () => r(new Response(SAMPLE))));
+  const svc = new WasteService({ fetchImpl });
+  svc.configure(cfg);
+  const running = svc.refresh(); // shares the download started by configure()
+  svc.stop();
+  release();
+  await running;
+  assert.equal(svc.timer, null);
+});
+
 test('disabled service and demo calendar', () => {
   const svc = new WasteService({ now: () => new Date(2026, 10, 2, 18) });
   svc.configure({ enabled: false });

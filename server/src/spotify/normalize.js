@@ -4,6 +4,7 @@
 import { finiteOrNull } from '../util/number.js';
 import { trimText } from '../util/text.js';
 
+/** Repeat modes of the Spotify Web API. */
 export const REPEAT_MODES = ['off', 'context', 'track'];
 
 /** The objects of an array (Spotify sometimes sends `null` entries); [] for anything else. */

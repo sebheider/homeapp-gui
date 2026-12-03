@@ -2,6 +2,7 @@
  * The `waste` section of the configuration.
  */
 
+/** Severities a waste hint may have. */
 export const WASTE_SEVERITIES = ['warning', 'info'];
 
 /** "HH:MM" -> minutes since midnight, or null. */

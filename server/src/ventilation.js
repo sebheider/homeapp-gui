@@ -26,6 +26,7 @@ import { EventEmitter } from 'node:events';
 import { round } from './util/number.js';
 import { KIOSK_PREFIX, isKioskId } from './kiosk.js';
 
+/** Severities a ventilation hint may have. */
 export const VENT_SEVERITIES = ['warning', 'info'];
 const OUTSIDE = /außen|aussen|wetter|garten|terrasse|balkon/i;
 const TICK_MS = 60 * 1000;
@@ -209,6 +210,7 @@ export class VentilationService extends EventEmitter {
     this.state = this.emptyState();
   }
 
+  /** State while disabled or before the first evaluation. */
   emptyState() {
     return { enabled: false, outdoor: null, rooms: [] };
   }
@@ -336,8 +338,12 @@ export class VentilationService extends EventEmitter {
       }));
   }
 
+  /** Stops the periodic check and a pending debounced evaluation. */
   stop() {
     clearInterval(this.timer);
     clearTimeout(this.debounce);
+    // Reset the handles: a stale debounce handle would block onState() forever after a restart.
+    this.timer = null;
+    this.debounce = null;
   }
 }

@@ -10,9 +10,12 @@ import { spawn as spawnProcess } from 'node:child_process';
 import { MjpegParser, boundaryOf } from '../mjpeg.js';
 import { RTSP_MODELS } from './models.js';
 
+/** Port of the JPEG frame stream of the A1 / P1 series. */
 export const JPEG_PORT = 6000;
+/** RTSPS port of the models with LAN live view (see RTSP_MODELS). */
 export const RTSP_PORT = 322;
 
+/** Largest single picture accepted from a camera address (protects memory). */
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
 /** Camera kind for the setting and the report: `jpeg`, `rtsp`, `url`, `off` – or `disabled` (X1: LAN live view off). */
@@ -41,6 +44,7 @@ export class JpegFrameParser {
     this.buf = Buffer.alloc(0);
   }
 
+  /** Feeds received bytes; complete frames are passed to the callback. */
   push(chunk) {
     this.buf = this.buf.length ? Buffer.concat([this.buf, chunk]) : chunk;
     while (this.buf.length >= 16) {
@@ -133,7 +137,9 @@ export function urlProducer({ url }) {
           let size = 0;
           res.on('data', (c) => {
             size += c.length;
-            if (size > MAX_IMAGE_BYTES) res.destroy();
+            // destroy WITH an error: a plain destroy() emits neither 'end' nor 'error', and the
+            // camera would wait forever for this producer to finish
+            if (size > MAX_IMAGE_BYTES) res.destroy(new Error('Kamerabild ist zu groß'));
             else chunks.push(c);
           });
           res.on('end', () => {
@@ -141,6 +147,7 @@ export function urlProducer({ url }) {
             onEnd(null);
           });
           res.on('error', onEnd);
+          res.on('close', () => onEnd(null)); // aborted responses; onEnd only counts the first call
           return;
         }
         const boundary = boundaryOf(type);

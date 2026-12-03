@@ -20,6 +20,7 @@
 import { toMinutes } from './popup-rules.js';
 import { trimText } from './util/text.js';
 
+/** Pushover message endpoint. */
 export const PUSHOVER_API = 'https://api.pushover.net/1/messages.json';
 /** Pushover priorities: -2 no notification, -1 silent, 0 normal, 1 high (bypasses quiet hours of the phone), 2 emergency (repeated until confirmed). */
 export const PRIORITIES = [-2, -1, 0, 1, 2];
@@ -142,6 +143,7 @@ export class PushoverService {
     this.throttled = false;
   }
 
+  /** Applies the (sanitized) Pushover settings; in demo mode nothing is sent. */
   configure(cfg, { demo = false } = {}) {
     this.cfg = sanitizePushover(cfg);
     this.demo = demo;

@@ -42,6 +42,7 @@ export class SpotifyService extends EventEmitter {
     this.data = this.baseData();
   }
 
+  /** Identity of a configuration: only a change of this key replaces the source. */
   keyOf(cfg, demo) {
     const real = Boolean(cfg.enabled && cfg.clientId && cfg.refreshToken);
     return JSON.stringify([cfg.enabled, cfg.clientId, cfg.refreshToken, !real && demo]);
@@ -90,6 +91,7 @@ export class SpotifyService extends EventEmitter {
     return true;
   }
 
+  /** Stops polling and closes the source; the generation bump invalidates running polls. */
   stop() {
     clearTimeout(this.timer);
     this.timer = null;
@@ -98,6 +100,7 @@ export class SpotifyService extends EventEmitter {
     this.source = null;
   }
 
+  /** Display name of the connected account. */
   accountName() {
     return this.cfg.account || (this.demo ? 'Demo' : null);
   }
@@ -107,6 +110,7 @@ export class SpotifyService extends EventEmitter {
     return Boolean(this.source) || this.cfg.enabled;
   }
 
+  /** Player data while nothing is known (disconnected, nothing playing). */
   baseData() {
     return {
       enabled: this.enabled,
@@ -120,6 +124,7 @@ export class SpotifyService extends EventEmitter {
     };
   }
 
+  /** Connection info for the status display. */
   status() {
     return { enabled: this.enabled, connected: this.data.connected, error: this.data.error, demo: this.demo, account: this.data.account };
   }
@@ -179,6 +184,7 @@ export class SpotifyService extends EventEmitter {
     }
   }
 
+  /** The active source, or a 409 error explaining why there is none. */
   require() {
     if (!this.source) throw new SpotifyError(409, this.cfg.enabled ? 'Noch nicht mit Spotify verbunden.' : 'Spotify ist nicht eingerichtet.');
     return this.source;
@@ -207,6 +213,9 @@ export class SpotifyService extends EventEmitter {
       else c.deviceId = deviceId;
     }
     await src.command(c);
+    // The source was replaced or stopped while the command ran (settings saved, adapter stopping):
+    // its optimistic state and poll must not leak into the new configuration.
+    if (src !== this.source) return;
     this.pollSeq++; // a read that started before the command is outdated
     // the pushed state carries the position of this moment (unless the command sets it itself)
     const now = Date.now();
@@ -216,23 +225,28 @@ export class SpotifyService extends EventEmitter {
     this.schedule(c.action === 'volume' ? 1500 : 600);
   }
 
+  /** Searches tracks, albums, artists and playlists (empty query: empty result). */
   search(q) {
     const query = trimText(q, 200);
     return query ? this.require().search(query) : Promise.resolve({ tracks: [], albums: [], artists: [], playlists: [] });
   }
 
+  /** Playlists of the account. */
   playlists() {
     return this.require().playlists();
   }
 
+  /** Spotify Connect devices. */
   devices() {
     return this.require().devices();
   }
 
+  /** Playback queue. */
   queue() {
     return this.require().queue();
   }
 
+  /** Recently played tracks. */
   recent() {
     return this.require().recent();
   }

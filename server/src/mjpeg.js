@@ -12,6 +12,7 @@
  */
 import { nextDelay } from './util/timers.js';
 
+/** Multipart boundary of the streams served to the browsers. */
 export const BOUNDARY = 'homeappframe';
 /** Upstream data is dropped if no complete frame turns up within this many bytes. */
 const MAX_BUFFER = 16 * 1024 * 1024;
@@ -49,6 +50,7 @@ export class MjpegParser {
     this.buf = Buffer.alloc(0);
   }
 
+  /** Feeds a chunk of the upstream body; complete frames are passed to the callback. */
   push(chunk) {
     this.buf = this.buf.length ? Buffer.concat([this.buf, chunk]) : chunk;
     for (;;) {

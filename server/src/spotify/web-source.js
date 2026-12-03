@@ -27,6 +27,7 @@ export class SpotifyWebSource {
     return this.refreshing;
   }
 
+  /** Exchanges the refresh token for an access token (Spotify may rotate the refresh token). */
   async refresh() {
     const res = await this.fetch(`${ACCOUNTS}/api/token`, {
       method: 'POST',
@@ -80,28 +81,34 @@ export class SpotifyWebSource {
     }
   }
 
+  /** Current playback state (normalized). */
   async read() {
     return normalizePlayback(await this.call('GET', '/me/player', { query: { additional_types: 'episode' } }));
   }
 
+  /** Spotify Connect devices. */
   async devices() {
     return normalizeDevices(await this.call('GET', '/me/player/devices'));
   }
 
+  /** Searches tracks, albums, artists and playlists. */
   async search(q) {
     return normalizeSearch(await this.call('GET', '/search', { query: { q, type: 'track,album,artist,playlist', limit: SEARCH_LIMIT } }));
   }
 
+  /** Playlists of the account. */
   async playlists() {
     const r = await this.call('GET', '/me/playlists', { query: { limit: 50 } });
     return list(r?.items).filter((p) => p.uri).map((p) => collection('playlist', p, p.owner?.display_name ?? '', finiteOrNull(p.items?.total ?? p.tracks?.total)));
   }
 
+  /** Playback queue. */
   async queue() {
     const r = await this.call('GET', '/me/player/queue');
     return list(r?.queue).map(normalizeItem).filter(Boolean).slice(0, 20);
   }
 
+  /** Recently played tracks. */
   async recent() {
     const r = await this.call('GET', '/me/player/recently-played', { query: { limit: 30 } });
     const seen = new Set();

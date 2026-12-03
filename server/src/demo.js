@@ -307,6 +307,7 @@ ${motion ? `<g><circle cx="${x + 230}" cy="190" r="16" fill="#e8d5c0"/><rect x="
     return out;
   }
 
+  /** Connection info for the status display (the demo is always connected). */
   status() {
     return { connected: this.connected, error: null, objects: this.objects.size, demo: true };
   }

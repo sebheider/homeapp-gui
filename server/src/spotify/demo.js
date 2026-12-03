@@ -72,10 +72,12 @@ export class DemoSpotifySource {
     this.history = [];
   }
 
+  /** The track that is currently loaded. */
   current() {
     return DEMO_TRACKS[this.order[this.pos]];
   }
 
+  /** Playback position at `now` (advances to the next track at the end). */
   progress(now) {
     return this.playing ? this.position + (now - this.since) : this.position;
   }
@@ -90,6 +92,7 @@ export class DemoSpotifySource {
     }
   }
 
+  /** Skips `dir` tracks forward (1) or back (-1). */
   step(dir) {
     this.history.unshift(this.current());
     this.history = this.history.slice(0, 20);
@@ -113,10 +116,12 @@ export class DemoSpotifySource {
     };
   }
 
+  /** Simulated Spotify Connect devices. */
   async devices() {
     return DEMO_DEVICES.map((d) => ({ ...d, active: d.id === this.deviceId, restricted: false, volume: d.supportsVolume ? this.volume : null }));
   }
 
+  /** Searches the demo catalogue. */
   async search(q) {
     const want = String(q || '').toLowerCase();
     const hit = (s) => s.toLowerCase().includes(want);
@@ -127,14 +132,17 @@ export class DemoSpotifySource {
     return { tracks: tracks.map((t) => ({ ...t })), albums, artists, playlists };
   }
 
+  /** Demo playlists. */
   async playlists() {
     return DEMO_PLAYLISTS.map(({ tracks: _t, ...p }) => p);
   }
 
+  /** Upcoming tracks. */
   async queue() {
     return Array.from({ length: Math.min(8, this.order.length - 1) }, (_, k) => ({ ...DEMO_TRACKS[this.order[(this.pos + k + 1) % this.order.length]] }));
   }
 
+  /** Recently played tracks. */
   async recent() {
     return this.history.map((t) => ({ ...t }));
   }

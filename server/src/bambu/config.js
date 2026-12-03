@@ -4,6 +4,7 @@
 import { isObj } from '../util/object.js';
 import { trimText } from '../util/text.js';
 
+/** Camera modes: automatic by model, JPEG port 6000, RTSPS, own address, off. */
 export const BAMBU_CAMERAS = ['auto', 'jpeg', 'rtsp', 'url', 'off'];
 
 /** Cleans the `bambu` section of the configuration (connection of a Bambu Lab printer). */
