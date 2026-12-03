@@ -14,6 +14,7 @@
     "prepare": "npm --prefix client ci && npm --prefix client run build"
   },
   "files": [
+    "admin",
     "client/dist",
     "io-package.json",
     "lib",

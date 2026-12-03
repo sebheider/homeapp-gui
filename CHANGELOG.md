@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Adapter: new icon, translated description and release notes, “Open HomeApp” link in the instance list, a tile image on web's start page and the required versions (web 9.4.0+, Admin 7+, js-controller 6.0.11+).
+- Admin: the instance settings explain the setup and have a **Help** tab with getting started, security and troubleshooting notes. The `admin` folder is now part of the package, so the settings page is also present after an npm or GitHub installation.
+- Docs: user guide in German and English (`docs/de`, `docs/en`) and a **Help** area in the app settings.
 - Fix: the app is now mounted below `/homeapp-gui` inside ioBroker.web. Before, it was mounted at the root, so API calls under `/homeapp-gui/api/…` got the SPA page and its fallback answered unrelated web paths.
 - Security: web's public (pre-login) routes now reach only the token-protected endpoints (camera webhook, kiosk agent report/events/radar, health check). The wall-display list `GET /api/kiosk` again requires the web login.
 - Fix: the Spotify login redirect URI includes the base path, matching the URI shown in the settings. Demo covers also load under the base path.

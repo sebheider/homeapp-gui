@@ -3,7 +3,7 @@
  * the individual tabs live in ./settings/.
  */
 import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
-import { Bell, BellRing, Camera, ChevronDown, CloudOff, CloudSun, Fan, Info, LayoutGrid, LayoutList, MonitorSmartphone, Music, Network, Plug, Printer3d, Puzzle, Radar, RotateCw, Save, Search, Sparkles, Trash2, Zap, type LucideIcon } from 'lucide-react';
+import { Bell, BellRing, Camera, ChevronDown, CloudOff, CloudSun, Fan, Info, LayoutGrid, LayoutList, LifeBuoy, MonitorSmartphone, Music, Network, Plug, Printer3d, Puzzle, Radar, RotateCw, Save, Search, Sparkles, Trash2, Zap, type LucideIcon } from 'lucide-react';
 import { api, type EnvDefault } from '../lib/api';
 import { useStore } from '../lib/store';
 import type { AppConfig } from '../lib/types';
@@ -27,8 +27,9 @@ import { WasteTab } from './settings/WasteTab';
 import { VentilationTab } from './settings/VentilationTab';
 import { PushoverTab } from './settings/PushoverTab';
 import { ModulesTab } from './settings/ModulesTab';
+import { HelpTab } from './settings/HelpTab';
 
-type Tab = 'modules' | 'connection' | 'devices' | 'rooms' | 'layout' | 'scenes' | 'cameras' | 'printer' | 'spotify' | 'energy' | 'weather' | 'alerts' | 'display' | 'general' | 'kiosk' | 'waste' | 'ventilation' | 'pushover';
+type Tab = 'modules' | 'connection' | 'devices' | 'rooms' | 'layout' | 'scenes' | 'cameras' | 'printer' | 'spotify' | 'energy' | 'weather' | 'alerts' | 'display' | 'general' | 'kiosk' | 'waste' | 'ventilation' | 'pushover' | 'help';
 
 /** Tabs in display order with their components. */
 const TABS: { id: Tab; label: string; group: string; description: string; icon: LucideIcon; Component: ComponentType<TabProps> }[] = [
@@ -50,6 +51,7 @@ const TABS: { id: Tab; label: string; group: string; description: string; icon: 
   { id: 'general', label: 'Allgemein & App', group: 'System', description: 'App-Name, Version, Neuigkeiten und Installation.', icon: Info, Component: GeneralTab },
   { id: 'modules', label: 'Module', group: 'System', description: 'Integrierte Module deaktivieren, externe Module installieren, aktivieren und einrichten.', icon: Puzzle, Component: ModulesTab },
   { id: 'connection', label: 'Verbindungen & Zugriff', group: 'System', description: 'Datenquelle und Surveillance Station einrichten.', icon: Network, Component: ConnectionTab },
+  { id: 'help', label: 'Hilfe', group: 'System', description: 'Erste Schritte, Tipps, häufige Fragen und Anleitung.', icon: LifeBuoy, Component: HelpTab },
 ];
 /** Group headings in the order of their first area. */
 const GROUPS = [...new Set(TABS.map((t) => t.group))];

@@ -1,3 +1,5 @@
+![Logo](admin/homeapp-gui.png)
+
 # HomeApp GUI for ioBroker
 
 HomeApp is a responsive smart-home interface delivered as an **ioBroker.web extension**. The complete React interface and its API run below the web adapter, so the browser uses the normal ioBroker web login and no separate Docker container or HTTP port is needed.
@@ -18,8 +20,10 @@ The UI is served at `http(s)://<ioBroker-host>:<web-port>/homeapp-gui/`. A wall 
 
 ## Install
 
+Requirements: js-controller 6.0.11+, Admin 7+, web 9.4.0+.
+
 1. Install and start the ioBroker **web** adapter. This extension targets `web.0` by default.
-2. Install this repository as an adapter in the ioBroker host:
+2. Install this repository as an adapter. In Admin, enable expert mode, open **Adapters**, click the GitHub icon, choose **Custom**, enter `https://github.com/sebheider/homeapp-gui` and click **Install**. Or on the ioBroker host:
 
    ```bash
    cd /opt/iobroker
@@ -27,8 +31,10 @@ The UI is served at `http(s)://<ioBroker-host>:<web-port>/homeapp-gui/`. A wall 
    iobroker add homeapp-gui
    ```
 
-3. In Admin, set **Web-Adapter-Instanz** to the web instance serving the page (default `web.0`), then restart that web instance. The extension is mounted at `/homeapp-gui/`.
+3. In the instance settings, set **Web adapter instance** to the web instance serving the page (default `web.0`) and save; web loads the extension without a restart. The extension is mounted at `/homeapp-gui/`.
 4. Open the URL above. On first start, use **Settings → Connections** to enter an ioBroker user and password for the local web adapter connection. Give that account only the state access the dashboard needs. If web authentication is disabled, leave the credentials empty.
+
+The user guide with setup, kiosk, security and troubleshooting notes is available in [German](docs/de/README.md) and [English](docs/en/README.md). Short help is also shown on the **Help** tab of the instance settings and in the app under **Settings → Help**.
 
 The adapter instance's data directory stores the app settings, history and installed modules. Use the web adapter's HTTPS and access-control settings for browser access; the app API and webhook tokens are served under the adapter path.
 
@@ -53,6 +59,8 @@ For frontend work, run the HomeApp server with `PORT=8099 node server/src/index.
 - `lib/web.js` — ioBroker.web extension entry point
 - `io-package.json` — adapter metadata and web-extension configuration
 - `kiosk-agent/` — optional Raspberry Pi wall-display agent
+- `admin/` — adapter icon (`homeapp-gui.svg` is the source) and instance settings page
+- `docs/de/`, `docs/en/` — user guide
 - `docs/MODULES.md` — external module format and SDK
 
 ## License and origin
