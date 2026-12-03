@@ -70,7 +70,12 @@ function groupBy(devices: Device[], keyOf: (d: Device) => string, describe: (key
 /** Groups by room in the configured room order; devices with an unknown room are still shown. */
 function byRoom(devices: Device[], rooms: Room[]): DeviceGroup[] {
   const known = new Map(rooms.map((r) => [r.id, r]));
-  const rank = (id: string) => (known.has(id) ? rooms.indexOf(known.get(id)!) : rooms.length);
+  // position of each room in the configured order (first occurrence wins, like `indexOf`); unknown rooms go last
+  const order = new Map<string, number>();
+  rooms.forEach((r, i) => {
+    if (!order.has(r.id)) order.set(r.id, i);
+  });
+  const rank = (id: string) => order.get(id) ?? rooms.length;
   const groups = groupBy(devices, (d) => d.room || 'none', (key) => {
     const r = known.get(key);
     return { title: r?.name ?? (key === 'none' ? 'Ohne Raum' : key), icon: r?.icon ?? 'home' };

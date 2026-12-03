@@ -4,7 +4,7 @@
  * global overlays (motion pop-up, printer webcam pop-up, camera viewer, notifications, release notes, toasts) and the
  * display behaviour of this device (kiosk mode, night dimming, animation details). Heavy pages are loaded on demand.
  */
-import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue } from 'motion/react';
 import { LayoutDashboard, WifiOff, X, CircleAlert, CircleCheck, Info } from 'lucide-react';
 import { useStore, viewFromHash, type Toast, type View } from './lib/store';
@@ -41,7 +41,7 @@ const RadarView = lazy(() => import('./views/Radar').then((m) => ({ default: m.R
 const MowerView = lazy(() => import('./views/Mower').then((m) => ({ default: m.MowerView })));
 const ExtensionPage = lazy(() => import('./components/Extension').then((m) => ({ default: m.ExtensionPage })));
 
-/** Navigation of the current store state (swipe gestures). */
+/** Navigation of the current store state (read outside of render by the swipe gestures). */
 const currentNav = () => {
   const s = useStore.getState();
   return navItems(s.config, hasPrinter(s), hasSpotify(s), hasRadar(s), s.extensions);
@@ -56,14 +56,20 @@ function swipePage(dir: 1 | -1) {
   return true;
 }
 
+/** Parameters of a page change: slide direction (0 = fade), slide distance in px and reduced motion. */
 type PageTransition = { direction: number; distance: number; reduced: boolean };
+/** Slide variants; they receive the transition through `custom`, so a leaving page uses the latest direction. */
 const pageVariants = {
   enter: ({ direction, distance, reduced }: PageTransition) => ({ left: reduced ? 0 : direction * distance, opacity: direction && !reduced ? 1 : 0 }),
   center: { left: 0, opacity: 1 },
   exit: ({ direction, distance, reduced }: PageTransition) => ({ left: reduced ? 0 : -direction * distance, opacity: direction && !reduced ? 1 : 0 }),
 };
 
-/** Animate `left`, not a transform: fixed dialogs inside pages must stay viewport-relative. */
+/**
+ * One page inside the sliding container; it also follows the finger while a swipe drags it.
+ * Animate `left`, not a transform: fixed dialogs inside pages must stay viewport-relative.
+ * A leaving page (`!present`) is inert and no longer reacts to gestures.
+ */
 function SlidingPage({ view, kioskHome, transition, gestureRef }: { view: View; kioskHome: boolean; transition: PageTransition; gestureRef: RefObject<HTMLElement | null> }) {
   const left = useMotionValue(0);
   const present = useIsPresent();
@@ -177,15 +183,29 @@ function Page({ view }: { view: View }) {
   }
 }
 
+/** sessionStorage read that tolerates blocked storage (e.g. strict privacy settings). */
+function readSession(key: string): string | null {
+  try {
+    return sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+/** sessionStorage key: the demo hint was dismissed in this tab. */
 const DEMO_HINT_KEY = 'homeapp.demoHintHidden';
 
 /** Hint while the demo data runs; can be dismissed for the session of this browser. */
 function DemoBanner() {
   const demo = useStore((s) => s.status?.demo);
-  const [hidden, setHidden] = useState(() => sessionStorage.getItem(DEMO_HINT_KEY) === '1');
+  const [hidden, setHidden] = useState(() => readSession(DEMO_HINT_KEY) === '1');
   if (!demo || hidden) return null;
   const hide = () => {
-    sessionStorage.setItem(DEMO_HINT_KEY, '1');
+    try {
+      sessionStorage.setItem(DEMO_HINT_KEY, '1');
+    } catch {
+      /* storage blocked: hidden until the next reload */
+    }
     setHidden(true);
   };
   return (
@@ -227,7 +247,10 @@ function BootScreen() {
 /** Frame rate overlay for measuring on the kiosk (`?fps=1`). */
 const SHOW_FPS = fpsRequested();
 
-/** Root component. */
+/**
+ * Root component: boots the store, applies theme / effects / kiosk zoom to <html>, follows the URL hash and
+ * renders the navigation shell around the current page.
+ */
 export default function App() {
   const ready = useStore((s) => s.ready);
   const view = useStore((s) => s.view);
@@ -254,18 +277,22 @@ export default function App() {
   const effects = useStore((s) => s.display.effects);
   // "low" animation details: page changes and entrance animations as with reduced motion
   const reduced = useMedia('(prefers-reduced-motion: reduce)') || effects === 'low';
-  const nav = navItems(config, printer, spotify, radar, extensions);
+  const nav = useMemo(() => navItems(config, printer, spotify, radar, extensions), [config, printer, spotify, radar, extensions]);
+  // Direction of the last page change, derived during render (React's "store information from previous
+  // renders" pattern): the new page slides in from the side of its position in the navigation.
   const [navigation, setNavigation] = useState({ view, direction: 0 });
   const direction = navigation.view === view ? navigation.direction : navigationDirection(nav, navigation.view, view);
   if (navigation.view !== view) setNavigation({ view, direction });
 
+  // every page starts at the top (the scroll container is shared by all pages)
   useLayoutEffect(() => {
     if (mainRef.current) mainRef.current.scrollTop = 0;
   }, [view, ready]);
 
+  // load the data and open the push channel once (`boot` is a stable store action)
   useEffect(() => {
-    boot();
-  }, []);
+    void boot();
+  }, [boot]);
   // apply the theme to <html> and the browser chrome colour
   useEffect(() => {
     document.documentElement.dataset.theme = shownTheme;
@@ -301,6 +328,8 @@ export default function App() {
   const appName = config?.app.name || 'Zuhause';
   // kiosk: the overview fills exactly one screen, the other pages scroll as usual
   const kioskHome = kioskLayout && view === 'home';
+  // the same object goes to AnimatePresence (for leaving pages) and to the entering page
+  const transition: PageTransition = { direction, distance: mainRef.current?.clientWidth ?? window.innerWidth, reduced };
 
   return (
     <>
@@ -325,8 +354,8 @@ export default function App() {
               style={{ position: 'relative', left: dx, top: dy }}
             >
               <div className={`grid ${kioskHome ? 'h-full min-h-0' : 'max-w-[1800px] mx-auto'}`}>
-                <AnimatePresence initial={false} custom={{ direction, distance: mainRef.current?.clientWidth ?? window.innerWidth, reduced }}>
-                  <SlidingPage key={view} view={view} kioskHome={kioskHome} gestureRef={mainRef} transition={{ direction, distance: mainRef.current?.clientWidth ?? window.innerWidth, reduced }} />
+                <AnimatePresence initial={false} custom={transition}>
+                  <SlidingPage key={view} view={view} kioskHome={kioskHome} gestureRef={mainRef} transition={transition} />
                 </AnimatePresence>
               </div>
             </main>

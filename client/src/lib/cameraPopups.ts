@@ -1,9 +1,19 @@
+/**
+ * Camera pop-up rules of this browser: the temporary pause ("Kamera-Popups unterdrücken", persisted in
+ * localStorage), whether a pushed detection may replace the current pop-up, and which cameras the kiosk
+ * overview keeps showing after their pop-up closed. Pure functions, tested with node:test.
+ */
 import type { MotionEvent } from './types';
 
+/** Pause durations (minutes) offered in the pop-up menu; `suppressCameraPopups` accepts only these. */
 export const CAMERA_POPUP_PAUSE_MINUTES = [15, 30, 60, 120, 240, 480] as const;
+/** localStorage key: end of the pause (epoch ms). */
 export const CAMERA_POPUP_PAUSE_KEY = 'cameraPopupsSuppressedUntil';
 
-/** The pause belongs to this browser and survives a page reload. */
+/**
+ * End of the pause of this browser (epoch ms), 0 if there is none or it is over. The pause survives a page
+ * reload; implausible stored values (beyond the largest valid Date) are ignored.
+ */
 export function loadCameraPopupPause(now = Date.now()): number {
   try {
     const until = Number(localStorage.getItem(CAMERA_POPUP_PAUSE_KEY));
@@ -13,6 +23,7 @@ export function loadCameraPopupPause(now = Date.now()): number {
   }
 }
 
+/** Stores the end of the pause; 0 removes it. */
 export function saveCameraPopupPause(until: number) {
   try {
     if (until) localStorage.setItem(CAMERA_POPUP_PAUSE_KEY, String(until));
@@ -22,7 +33,11 @@ export function saveCameraPopupPause(until: number) {
   }
 }
 
-/** Suppressed events stay in the history; only new events after expiry may pop up. */
+/**
+ * Whether a pushed detection opens the pop-up: the server must allow it (`popup`), no pause may be running,
+ * and a person pop-up is only replaced by another person detection. Suppressed events still stay in the
+ * history; only new events after the pause may pop up.
+ */
 export function shouldShowCameraPopup(event: MotionEvent, current: MotionEvent | null, suppressedUntil: number, now = Date.now()) {
   return event.popup && now >= suppressedUntil && !(current?.kind === 'people' && event.kind !== 'people');
 }

@@ -29,6 +29,7 @@
  * and `?effects=medium` (or `high`, `low`) the animation details. `?fps=1` shows the frame rate (lib/perf).
  */
 
+/** Design of the overview page. */
 export type DashboardDesign = 'standard' | 'nexus' | 'custom';
 
 const DESIGNS: readonly DashboardDesign[] = ['standard', 'nexus', 'custom'];
@@ -60,6 +61,7 @@ export const menuModeSettings = (mode: MenuMode): Pick<DisplaySettings, 'menuPin
  */
 export const nextMenuMode = (mode: MenuMode, wide: boolean): MenuMode => (mode === 'full' && wide ? 'small' : 'hidden');
 
+/** Display settings of this device (persisted in localStorage under `display`). */
 export interface DisplaySettings {
   /** Design of the overview page: the standard command centre, "Nexus" (digital twin of the house) or the own start page. */
   dashboardDesign: DashboardDesign;
@@ -112,6 +114,7 @@ export interface DisplaySettings {
   lightDimLux: number;
 }
 
+/** Settings of a device that never stored any. */
 export const DEFAULT_DISPLAY: DisplaySettings = {
   dashboardDesign: 'standard',
   menuPinned: true,
@@ -144,33 +147,45 @@ export const DEFAULT_DISPLAY: DisplaySettings = {
   lightDimLux: 5,
 };
 
+/** localStorage key of the display settings. */
 const KEY = 'display';
 
-/** Stores the settings of this device. */
-export const saveDisplay = (s: DisplaySettings) => localStorage.setItem(KEY, JSON.stringify(s));
+/** Stores the settings of this device (kept in memory only if the storage is unavailable). */
+export const saveDisplay = (s: DisplaySettings) => {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(s));
+  } catch {
+    /* private mode / quota: the settings apply until the page is reloaded */
+  }
+};
 
 /** Settings of this device (stored values over defaults); `?kiosk=1|0` in the address switches the kiosk mode. */
 export function loadDisplay(): DisplaySettings {
   let stored: Partial<DisplaySettings> = {};
   try {
-    stored = JSON.parse(localStorage.getItem(KEY) || '{}') ?? {};
+    const parsed: unknown = JSON.parse(localStorage.getItem(KEY) || '{}');
+    // only a plain object can hold settings (a stored array / number would spread into nonsense)
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) stored = parsed as Partial<DisplaySettings>;
   } catch {
     /* broken entry: defaults */
   }
   const s: DisplaySettings = { ...DEFAULT_DISPLAY, ...stored };
+  // values of older versions or edited by hand are cleaned up field by field
   s.dashboardDesign = dashboardDesign(s.dashboardDesign);
   s.effects = effectsLevel(s.effects);
   s.kioskZoom = kioskZoom(s.kioskZoom);
   s.menuCompact = s.menuCompact === true;
   s.presenceAgent = typeof s.presenceAgent === 'string' ? s.presenceAgent : '';
   s.lightDimLux = Number.isFinite(s.lightDimLux) ? s.lightDimLux : DEFAULT_DISPLAY.lightDimLux;
-  const param = new URLSearchParams(location.search).get('kiosk');
+  // address parameters set up kiosk browsers whose start page is fixed; they are stored like a manual choice
+  const query = new URLSearchParams(location.search);
+  const param = query.get('kiosk');
   if (param === '1' || param === 'true') Object.assign(s, { kiosk: true, menuAutoHide: true, menuPinned: false });
   else if (param === '0' || param === 'false') s.kiosk = false;
-  const design = new URLSearchParams(location.search).get('design');
+  const design = query.get('design');
   if (design != null && DESIGNS.includes(design as DashboardDesign)) s.dashboardDesign = design as DashboardDesign;
   // `?effects=low|medium|high`: set up the animation details of a kiosk without opening the menu
-  const effects = new URLSearchParams(location.search).get('effects');
+  const effects = query.get('effects');
   if (effects != null && EFFECTS_LEVELS.includes(effects as EffectsLevel)) s.effects = effects as EffectsLevel;
   if (param != null || design != null || effects != null) saveDisplay(s);
   return s;
@@ -199,6 +214,7 @@ export const kioskState = (agent: string, key: string) => `homeapp.kiosk.${agent
  * minute against burn-in and stays between 25 % and 75 %, so the clock never touches the edges.
  */
 export function screensaverSpot(n: number) {
+  // cheap deterministic pseudo random number in [0, 1) (classic GLSL hash), so every render of a minute agrees
   const rnd = (k: number) => {
     const v = Math.sin(n * 12.9898 + k * 78.233) * 43758.5453;
     return v - Math.floor(v);
@@ -212,6 +228,7 @@ export function screensaverSpot(n: number) {
  * `sidebar` = landscape tablets and desktops (side menu). Same limits as the media query `NAV_DOCK`.
  */
 export type NavShell = 'bar' | 'dock' | 'sidebar';
+/** Navigation shell for a window of `w`×`h` CSS pixels (the hook `useNavShell` follows media queries instead). */
 export const navShell = (w: number, h: number): NavShell => (w < 768 ? 'bar' : h >= w ? 'dock' : 'sidebar');
 
 /** Columns of the launcher grid: balanced rows, at most five tiles per row. */

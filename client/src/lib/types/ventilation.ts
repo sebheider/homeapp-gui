@@ -12,6 +12,7 @@ export interface VentilationRoom {
   window: string;
 }
 
+/** Settings of the ventilation advice (`config.ventilation`). */
 export interface VentilationConfig {
   enabled: boolean;
   outdoor: { temperature: string; humidity: string };

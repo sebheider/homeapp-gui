@@ -8,11 +8,16 @@
  * of the widgets in the one-column layout of phones.
  */
 
+/** Columns of the grid. */
 export const GRID_COLS = 12;
+/** Rows a widget may reach down to (keeps broken data from creating endless pages). */
 const MAX_ROWS = 200;
+/** Largest widget height in rows. */
 export const MAX_HEIGHT = 24;
+/** Most widgets a start page may hold (the server enforces the same limit). */
 export const MAX_WIDGETS = 60;
 
+/** Kinds of widgets (keys of {@link WIDGETS}). */
 export type WidgetType =
   | 'clock' | 'status' | 'weather' | 'weatherPart' | 'gauge' | 'energy' | 'energyPart' | 'security' | 'camera' | 'rooms' | 'room' | 'scenes' | 'lights' | 'devices' | 'text'
   | 'printer' | 'spotify' | 'waste' | 'ventilation' | 'kiosk' | 'extension';
@@ -105,6 +110,7 @@ export interface WidgetInfo {
   options?: WidgetOptions;
 }
 
+/** Catalogue of all widget kinds (label, description, default and smallest size, default options). */
 export const WIDGETS: Record<WidgetType, WidgetInfo> = {
   clock: { label: 'Uhr & Begrüßung', text: 'Digitaluhr, Datum, Begrüßung und auf Wunsch die wichtigsten Statusmeldungen.', size: [4, 3], min: [2, 2], options: { chips: true } },
   status: { label: 'Hausstatus', text: 'Der „Home Core“: zeigt, ob alles in Ordnung ist, und öffnet die Benachrichtigungen.', size: [3, 4], min: [2, 2] },
@@ -129,6 +135,7 @@ export const WIDGETS: Record<WidgetType, WidgetInfo> = {
   extension: { label: 'Externes Modul', text: 'Das Widget eines installierten externen Moduls (Einstellungen → Module).', size: [4, 3], min: [1, 1], options: { extension: '' } },
 };
 
+/** All widget kinds in catalogue order. */
 export const WIDGET_TYPES = Object.keys(WIDGETS) as WidgetType[];
 
 /**
@@ -143,6 +150,7 @@ export function scalesContent(w: { type: WidgetType; options: WidgetOptions }): 
   return w.options.scale !== false;
 }
 
+/** Rounded number limited to min … max; `fallback` for anything that is not a number. */
 const int = (v: unknown, min: number, max: number, fallback: number) => {
   const n = Math.round(Number(v));
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;

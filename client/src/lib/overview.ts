@@ -118,4 +118,5 @@ export function useOverview() {
   }, [devices, rooms, states]);
 }
 
+/** Result of {@link useOverview}. */
 export type Overview = ReturnType<typeof useOverview>;

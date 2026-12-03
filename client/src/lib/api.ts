@@ -1,6 +1,10 @@
 /**
  * Thin REST client for the HomeApp server. Credentials of ioBroker and the
  * Synology are never handled here – the server keeps them.
+ *
+ * All paths are resolved against the Vite `base` (`/homeapp-gui/` in production), because the app is
+ * mounted as an extension of the ioBroker web adapter and must also work behind reverse proxies with
+ * a path prefix. The live push channel (WebSocket) lives in lib/store/connection.ts.
  */
 import type { CustomDashboard } from './widgets';
 import type { ExtensionManifest, InstalledExtension } from './extensions';
@@ -9,11 +13,15 @@ import type {
   SpotifyDevice, SpotifySearchResult, SpotifyState, SpotifyTrack, StateEntry, Status, KioskAgent, PushoverConfig, PushoverStatus, VentilationData, WasteData, WasteDay, WasteItem,
 } from './types';
 
-/** Path relative to the adapter's web-extension mount point. */
+/** Path relative to the adapter's web-extension mount point (leading slashes of `path` are ignored). */
 export const appPath = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`;
 
-/** JSON fetch wrapper; turns non-2xx responses into an Error carrying the server's `error` message. */
-async function request<T>(url: string, init?: RequestInit): Promise<T> {
+/**
+ * JSON fetch wrapper; turns non-2xx responses into an Error carrying the server's `error` message.
+ * Requests with a body are sent as JSON unless `init.headers` sets another content type (uploads).
+ * An empty answer (204) resolves to `undefined`.
+ */
+async function request<T = unknown>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(appPath(url), {
     ...init,
     headers: init?.body ? { 'Content-Type': 'application/json', ...init.headers } : init?.headers,
@@ -21,12 +29,14 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   if (!res.ok) {
     let msg = `Fehler ${res.status}`;
     try {
-      msg = (await res.json()).error || msg;
+      const body = (await res.json()) as { error?: unknown } | null;
+      if (typeof body?.error === 'string' && body.error) msg = body.error;
     } catch {
-      /* no json body */
+      /* no JSON body (e.g. an HTML error page of a proxy) */
     }
     throw new Error(msg);
   }
+  if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;
 }
 

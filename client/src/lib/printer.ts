@@ -132,6 +132,7 @@ export function webcamTransform(w: Pick<PrinterData['webcam'], 'flipH' | 'flipV'
 /** localStorage key: id of the print whose regular pop-ups this browser hides. */
 export const PRINTER_POPUP_HIDDEN_KEY = 'printerPopupsHiddenJob';
 
+/** Print whose regular pop-ups this browser hides (null if none or the stored value is implausible). */
 export function loadHiddenPrinterJob(): string | null {
   try {
     const v = localStorage.getItem(PRINTER_POPUP_HIDDEN_KEY);
@@ -141,6 +142,7 @@ export function loadHiddenPrinterJob(): string | null {
   }
 }
 
+/** Stores (or with null forgets) the print whose regular pop-ups are hidden. */
 export function saveHiddenPrinterJob(jobId: string | null) {
   try {
     if (jobId) localStorage.setItem(PRINTER_POPUP_HIDDEN_KEY, jobId);

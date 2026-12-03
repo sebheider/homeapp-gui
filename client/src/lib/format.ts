@@ -55,8 +55,8 @@ export function positionScale(min: number, max: number, invert = false) {
 /** Number with at least two digits ("07"), e.g. for the digits of a clock. */
 export const pad2 = (n: number) => String(n).padStart(2, '0');
 
-/** Local wall-clock time "HH:MM" of a timestamp or date. */
 const clockFormat = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit' });
+/** Local wall-clock time "HH:MM" of a timestamp or date. */
 export const clockTime = (t: number | Date) => clockFormat.format(t);
 
 /** Greeting that matches the time of day. */

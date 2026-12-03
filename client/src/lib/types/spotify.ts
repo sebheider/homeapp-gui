@@ -60,6 +60,7 @@ export interface SpotifyDevice {
   supportsVolume: boolean;
 }
 
+/** Answer of the Spotify search (at most 10 hits per kind). */
 export interface SpotifySearchResult {
   tracks: SpotifyTrack[];
   albums: SpotifyCollection[];

@@ -1,4 +1,7 @@
-/** Shape of the global store. */
+/**
+ * Shape of the global store (lib/store.ts): the data pushed by the server, UI state of this browser and the
+ * actions. Kept in its own module so lib/store/connection.ts and the hooks can share the type without cycles.
+ */
 import type { DisplaySettings } from '../display';
 import type { ExtensionManifest } from '../extensions';
 import type { CustomDashboard, Widget } from '../widgets';
@@ -18,6 +21,7 @@ export interface RadarSample {
   at: number;
 }
 
+/** State and actions of the global zustand store. */
 export interface Store {
   /** True once the bootstrap data has been loaded. */
   ready: boolean;

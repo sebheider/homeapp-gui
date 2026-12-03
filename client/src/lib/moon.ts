@@ -1,3 +1,11 @@
+/**
+ * Moon phase and appearance for the weather page (illuminated fraction, orientation of the bright limb as
+ * seen from the configured location) and the SVG path of its sunlit part. Low-precision astronomy after
+ * Meeus, "Astronomical Algorithms"; good enough for an icon, not for eclipse predictions. Pure functions,
+ * tested with node:test.
+ */
+
+/** A known new moon (2000-01-06 18:14 UTC) and the mean length of a lunar cycle in ms. */
 const NEW_MOON_EPOCH = Date.UTC(2000, 0, 6, 18, 14);
 const SYNODIC_MONTH = 29.530588853 * 24 * 60 * 60 * 1000;
 
@@ -11,6 +19,7 @@ const OBLIQUITY = 23.4397 * RAD;
 const EARTH_RADIUS_KM = 6378.14;
 const LUNAR_EQUATOR_INCLINATION = 1.54242 * RAD;
 
+/** Ecliptic longitude / latitude -> right ascension / declination (radians). */
 function equatorial(longitude: number, latitude: number) {
   return {
     ra: Math.atan2(Math.sin(longitude) * Math.cos(OBLIQUITY) - Math.tan(latitude) * Math.sin(OBLIQUITY), Math.cos(longitude)),
