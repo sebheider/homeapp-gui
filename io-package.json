@@ -1,0 +1,63 @@
+{
+  "common": {
+    "name": "homeapp-gui",
+    "version": "1.0.0",
+    "title": "HomeApp GUI",
+    "desc": {
+      "en": "Responsive smart-home interface served by the ioBroker web adapter",
+      "de": "Responsive Smart-Home-Oberfläche, ausgeliefert vom ioBroker-Web-Adapter"
+    },
+    "authors": [
+      "Sebastian Heider"
+    ],
+    "license": "MIT",
+    "platform": "Javascript/Node.js",
+    "mode": "extension",
+    "webExtension": "lib/web.js",
+    "adminUI": {
+      "config": "json"
+    },
+    "enabled": true,
+    "connectionType": "local",
+    "dataSource": "push",
+    "tier": 3,
+    "keywords": [
+      "home",
+      "gui",
+      "web",
+      "smart-home"
+    ]
+  },
+  "native": {
+    "webInstance": "web.0"
+  },
+  "instanceObjects": [
+    {
+      "_id": "info",
+      "type": "channel",
+      "common": {
+        "name": {
+          "en": "Information",
+          "de": "Information"
+        }
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.extension",
+      "type": "state",
+      "common": {
+        "name": {
+          "en": "Web extension loaded",
+          "de": "Web-Extension geladen"
+        },
+        "type": "boolean",
+        "role": "indicator",
+        "read": true,
+        "write": false,
+        "def": false
+      },
+      "native": {}
+    }
+  ]
+}

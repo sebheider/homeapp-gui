@@ -1,0 +1,32 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+      - name: Install adapter dependencies and build
+        run: npm ci
+      - name: Server tests
+        run: npm --prefix server test
+      - name: Client tests
+        run: npm --prefix client test
+      - name: Kiosk-agent tests
+        run: python3 -m unittest discover -s kiosk-agent/tests
