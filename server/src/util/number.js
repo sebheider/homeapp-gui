@@ -1,11 +1,12 @@
 /**
- * Number helpers shared by several server modules.
+ * Number helpers shared by several server modules: limiting configuration values to their allowed range
+ * and rounding measured values before they are stored or sent to the browser.
  */
 
-/** Limits `v` to the range [min, max]. */
+/** Limits `v` to the range [min, max] (no type conversion: pass numbers). */
 export const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
-/** Rounds to `digits` decimal places. */
+/** Rounds to `digits` decimal places (default: one), e.g. round(21.456, 2) -> 21.46. */
 export const round = (v, digits = 1) => Math.round(v * 10 ** digits) / 10 ** digits;
 
 /** Rounds to one decimal place; null stays null. */

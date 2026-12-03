@@ -18,45 +18,74 @@ const SAMPLE_MS = 60 * 1000; // one sample per state and minute
 const FLUSH_MS = 5 * 60 * 1000; // write to disk at most every five minutes
 
 /**
+ * Reads the persisted series; a missing or broken file (or entries that are no series) start empty instead
+ * of breaking the sampling later on.
+ * @returns {Record<string, [number, number][]>}
+ */
+function loadSeries() {
+  let parsed;
+  try {
+    parsed = JSON.parse(fs.readFileSync(FILE, 'utf8'));
+  } catch {
+    return {}; // first start
+  }
+  const data = {};
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return data;
+  for (const [id, series] of Object.entries(parsed)) {
+    if (!Array.isArray(series)) continue;
+    const points = series.filter((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]));
+    if (points.length) data[id] = points;
+  }
+  return data;
+}
+
+/**
  * Lightweight in-process time series store for numeric states (minute resolution, 48 h).
  * `data` maps a state id to `[timestamp, value][]`, oldest first.
  */
 export class History {
   constructor() {
-    this.data = {};
-    try {
-      this.data = JSON.parse(fs.readFileSync(FILE, 'utf8'));
-    } catch {
-      /* first start */
-    }
+    this.data = loadSeries();
     this.timer = null;
+    this.flushTimer = null;
     this.dirty = false;
   }
 
   /** @param {() => Iterable<[string, {val: unknown}]>} getStates current states of the active source */
   start(getStates) {
+    // a second start must not leave the timers of the first one running
+    clearInterval(this.timer);
+    clearInterval(this.flushTimer);
     this.getStates = getStates;
     this.timer = setInterval(() => this.sample(), SAMPLE_MS);
     this.flushTimer = setInterval(() => this.flush(), FLUSH_MS);
   }
 
-  /** Appends the current value of every numeric state and drops samples older than KEEP_MS. */
+  /**
+   * Appends the current value of every numeric state and drops samples older than KEEP_MS – also of the
+   * series that are no longer sampled (datapoint removed from the configuration), which disappear once empty.
+   */
   sample() {
     const now = Date.now();
+    const cut = now - KEEP_MS;
     for (const [id, st] of this.getStates()) {
       const v = typeof st.val === 'number' ? st.val : null;
       if (v === null || !Number.isFinite(v)) continue;
-      const arr = (this.data[id] ??= []);
-      arr.push([now, round(v, 2)]);
-      const cut = now - KEEP_MS;
-      while (arr.length && arr[0][0] < cut) arr.shift();
+      (this.data[id] ??= []).push([now, round(v, 2)]);
+    }
+    for (const [id, arr] of Object.entries(this.data)) {
+      // oldest first: everything before the first point to keep goes
+      const keep = arr.findIndex((p) => p[0] >= cut);
+      if (keep === -1) delete this.data[id];
+      else if (keep > 0) arr.splice(0, keep);
     }
     this.dirty = true;
   }
 
   /** Returns the series of the given ids for the last `hours`, reduced to at most `maxPoints` by averaging buckets. */
   query(ids, hours = 24, maxPoints = 240) {
-    const from = Date.now() - hours * 3600 * 1000;
+    const now = Date.now();
+    const from = now - hours * 3600 * 1000;
     const out = {};
     for (const id of ids) {
       const pts = (this.data[id] || []).filter((p) => p[0] >= from);
@@ -65,7 +94,7 @@ export class History {
         continue;
       }
       // equal-width time buckets; each bucket is represented by its last timestamp and its mean value
-      const bucket = (Date.now() - from) / maxPoints;
+      const bucket = (now - from) / maxPoints;
       const grouped = new Map();
       for (const [t, v] of pts) {
         const b = Math.floor((t - from) / bucket);

@@ -9,6 +9,7 @@ import path from 'node:path';
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'homeapp-cfg-'));
 process.env.DATA_DIR = dir;
 const { ConfigStore, envSources, refreshSeconds } = await import('../src/config.js');
+const { History } = await import('../src/history.js');
 const file = path.join(dir, 'config.json');
 
 const ENV_KEYS = ['IOBROKER_HOST', 'IOBROKER_PORT', 'IOBROKER_USER', 'IOBROKER_PASSWORD', 'IOBROKER_MODE', 'DEMO_MODE', 'SS_HOST', 'SS_PORT', 'SS_HTTPS', 'SS_PASSWORD'];
@@ -368,4 +369,42 @@ test('Spotify: the login is stored by the login only, never sent to the browser 
   store.update(other);
   assert.equal(store.raw.spotify.refreshToken, '');
   assert.equal(store.raw.spotify.account, '');
+});
+
+test('config.json with valid JSON that is no object counts as broken and starts with the defaults', () => {
+  fs.writeFileSync(file, 'null');
+  const store = new ConfigStore();
+  assert.equal(fs.readFileSync(`${file}.broken`, 'utf8'), 'null');
+  assert.equal(store.raw.version, 1);
+  assert.ok(store.raw.kioskToken, 'defaults are complete');
+});
+
+test('a failed save leaves the store unchanged', (t) => {
+  const store = new ConfigStore();
+  const before = structuredClone(store.raw);
+  const cfg = editor(store);
+  cfg.iobroker.host = 'changed.example';
+  t.mock.method(fs, 'renameSync', () => {
+    throw Object.assign(new Error('disk full'), { code: 'ENOSPC' });
+  });
+  assert.throws(() => store.update(cfg), { code: 'ENOSPC' });
+  assert.throws(() => store.setDashboard({ widgets: [] }), { code: 'ENOSPC' });
+  assert.deepEqual(store.raw, before);
+  assert.equal(store.userSet.has('iobroker.host'), false, 'no field is marked as set by hand');
+  assert.equal(store.effective.iobroker.host, before.iobroker.host);
+});
+
+test('History drops series that are no longer sampled once they are older than 48 h, and ignores broken entries', () => {
+  const historyFile = path.join(dir, 'history.json');
+  const old = Date.now() - 49 * 3600 * 1000;
+  const recent = Date.now() - 3600 * 1000;
+  fs.writeFileSync(historyFile, JSON.stringify({ gone: [[old, 1]], mixed: [[old, 1], [recent, 2]], broken: 'x', live: [] }));
+  const history = new History();
+  assert.equal(history.data.broken, undefined);
+  history.getStates = () => [['live', { val: 5 }], ['text', { val: 'on' }]];
+  history.sample();
+  assert.deepEqual(Object.keys(history.data).sort(), ['live', 'mixed']);
+  assert.deepEqual(history.data.mixed, [[recent, 2]]);
+  assert.equal(history.data.live.length, 1);
+  fs.rmSync(historyFile, { force: true });
 });

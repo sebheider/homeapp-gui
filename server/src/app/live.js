@@ -93,6 +93,9 @@ export function attachLivePush(server, { wss }, { authorized, statusPayload, onR
     ws.isAlive = true;
     ws.radarWatch = false;
     ws.on('pong', () => (ws.isAlive = true));
+    // A broken connection (e.g. an invalid frame) emits 'error'; without a listener that would crash the
+    // whole process. 'close' follows on its own.
+    ws.on('error', () => {});
     // the only message of the browser: `{t: 'radar', watch}` while it shows the radar page
     ws.on('message', (data) => {
       let msg;

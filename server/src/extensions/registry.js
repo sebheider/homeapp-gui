@@ -70,10 +70,13 @@ export class ExtensionRegistry {
     fs.mkdirSync(this.dir, { recursive: true });
     const tmp = path.join(this.dir, `.tmp-${crypto.randomBytes(6).toString('hex')}`);
     const target = path.join(this.dir, manifest.id);
+    // readPackage already refuses unsafe ids and file names; checked again here because these paths are written
+    if (path.resolve(path.dirname(target)) !== path.resolve(this.dir)) throw new Error('Ungültige Modul-ID');
     const previous = this.items.get(manifest.id)?.manifest?.version ?? null;
     try {
       for (const [rel, content] of files) {
         const file = path.join(tmp, ...rel.split('/'));
+        if (!file.startsWith(tmp + path.sep)) throw new Error(`Unzulässiger Dateiname im Paket: "${rel}"`);
         fs.mkdirSync(path.dirname(file), { recursive: true });
         fs.writeFileSync(file, content);
       }

@@ -125,3 +125,22 @@ export function createContext() {
     }),
   };
 }
+
+/**
+ * Stops every integration of a context (timers, connections) and persists the history. Used on shutdown by
+ * the standalone server (index.js) and the ioBroker web extension (lib/web.js); the simulated wall display
+ * (demo-kiosk.js) is not part of the context and is stopped by the caller.
+ * @param {ReturnType<typeof createContext>} ctx
+ */
+export function stopIntegrations(ctx) {
+  ctx.history.stop();
+  ctx.homeassistant.stop();
+  ctx.iobroker.stop();
+  ctx.demo.stop();
+  ctx.alerts.stop();
+  ctx.printer.stop();
+  ctx.spotify.stop();
+  ctx.waste.stop();
+  ctx.ventilation.stop();
+  ctx.kiosk.stop();
+}

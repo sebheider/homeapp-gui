@@ -21,6 +21,9 @@ test('basicAuth: open without credentials, strict with credentials', () => {
   assert.equal(check(header('bob', 'geheim:mit:doppelpunkt')), false);
   assert.equal(check(undefined), false);
   assert.equal(check('Bearer abc'), false);
+  // no "user:password" pair at all: must not pass, even if the text happens to match the password
+  assert.equal(basicAuth('abc', 'abcd')(`Basic ${Buffer.from('abcd').toString('base64')}`), false);
+  assert.equal(basicAuth('', 'x')(`Basic ${Buffer.from('x').toString('base64')}`), false);
   assert.equal(safeEqual('token', 'token'), true);
   assert.equal(safeEqual('token', 'tokenx'), false);
 });
@@ -125,4 +128,6 @@ test('writeFileAtomic replaces the file and retries a busy rename', (t) => {
   t.mock.method(fs, 'renameSync', busy('EPERM', 1));
   assert.throws(() => writeFileAtomic(file, '{"a":5}'), { code: 'EPERM' });
   assert.equal(calls, 1, 'no retries by default');
+  assert.equal(fs.existsSync(`${file}.tmp`), false, 'the temp file of a failed write is removed');
+  assert.equal(fs.readFileSync(file, 'utf8'), '{"a":2}', 'the old content survives');
 });

@@ -1,11 +1,16 @@
 /**
  * Timer helpers: one-shot timers that are cancelled together, and the pauses of an exponential back-off.
+ *
+ * The connection classes (ioBroker, printer, Spotify …) keep all their pending timers in one Set so that
+ * `stop()` can cancel every retry at once – otherwise a stopped source could reconnect behind the user's back.
  */
 
 /**
  * Runs `fn` once after `ms` and keeps the timer in `timers` until then, so {@link clearTimeouts} can
  * cancel everything that is still pending (e.g. when a source stops).
  * @param {Set<ReturnType<typeof setTimeout>>} timers
+ * @param {() => void} fn
+ * @param {number} ms
  */
 export function addTimeout(timers, fn, ms) {
   const t = setTimeout(() => {

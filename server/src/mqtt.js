@@ -135,6 +135,7 @@ export class MqttClient extends EventEmitter {
     });
   }
 
+  /** CONNECT packet (MQTT 3.1.1, clean session) with the configured client id and credentials. */
   connectPacket() {
     const o = this.opts;
     let flags = 0x02; // clean session
@@ -148,6 +149,7 @@ export class MqttClient extends EventEmitter {
     return packet(CONNECT, 0, Buffer.concat(parts));
   }
 
+  /** Collects incoming bytes and handles every complete packet; a malformed stream ends the connection. */
   onData(chunk) {
     this.lastIn = Date.now();
     this.buf = this.buf.length ? Buffer.concat([this.buf, chunk]) : chunk;
@@ -157,9 +159,11 @@ export class MqttClient extends EventEmitter {
     } catch (err) {
       return this.fail(err);
     }
-    for (const p of packets) this.handle(p);
+    // stop as soon as a packet closed the connection (e.g. a refused CONNACK)
+    for (const p of packets) if (!this.closed) this.handle(p);
   }
 
+  /** Reacts to one packet: CONNACK finishes connect(), PUBLISH becomes a `message` event (QoS 1 is acknowledged). */
   handle({ type, flags, body }) {
     if (type === CONNACK) {
       const rc = body[1];
@@ -202,16 +206,22 @@ export class MqttClient extends EventEmitter {
     this.ping.unref?.();
   }
 
+  /** Sends raw bytes; silently dropped once the connection is closed. */
   write(buf) {
     if (this.sock && !this.sock.destroyed && !this.closed) this.sock.write(buf);
   }
 
+  /** Subscribes to a topic with QoS 0 (a refusal is reported as `subscribeError`). */
   subscribe(topic) {
     const id = Buffer.alloc(2);
     id.writeUInt16BE(this.nextId++ & 0xffff || 1);
     this.write(packet(SUBSCRIBE, 0x02, Buffer.concat([id, str(topic), Buffer.from([0])])));
   }
 
+  /**
+   * Publishes with QoS 0.
+   * @throws {Error} code `ENOTCONN` if not connected
+   */
   publish(topic, payload) {
     if (!this.connected) throw Object.assign(new Error('Nicht mit dem Drucker verbunden'), { code: 'ENOTCONN' });
     this.write(packet(PUBLISH, 0, Buffer.concat([str(topic), Buffer.isBuffer(payload) ? payload : Buffer.from(String(payload))])));
@@ -224,6 +234,10 @@ export class MqttClient extends EventEmitter {
     this.fail(null);
   }
 
+  /**
+   * Closes the connection for good: stops the keep-alive, rejects a pending connect() and emits `close`
+   * (with `err`, or null for a regular end). Reconnecting is up to the owner (see bambu/).
+   */
   fail(err) {
     if (this.closed) return;
     this.closed = true;

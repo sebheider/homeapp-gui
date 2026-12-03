@@ -32,7 +32,7 @@ import { basicAuth } from './auth.js';
 import { DATA_DIR } from './config.js';
 import { createServer, httpsEnabled } from './tls.js';
 import { applyConfig } from './app/apply-config.js';
-import { createContext } from './app/context.js';
+import { createContext, stopIntegrations } from './app/context.js';
 import { DemoKiosk } from './app/demo-kiosk.js';
 import { wireEvents } from './app/events.js';
 import { createApp } from './app/http.js';
@@ -45,6 +45,7 @@ const PUBLIC_DIR = path.resolve(process.env.PUBLIC_DIR || path.join(here, '..', 
 const AUTH_USER = process.env.APP_USER || '';
 const AUTH_PASS = process.env.APP_PASSWORD || '';
 
+/** Basic Auth check for HTTP requests; always true without APP_USER / APP_PASSWORD. */
 const authorized = basicAuth(AUTH_USER, AUTH_PASS);
 const webSocketTickets = createWebSocketTickets();
 const ctx = createContext();
@@ -62,6 +63,8 @@ history.start(function* () {
 const app = createApp(ctx, { authorized, broadcast: live.broadcast, publicDir: PUBLIC_DIR, wsToken: () => webSocketTickets.issue() });
 const server = createServer(app, { dataDir: DATA_DIR });
 // the agents send live radar frames while at least one browser shows the radar page
+// The browser opens the WebSocket with a one-time ticket from /api/ws-token (browsers cannot set headers on a
+// WebSocket); clients that send Basic Auth themselves are accepted as well.
 attachLivePush(server, live, { authorized: (req) => webSocketTickets.consume(req.url) || authorized(req.headers.authorization), statusPayload: ctx.statusPayload, onRadarWatch: () => kiosk.watchRadar(live.radarWatched()) });
 
 // configuration saved in the settings -> restart the integrations
@@ -78,16 +81,7 @@ server.listen(PORT, () => {
 // Graceful shutdown: persist the history, then exit – at the latest after 2 s.
 for (const sig of ['SIGTERM', 'SIGINT']) {
   process.on(sig, () => {
-    history.stop();
-    ctx.homeassistant.stop();
-    ctx.iobroker.stop();
-    ctx.demo.stop();
-    ctx.alerts.stop();
-    ctx.printer.stop();
-    ctx.spotify.stop();
-    ctx.waste.stop();
-    ctx.ventilation.stop();
-    kiosk.stop();
+    stopIntegrations(ctx);
     demoKiosk.stop();
     server.close(() => process.exit(0));
     setTimeout(() => process.exit(0), 2000).unref();
