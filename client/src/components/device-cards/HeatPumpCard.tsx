@@ -40,15 +40,15 @@ export function HeatPumpCard({ d }: { d: Device }) {
         icon="heater"
         on={running}
         glow={running ? 0.85 : undefined}
-        sub={!on ? 'Aus' : running ? 'Verdichter läuft' : 'Bereit'}
+        sub={!on ? translate('Aus') : running ? translate('Verdichter läuft') : translate('Bereit')}
         right={has('power') ? <Toggle checked={on} onChange={(x) => set(d.states.power, x)} label={d.name} /> : undefined}
       />
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-        {has('flowTemp') && <Metric label="Vorlauf" value={t('flowTemp')} unit="°C" icon={<Waves size={12} />} />}
-        {has('returnTemp') && <Metric label="Rücklauf" value={t('returnTemp')} unit="°C" icon={<Waves size={12} />} />}
-        {has('outsideTemp') && <Metric label="Außen" value={t('outsideTemp')} unit="°C" />}
-        {has('electricPower') && <Metric label="Strom" value={powerText(heatPumpWatts(d, v.electricPower))} icon={<Zap size={12} />} />}
-        {has('heatPower') && <Metric label="Wärme" value={powerText(heatPumpWatts(d, v.heatPower))} icon={<Flame size={12} />} />}
+        {has('flowTemp') && <Metric label={translate('Vorlauf')} value={t('flowTemp')} unit="°C" icon={<Waves size={12} />} />}
+        {has('returnTemp') && <Metric label={translate('Rücklauf')} value={t('returnTemp')} unit="°C" icon={<Waves size={12} />} />}
+        {has('outsideTemp') && <Metric label={translate('Außen')} value={t('outsideTemp')} unit="°C" />}
+        {has('electricPower') && <Metric label={translate('Strom')} value={powerText(heatPumpWatts(d, v.electricPower))} icon={<Zap size={12} />} />}
+        {has('heatPower') && <Metric label={translate('Wärme')} value={powerText(heatPumpWatts(d, v.heatPower))} icon={<Flame size={12} />} />}
         {has('cop') && <Metric label="COP" value={t('cop')} />}
       </div>
       {has('mode') && modes.length > 0 && <ChipGroup options={modes} current={String(v.mode)} onSelect={(x) => set(d.states.mode, x)} />}
@@ -56,7 +56,7 @@ export function HeatPumpCard({ d }: { d: Device }) {
         <div className="rounded-2xl p-3 border border-line flex items-center gap-3 bg-[color-mix(in_srgb,var(--fg)_5%,transparent)]">
           <div className="icon-bubble on !w-10 !h-10"><Droplets size={18} /></div>
           <div className="flex-1">
-            <div className="text-xs text-muted">Warmwasser</div>
+            <div className="text-xs text-muted">{translate('Warmwasser')}</div>
             <div className="font-bold tabular-nums text-lg">
               {t('dhwTemp')} °C
               {has('dhwTarget') && <span className="text-sm text-muted font-medium"> / Soll {t('dhwTarget')} °C</span>}
@@ -64,8 +64,8 @@ export function HeatPumpCard({ d }: { d: Device }) {
           </div>
           {has('dhwTarget') && (
             <div className="flex items-center gap-1.5">
-              <button type="button" className="btn btn-icon" onClick={() => bumpDhw(-1)} aria-label="Weniger"><Minus size={16} /></button>
-              <button type="button" className="btn btn-icon" onClick={() => bumpDhw(1)} aria-label="Mehr"><Plus size={16} /></button>
+              <button type="button" className="btn btn-icon" onClick={() => bumpDhw(-1)} aria-label={translate('Weniger')}><Minus size={16} /></button>
+              <button type="button" className="btn btn-icon" onClick={() => bumpDhw(1)} aria-label={translate('Mehr')}><Plus size={16} /></button>
             </div>
           )}
         </div>
@@ -73,3 +73,4 @@ export function HeatPumpCard({ d }: { d: Device }) {
     </div>
   );
 }
+import { t as translate } from '../../lib/i18n';

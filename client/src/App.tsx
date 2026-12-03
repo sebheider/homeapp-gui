@@ -25,6 +25,7 @@ import { fpsRequested } from './lib/perf';
 import { daypart, type Daypart } from './lib/ambience';
 import { useWeatherData } from './lib/weather';
 import { extensionIdOf } from './lib/extensions';
+import { t, useLocale } from './lib/i18n';
 import { RoomsView } from './views/Rooms';
 import { LightsView } from './views/Lights';
 import { ClimateView } from './views/Climate';
@@ -165,7 +166,7 @@ function Page({ view }: { view: View }) {
   const extension = extensionIdOf(view);
   if (extension) return <ExtensionPage id={extension} />;
   if ((view === 'weather' || view === 'printer' || view === 'spotify' || view === 'mower') && modules?.[view] === false) {
-    return <div className="glass p-6">Dieses integrierte Modul ist deaktiviert. Es kann unter Einstellungen → Module wieder aktiviert werden.</div>;
+    return <div className="glass p-6">{t('Dieses integrierte Modul ist deaktiviert. Es kann unter Einstellungen → Module wieder aktiviert werden.')}</div>;
   }
   switch (view) {
     case 'home': return <Dashboard />;
@@ -211,8 +212,8 @@ function DemoBanner() {
   return (
     <div className="mx-4 md:mx-8 mt-2 text-xs rounded-xl pl-3 pr-1 py-1 bg-violet-500/15 border border-violet-400/30 flex items-center gap-2" style={{ color: 'color-mix(in srgb, #a78bfa 55%, var(--fg))' }}>
       <Info size={14} className="shrink-0" />
-      <span className="flex-1 min-w-0">Demo-Modus: simulierte Daten. Unter Einstellungen → Verbindungen mit ioBroker oder Home Assistant verbinden.</span>
-      <button className="grid place-items-center w-9 h-9 shrink-0 rounded-lg hover:bg-violet-500/20" onClick={hide} aria-label="Hinweis ausblenden" title="Hinweis ausblenden">
+      <span className="flex-1 min-w-0">{t('Demo-Modus: simulierte Daten. Unter Einstellungen → Verbindungen mit ioBroker oder Home Assistant verbinden.')}</span>
+      <button className="grid place-items-center w-9 h-9 shrink-0 rounded-lg hover:bg-violet-500/20" onClick={hide} aria-label={t('Hinweis ausblenden')} title={t('Hinweis ausblenden')}>
         <X size={14} />
       </button>
     </div>
@@ -230,9 +231,9 @@ function BootScreen() {
         {loadError ? (
           <div className="glass p-8 max-w-sm flex flex-col items-center gap-3">
             <WifiOff size={36} className="text-rose-400" />
-            <h1 className="text-lg font-semibold">Server nicht erreichbar</h1>
+            <h1 className="text-lg font-semibold">{t('Server nicht erreichbar')}</h1>
             <p className="text-sm text-muted">{loadError}</p>
-            <button className="btn primary" onClick={() => boot()}>Erneut versuchen</button>
+            <button className="btn primary" onClick={() => boot()}>{t('Erneut versuchen')}</button>
           </div>
         ) : (
           <motion.div animate={{ scale: [1, 1.1, 1], opacity: [0.6, 1, 0.6] }} transition={{ duration: 1.6, repeat: Infinity }} className="icon-bubble on !w-20 !h-20 !rounded-3xl tone-violet">
@@ -252,6 +253,7 @@ const SHOW_FPS = fpsRequested();
  * renders the navigation shell around the current page.
  */
 export default function App() {
+  const locale = useLocale();
   const ready = useStore((s) => s.ready);
   const view = useStore((s) => s.view);
   const boot = useStore((s) => s.boot);
@@ -277,7 +279,7 @@ export default function App() {
   const effects = useStore((s) => s.display.effects);
   // "low" animation details: page changes and entrance animations as with reduced motion
   const reduced = useMedia('(prefers-reduced-motion: reduce)') || effects === 'low';
-  const nav = useMemo(() => navItems(config, printer, spotify, radar, extensions), [config, printer, spotify, radar, extensions]);
+  const nav = useMemo(() => navItems(config, printer, spotify, radar, extensions), [config, printer, spotify, radar, extensions, locale]);
   // Direction of the last page change, derived during render (React's "store information from previous
   // renders" pattern): the new page slides in from the side of its position in the navigation.
   const [navigation, setNavigation] = useState({ view, direction: 0 });
@@ -294,6 +296,9 @@ export default function App() {
     void boot();
   }, [boot]);
   // apply the theme to <html> and the browser chrome colour
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
   useEffect(() => {
     document.documentElement.dataset.theme = shownTheme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', nexusHome ? '#03050e' : shownTheme === 'dark' ? '#0a0e1c' : '#eef1f9');
@@ -325,7 +330,7 @@ export default function App() {
 
   if (!ready) return <BootScreen />;
 
-  const appName = config?.app.name || 'Zuhause';
+  const appName = config?.app.name || t('Zuhause');
   // kiosk: the overview fills exactly one screen, the other pages scroll as usual
   const kioskHome = kioskLayout && view === 'home';
   // the same object goes to AnimatePresence (for leaving pages) and to the entering page

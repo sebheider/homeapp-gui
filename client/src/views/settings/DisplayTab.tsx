@@ -12,6 +12,7 @@ import { normalizeDashboard } from '../../lib/widgets';
 import { KIOSK_ZOOMS, kioskScale, kioskState, menuMode, menuModeSettings, screenHint, type DashboardDesign, type DisplaySettings, type EffectsLevel, type MenuMode } from '../../lib/display';
 import { useScreenInfo } from '../../lib/displayHooks';
 import { Card, Field, NumInput, Switch, dimUnless } from './shared';
+import { getLocale, setLocale, t, useLocale } from '../../lib/i18n';
 
 const DIM_LEVELS = [
   { value: 0.3, label: 'Leicht' },
@@ -133,7 +134,7 @@ function ScreenDiagnostics({ zoom, kiosk }: { zoom: number; kiosk: boolean }) {
   const scale = kiosk && i.kioskFits ? kioskScale(i.w, i.h, zoom) : 1;
   const rows: [string, string][] = [
     ['Fenster', `${i.w} × ${i.h} px`],
-    ['Pixelverhältnis', String(i.dpr).replace('.', ',')],
+    ['Pixelverhältnis', new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 2 }).format(i.dpr)],
     ['Physisch', `${Math.round(i.w * i.dpr)} × ${Math.round(i.h * i.dpr)} px`],
     ['Ausrichtung', i.portrait ? 'Hochformat' : 'Querformat'],
     ['Kiosk-Übersicht', !kiosk ? 'aus' : i.kioskFits ? 'aktiv' : 'zu klein'],
@@ -141,16 +142,16 @@ function ScreenDiagnostics({ zoom, kiosk }: { zoom: number; kiosk: boolean }) {
   ];
   return (
     <div className="rounded-xl border border-line p-3 mt-3">
-      <div className="text-xs font-semibold mb-2">Bildschirm-Diagnose</div>
+      <div className="text-xs font-semibold mb-2">{t('Bildschirm-Diagnose')}</div>
       <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1.5 text-xs">
         {rows.map(([k, v]) => (
           <div key={k} className="min-w-0">
-            <dt className="text-muted">{k}</dt>
-            <dd className="font-semibold tabular-nums truncate">{v}</dd>
+            <dt className="text-muted">{t(k)}</dt>
+            <dd className="font-semibold tabular-nums truncate">{t(v)}</dd>
           </div>
         ))}
       </dl>
-      {hint && kiosk && <p className="text-[0.7rem] text-amber-300 mt-2">{hint}</p>}
+      {hint && kiosk && <p className="text-[0.7rem] text-amber-300 mt-2">{t(hint)}</p>}
     </div>
   );
 }
@@ -161,7 +162,7 @@ function ScreenDiagnostics({ zoom, kiosk }: { zoom: number; kiosk: boolean }) {
  */
 function RadioCards<T extends string>({ options, value, onPick, label, className }: { options: { id: T; name: string; text: string }[]; value: T; onPick: (id: T) => void; label: string; className: string }) {
   return (
-    <div className={className} role="radiogroup" aria-label={label}>
+    <div className={className} role="radiogroup" aria-label={t(label)}>
       {options.map((o) => {
         const active = value === o.id;
         return (
@@ -173,10 +174,10 @@ function RadioCards<T extends string>({ options, value, onPick, label, className
             aria-checked={active}
           >
             <div className="flex items-center gap-2 min-h-9">
-              <span className="font-semibold">{o.name}</span>
-              {active && <span className="chip on">aktiv</span>}
+              <span className="font-semibold">{t(o.name)}</span>
+              {active && <span className="chip on">{t('aktiv')}</span>}
             </div>
-            <p className="text-xs text-muted mt-1">{o.text}</p>
+            <p className="text-xs text-muted mt-1">{t(o.text)}</p>
           </button>
         );
       })}
@@ -202,7 +203,7 @@ function PresenceCard({ d, set }: { d: DisplaySettings; set: (p: Partial<Display
       </Field>
       {d.presenceAgent && (
         <p className="text-xs text-muted mt-2">
-          Jetzt: {presence === true ? 'jemand da' : presence === false ? 'niemand da' : 'keine Präsenzdaten'}
+          {t('Jetzt: {status}', { status: t(presence === true ? 'jemand da' : presence === false ? 'niemand da' : 'keine Präsenzdaten') })}
           {typeof lux === 'number' ? ` · ${Math.round(lux)} lx` : ''}
         </p>
       )}
@@ -214,8 +215,7 @@ function PresenceCard({ d, set }: { d: DisplaySettings; set: (p: Partial<Display
         </div>
       </div>
       <p className="text-[0.7rem] text-muted mt-2">
-        Wer vor dem Display steht, weckt den Bildschirmschoner und hält ihn fern. Die Stärke des Abdunkelns entspricht der Einstellung „Nachts abdunkeln“.
-        Das echte Abschalten und die Hintergrundbeleuchtung regelt der Agent selbst (Einstellungen → Kiosk-Sensoren).
+        {t('Wer vor dem Display steht, weckt den Bildschirmschoner und hält ihn fern. Die Stärke des Abdunkelns entspricht der Einstellung „Nachts abdunkeln“. Das echte Abschalten und die Hintergrundbeleuchtung regelt der Agent selbst (Einstellungen → Kiosk-Sensoren).')}
       </p>
     </Card>
   );
@@ -228,14 +228,27 @@ function PresenceCard({ d, set }: { d: DisplaySettings; set: (p: Partial<Display
 export function DisplayTab() {
   const d = useStore((s) => s.display);
   const setDisplay = useStore((s) => s.setDisplay);
+  const locale = useLocale();
   const set = (p: Partial<DisplaySettings>) => setDisplay(p);
   const fullscreen = useFullscreen();
   const kioskUrl = `${location.origin}/?kiosk=1`;
   return (
     <>
+      <Card title="Sprache">
+        <div className="grid sm:grid-cols-2 gap-4 items-end">
+          <Field label="Sprache dieser Oberfläche" hint="Die Sprache wird nur für dieses Gerät und diesen Browser gespeichert.">
+            <select className="field" value={locale} onChange={(e) => {
+              if (e.target.value === 'de' || e.target.value === 'en') setLocale(e.target.value);
+            }}>
+              <option value="de">Deutsch</option>
+              <option value="en">English</option>
+            </select>
+          </Field>
+        </div>
+      </Card>
       <p className="text-sm text-muted mb-4 flex items-start gap-2">
         <MonitorSmartphone size={16} className="mt-0.5 shrink-0" />
-        Diese Einstellungen gelten nur für dieses Gerät bzw. diesen Browser und wirken sofort – „Speichern“ ist hier nicht nötig. So kann z. B. ein Wandtablet im Kioskmodus laufen, während das Handy normal bleibt.
+        {t('Diese Einstellungen gelten nur für dieses Gerät bzw. diesen Browser und wirken sofort – „Speichern“ ist hier nicht nötig. So kann z. B. ein Wandtablet im Kioskmodus laufen, während das Handy normal bleibt.')}
       </p>
 
       <Card title="Design der Übersicht">
@@ -251,10 +264,10 @@ export function DisplayTab() {
               >
                 <DesignPreview id={o.id} />
                 <div className="flex items-center gap-2 mt-3">
-                  <span className="font-semibold">{o.name}</span>
-                  {active && <span className="chip on">aktiv</span>}
+                  <span className="font-semibold">{t(o.name)}</span>
+                  {active && <span className="chip on">{t('aktiv')}</span>}
                 </div>
-                <p className="text-xs text-muted mt-1">{o.text}</p>
+                <p className="text-xs text-muted mt-1">{t(o.text)}</p>
               </button>
             );
           })}
@@ -262,21 +275,21 @@ export function DisplayTab() {
         {d.dashboardDesign === 'custom' && (
           <div className="flex flex-wrap items-center gap-3 mt-3">
             <EditDashboardButton />
-            <p className="text-xs text-muted flex-1 min-w-[14rem]">Die eigene Startseite wird auf dem Server gespeichert und gilt für alle Geräte mit diesem Design. Auf dem Handy stehen die Widgets untereinander.</p>
+            <p className="text-xs text-muted flex-1 min-w-[14rem]">{t('Die eigene Startseite wird auf dem Server gespeichert und gilt für alle Geräte mit diesem Design. Auf dem Handy stehen die Widgets untereinander.')}</p>
           </div>
         )}
         <p className="text-[0.7rem] text-muted mt-3">
-          Die Räume ordnet Nexus nach ihrer Etage an (<i>Einstellungen → Räume</i>). Für Kiosk-Browser lässt sich das Design auch über die Adresse wählen: <code className="select-all">{`${location.origin}/?design=nexus`}</code> bzw. <code className="select-all">?design=custom</code>
+          {t('Die Räume ordnet Nexus nach ihrer Etage an (Einstellungen → Räume). Für Kiosk-Browser lässt sich das Design auch über die Adresse wählen:')} <code className="select-all">{`${location.origin}/?design=nexus`}</code> {t('bzw.')} <code className="select-all">?design=custom</code>
         </p>
       </Card>
 
       <Card title="Animationsdetails">
         <RadioCards className="grid sm:grid-cols-3 gap-3" label="Animationsdetails" options={EFFECTS} value={d.effects} onPick={(effects) => set({ effects })} />
-        <p className="text-[0.7rem] text-muted mt-3">Weniger Details entlasten die Grafik von Wandtablets und älteren Geräten. Ist im Betriebssystem „Bewegung reduzieren“ eingeschaltet, entfallen Animationen unabhängig von dieser Stufe.</p>
+        <p className="text-[0.7rem] text-muted mt-3">{t('Weniger Details entlasten die Grafik von Wandtablets und älteren Geräten. Ist im Betriebssystem „Bewegung reduzieren“ eingeschaltet, entfallen Animationen unabhängig von dieser Stufe.')}</p>
       </Card>
 
       <Card title="Wetteranimationen im Hero">
-        <p className="text-xs text-muted mb-3">Die Animationen erscheinen im Hero der Standard-Übersicht bei Animationsdetails „Hoch“. Einstellungen gelten nur für diesen Browser; Wettersymbole und Tageszeitfarbe bleiben unberührt.</p>
+        <p className="text-xs text-muted mb-3">{t('Die Animationen erscheinen im Hero der Standard-Übersicht bei Animationsdetails „Hoch“. Einstellungen gelten nur für diesen Browser; Wettersymbole und Tageszeitfarbe bleiben unberührt.')}</p>
         <div className="grid sm:grid-cols-2 gap-x-8">
           <Switch label="Regen" checked={d.heroWeatherRain} onChange={(v) => set({ heroWeatherRain: v })} />
           <Switch label="Schnee" checked={d.heroWeatherSnow} onChange={(v) => set({ heroWeatherSnow: v })} />
@@ -287,7 +300,7 @@ export function DisplayTab() {
 
       <Card title="Menü">
         <RadioCards className="grid sm:grid-cols-3 gap-3 mb-3" label="Menügröße" options={MENU_MODES} value={menuMode(d)} onPick={(mode) => set(menuModeSettings(mode))} />
-        <p className="text-[0.7rem] text-muted mb-3">Im Querformat schaltet der Knopf unten in der Seitenleiste ebenfalls weiter: Voll → Klein → Ausblenden. Hochkant (z. B. Wandtablet 1200 × 1920) sitzt das Menü als Leiste unten in Daumenhöhe; ☰ öffnet die Übersicht aller Seiten, in der sich die Leiste auch umschalten lässt. Am Handy zeigt die Leiste vier Seiten, „Mehr“ öffnet die übrigen.</p>
+        <p className="text-[0.7rem] text-muted mb-3">{t('Im Querformat schaltet der Knopf unten in der Seitenleiste ebenfalls weiter: Voll → Klein → Ausblenden. Hochkant (z. B. Wandtablet 1200 × 1920) sitzt das Menü als Leiste unten in Daumenhöhe; ☰ öffnet die Übersicht aller Seiten, in der sich die Leiste auch umschalten lässt. Am Handy zeigt die Leiste vier Seiten, „Mehr“ öffnet die übrigen.')}</p>
         <div className="grid sm:grid-cols-2 gap-x-8 gap-y-3">
           <div>
             <Switch label="Automatisch ausblenden" checked={d.menuAutoHide} onChange={(v) => set({ menuAutoHide: v })} />
@@ -303,7 +316,7 @@ export function DisplayTab() {
       <Card title="Kioskmodus (Daueranzeige)" right={<span className={`chip ${d.kiosk ? 'on' : ''}`}>{d.kiosk ? 'aktiv' : 'aus'}</span>}>
         <Switch label="Kioskmodus" checked={d.kiosk} onChange={(v) => set(v ? { kiosk: true, menuAutoHide: true } : { kiosk: false })} />
         <p className="text-xs text-muted mb-3">
-          Die Übersicht passt ohne Scrollen auf einen Bildschirm (optimiert für 1280 × 800 quer bzw. 800 × 1280 hochkant, z. B. ein Wandtablet; auf größeren Displays wie 10" mit 1920 × 1200 oder 1200 × 1920 werden Schrift und Bedienelemente automatisch vergrößert). Das Menü blendet sich aus, bleibt aber über ☰ (alle Seiten als große Kacheln) immer erreichbar – alle Funktionen sind weiter nutzbar. Für Kiosk-Browser (z. B. Fully Kiosk) als Startadresse: <code className="select-all">{kioskUrl}</code>
+          {t('Die Übersicht passt ohne Scrollen auf einen Bildschirm (optimiert für 1280 × 800 quer bzw. 800 × 1280 hochkant, z. B. ein Wandtablet; auf größeren Displays wie 10" mit 1920 × 1200 oder 1200 × 1920 werden Schrift und Bedienelemente automatisch vergrößert). Das Menü blendet sich aus, bleibt aber über ☰ (alle Seiten als große Kacheln) immer erreichbar – alle Funktionen sind weiter nutzbar. Für Kiosk-Browser (z. B. Fully Kiosk) als Startadresse:')} <code className="select-all">{kioskUrl}</code>
         </p>
         <div className={`grid sm:grid-cols-2 gap-x-8 gap-y-3 ${dimUnless(d.kiosk)}`}>
           <Field label="Zur Übersicht zurück nach Sekunden ohne Bedienung" hint="0 = nie. Die Einstellungen werden dabei nicht verlassen.">
@@ -314,20 +327,20 @@ export function DisplayTab() {
             <Switch label="Bild leicht verschieben (gegen Einbrennen)" checked={d.kioskShift} onChange={(v) => set({ kioskShift: v })} />
             <div>
               <Switch label="Bildschirm eingeschaltet lassen" checked={d.kioskWakeLock} onChange={(v) => set({ kioskWakeLock: v })} />
-              <p className="text-[0.7rem] text-muted">Funktioniert im Browser nur über HTTPS; Kiosk-Browser haben dafür eine eigene Einstellung.</p>
+              <p className="text-[0.7rem] text-muted">{t('Funktioniert im Browser nur über HTTPS; Kiosk-Browser haben dafür eine eigene Einstellung.')}</p>
             </div>
             <div>
               <Switch label="Effekte reduzieren, um Grafikleistung zu sparen" checked={d.kioskReduceEffects} onChange={(v) => set({ kioskReduceEffects: v })} />
-              <p className="text-[0.7rem] text-muted">Deaktiviert den Hintergrund-Blur auf der Kiosk-Übersicht.</p>
+              <p className="text-[0.7rem] text-muted">{t('Deaktiviert den Hintergrund-Blur auf der Kiosk-Übersicht.')}</p>
             </div>
           </div>
         </div>
         <div className={`mt-4 ${dimUnless(d.kiosk)}`}>
           <Field label="Skalierung" hint="Automatisch: passend zur Fenstergröße (Basis 1280 × 800 bzw. 800 × 1280). Bei Bedarf fest einstellen, z. B. 150 % für 1200 × 1920.">
-            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Skalierung">
+            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('Skalierung')}>
               {KIOSK_ZOOMS.map((z) => (
                 <button key={z} role="radio" aria-checked={d.kioskZoom === z} className={`chip ${d.kioskZoom === z ? 'on' : ''}`} onClick={() => set({ kioskZoom: z })}>
-                  {z === 0 ? 'Automatisch' : `${Math.round(z * 100)} %`}
+                  {z === 0 ? t('Automatisch') : `${Math.round(z * 100)} %`}
                 </button>
               ))}
             </div>
@@ -352,11 +365,11 @@ export function DisplayTab() {
           </Field>
           <Field label="Stärke">
             <select className="field" value={d.nightLevel} onChange={(e) => set({ nightLevel: Number(e.target.value) })}>
-              {DIM_LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
+              {DIM_LEVELS.map((l) => <option key={l.value} value={l.value}>{t(l.label)}</option>)}
             </select>
           </Field>
         </div>
-        <p className="text-[0.7rem] text-muted mt-2">Die App bleibt dabei bedienbar; Alarme sind weiterhin sichtbar.</p>
+        <p className="text-[0.7rem] text-muted mt-2">{t('Die App bleibt dabei bedienbar; Alarme sind weiterhin sichtbar.')}</p>
       </Card>
 
       <PresenceCard d={d} set={set} />
@@ -375,7 +388,7 @@ export function DisplayTab() {
           </div>
         </div>
         <p className="text-[0.7rem] text-muted mt-2">
-          Nach einer Minute ohne Bedienung zeigt das Gerät im Zeitraum nur noch einen schwarzen Bildschirm (optional mit kleiner, wandernder Uhr) – die App wird dabei vollständig angehalten und spart so Prozessor- und Grafikleistung. Antippen weckt sie für eine Minute nach der letzten Berührung auf; das Antippen selbst löst nichts in der App aus. Alarme und Kamera-Popups wecken den Bildschirm automatisch; in den Einstellungen und bei geöffneter Kamera startet er nicht.
+          {t('Nach einer Minute ohne Bedienung zeigt das Gerät im Zeitraum nur noch einen schwarzen Bildschirm (optional mit kleiner, wandernder Uhr) – die App wird dabei vollständig angehalten und spart so Prozessor- und Grafikleistung. Antippen weckt sie für eine Minute nach der letzten Berührung auf; das Antippen selbst löst nichts in der App aus. Alarme und Kamera-Popups wecken den Bildschirm automatisch; in den Einstellungen und bei geöffneter Kamera startet er nicht.')}
         </p>
       </Card>
     </>

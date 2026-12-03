@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { setLocale } from '../src/lib/i18n.ts';
 import { addTrail, arcPath, meters, metersShort, polar, radarAgentIds, radarRange, reportFrame, ringStep, sectorPath } from '../src/lib/radar.ts';
+
+setLocale('de');
 
 const frame = (over = {}) => ({ mode: 'basic', presence: true, moving: null, still: null, gates: null, gateCm: 75, error: null, ...over });
 

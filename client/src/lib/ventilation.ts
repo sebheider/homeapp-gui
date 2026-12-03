@@ -2,6 +2,7 @@
  * Helpers for the ventilation advice (computed by the server, see server ventilation.js).
  */
 import type { Device, Room, VentilationRoom, VentilationRoomState } from './types';
+import { t } from './i18n.ts';
 
 /** Label and colour of a room status. */
 export const VENT_STATUS: Record<VentilationRoomState['status'], { label: string; color: string }> = {
@@ -29,7 +30,8 @@ export function roomsToVentilate(rooms: VentilationRoomState[]): VentilationRoom
 /** Text of the overview chip: "Lüften: Büro, Bad" (at most `max` names). */
 export function ventilateText(rooms: VentilationRoomState[], max = 2): string {
   const names = rooms.map((r) => r.name);
-  return `Lüften: ${names.slice(0, max).join(', ')}${names.length > max ? ` +${names.length - max}` : ''}`;
+  const more = names.length > max ? t(' +{count}', { count: names.length - max }) : '';
+  return t('Lüften: {names}{more}', { names: names.slice(0, max).join(', '), more });
 }
 
 const OUTSIDE = /außen|aussen|wetter|garten|terrasse|balkon/i;

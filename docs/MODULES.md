@@ -1,62 +1,51 @@
-# Externe Module für HomeApp
+# External modules for HomeApp
 
-HomeApp unterscheidet zwei Arten von Modulen:
+HomeApp supports two types of modules:
 
-| | Integrierte Module | Externe Module |
+| | Built-in modules | External modules |
 |---|---|---|
-| Beispiele | Wetter, 3D-Drucker, Spotify, Mähroboter | Pool, Wallbox, Bewässerung, eigene Anzeigen |
-| Herkunft | fester Bestandteil der App | Paket, das der Admin hochlädt |
-| Verwaltung | nur aktivieren/deaktivieren | installieren, aktualisieren, aktivieren, einrichten, entfernen |
-| Code | läuft im Server und in der App | **kein** Servercode; optional eine HTML-Seite in einer Sandbox |
+| Examples | Weather, 3D printers, Spotify, lawn mower | Pool, EV charger, irrigation, custom displays |
+| Origin | Part of the app | Package uploaded by the administrator |
+| Management | Enable/disable only | Install, update, enable, configure, remove |
+| Code | Runs on the server and in the app | **No** server-side code; optionally an HTML page in a sandbox |
 
-Beide werden unter **Einstellungen → Module** verwaltet. Diese Anleitung beschreibt, wie ein externes
-Modul aufgebaut ist. Das maschinenlesbare Schema liegt in [`module.schema.json`](./module.schema.json),
-zwei vollständige Beispiele unter [`examples/modules/`](../examples/modules/).
+Both types are managed under **Settings → Modules**. This guide describes the structure of an external module. The machine-readable schema is in [`module.schema.json`](./module.schema.json), and two complete examples are in [`examples/modules/`](../examples/modules/).
 
 ---
 
-## Inhalt
+## Contents
 
-1. [Was ein externes Modul kann – und was nicht](#was-ein-externes-modul-kann--und-was-nicht)
-2. [Paketaufbau](#paketaufbau)
-3. [Manifest `module.json`](#manifest-modulejson)
-4. [Einstellungen (`settings`)](#einstellungen-settings)
-5. [Fertige Kacheln (`cards`)](#fertige-kacheln-cards)
-6. [Eigene HTML-Seite (`entry`) und Modul-SDK](#eigene-html-seite-entry-und-modul-sdk)
-7. [Installation, Update und Entfernen](#installation-update-und-entfernen)
-8. [Sicherheitsmodell](#sicherheitsmodell)
-9. [Fehlermeldungen](#fehlermeldungen)
-
----
-
-## Was ein externes Modul kann – und was nicht
-
-Ein Modul bringt **eine eigene Seite** (Eintrag in der Navigation, Adresse `#ext-<id>`) und/oder **ein
-Widget** für die frei gestaltbare Startseite mit. Den Inhalt beschreibt es auf eine von zwei Arten:
-
-- **`cards`** – fertige Kacheln (Wert, Schalter, Schieberegler, Taster, Text), die die App selbst im
-  eigenen Design zeichnet. Dafür genügt eine einzelne `module.json`, ganz ohne Programmierung.
-- **`entry`** – eine eigene HTML-Seite (mit CSS, JavaScript, Bildern, Schriften). Sie läuft abgeschottet
-  in einem Sandbox-Frame und spricht ausschließlich über das Modul-SDK mit der App.
-
-Datenpunkte (ioBroker-States oder Home-Assistant-Entities) stehen **nie** im Modul. Das Modul meldet
-nur „Plätze“ an (z. B. `water` = Wassertemperatur), der Admin ordnet ihnen in den Einstellungen die
-echten Datenpunkte seiner Installation zu. Dadurch funktioniert dasselbe Modul mit ioBroker, Home
-Assistant und im Demo-Modus.
-
-**Nicht möglich** (bewusst): Code auf dem Server ausführen, eigene API-Routen oder Hintergrunddienste,
-Zugriff auf Zugangsdaten, andere Einstellungen oder nicht zugeordnete Datenpunkte, Benachrichtigungen
-oder Szenen anlegen. Dafür ist ein integriertes Modul (Änderung am Quellcode) der richtige Weg.
+1. [What an external module can and cannot do](#what-an-external-module-can-and-cannot-do)
+2. [Package structure](#package-structure)
+3. [The `module.json` manifest](#the-modulejson-manifest)
+4. [Settings (`settings`)](#settings-settings)
+5. [Built-in cards (`cards`)](#built-in-cards-cards)
+6. [Custom HTML page (`entry`) and Module SDK](#custom-html-page-entry-and-module-sdk)
+7. [Installing, updating and removing](#installing-updating-and-removing)
+8. [Security model](#security-model)
+9. [Error messages](#error-messages)
 
 ---
 
-## Paketaufbau
+## What an external module can and cannot do
 
-Ein Paket ist entweder
+A module can provide **its own page** (a navigation item at `#ext-<id>`) and/or a **widget** for the customizable home page. It can describe its content in one of two ways:
 
-- eine einzelne **`module.json`** (Module nur mit `cards`), oder
-- ein **ZIP-Archiv** mit `module.json` im obersten Ordner und beliebigen weiteren Dateien. Ein ZIP, das
-  den Modulordner selbst enthält (`pool/module.json`), wird ebenfalls akzeptiert.
+- **`cards`** – ready-made cards (value, switch, slider, button, text) that the app renders in its own design. A single `module.json` is all you need; no programming is required.
+- **`entry`** – a custom HTML page (with CSS, JavaScript, images, fonts). It runs in an isolated sandbox frame and communicates with the app exclusively through the Module SDK.
+
+Datapoints (ioBroker states or Home Assistant entities) are **never** embedded in the module. Instead, the module declares named “slots” (for example, `water` for water temperature), and the administrator maps them to the actual datapoints in their installation under Settings. This allows the same module to work with ioBroker, Home Assistant and demo mode.
+
+**Intentionally unsupported:** running code on the server, creating custom API routes or background services, accessing credentials, other settings or unmapped datapoints, and creating notifications or scenes. For these use cases, create a built-in module by changing the app source code.
+
+---
+
+## Package structure
+
+A package is either:
+
+- a single **`module.json`** (for modules using `cards` only), or
+- a **ZIP archive** with `module.json` in its top-level directory and any additional files. A ZIP containing the module directory itself (`pool/module.json`) is also accepted.
 
 ```
 wallbox.zip
@@ -67,20 +56,18 @@ wallbox.zip
 └─ img/logo.svg
 ```
 
-Regeln für Pakete:
+Package rules:
 
-- höchstens **5 MB** gepackt, **20 MB** entpackt und **200 Dateien**,
-- Dateinamen nur aus Buchstaben, Ziffern, `.`, `_`, `-` und Unterordnern (keine Leerzeichen, kein `..`),
-- erlaubte Dateitypen: `.html .js .css .json .svg .png .jpg .jpeg .gif .webp .ico .woff .woff2 .txt .md`,
-- versteckte Dateien (`.DS_Store` …) und `__MACOSX/` werden ignoriert; verschlüsselte und ZIP64-Archive
-  werden abgelehnt.
+- maximum **5 MB** compressed, **20 MB** uncompressed and **200 files**,
+- filenames may contain only letters, digits, `.`, `_`, `-` and directory separators (no spaces or `..`),
+- allowed file types: `.html .js .css .json .svg .png .jpg .jpeg .gif .webp .ico .woff .woff2 .txt .md`,
+- hidden files (`.DS_Store`, etc.) and `__MACOSX/` are ignored; encrypted and ZIP64 archives are rejected.
 
-Ein ZIP erzeugst du z. B. mit `cd wallbox && zip -r ../wallbox.zip .` oder unter Windows mit
-`Compress-Archive -Path wallbox\* -DestinationPath wallbox.zip`.
+For example, create a ZIP with `cd wallbox && zip -r ../wallbox.zip .`, or on Windows with `Compress-Archive -Path wallbox\* -DestinationPath wallbox.zip`.
 
 ---
 
-## Manifest `module.json`
+## The `module.json` manifest
 
 ```json
 {
@@ -89,82 +76,78 @@ Ein ZIP erzeugst du z. B. mit `cd wallbox && zip -r ../wallbox.zip .` oder unter
   "id": "pool",
   "name": "Pool",
   "version": "1.0.0",
-  "description": "Wassertemperatur und Filterpumpe",
-  "author": "Max Mustermann",
+  "description": "Water temperature and filter pump",
+  "author": "Jane Doe",
   "homepage": "https://example.com/homeapp-pool",
   "icon": "waves",
   "settings": [
-    { "key": "water", "type": "datapoint", "label": "Wassertemperatur", "required": true },
-    { "key": "pump", "type": "datapoint", "label": "Filterpumpe", "write": true }
+    { "key": "water", "type": "datapoint", "label": "Water temperature", "required": true },
+    { "key": "pump", "type": "datapoint", "label": "Filter pump", "write": true }
   ],
   "page": {
     "title": "Pool",
     "cards": [
-      { "type": "value", "label": "Wasser", "datapoint": "water", "unit": "°C", "decimals": 1 },
-      { "type": "switch", "label": "Filterpumpe", "datapoint": "pump" }
+      { "type": "value", "label": "Water", "datapoint": "water", "unit": "°C", "decimals": 1 },
+      { "type": "switch", "label": "Filter pump", "datapoint": "pump" }
     ]
   },
   "widget": { "size": [3, 2], "cards": [{ "type": "value", "datapoint": "water", "unit": "°C" }] }
 }
 ```
 
-| Feld | Pflicht | Beschreibung |
+| Field | Required | Description |
 |------|:------:|--------------|
-| `manifestVersion` | ✔ | Immer `1` (Version dieses Schemas). |
-| `id` | ✔ | 2–40 Zeichen, Kleinbuchstaben, Ziffern und `-`, beginnt mit einem Buchstaben. Ordnername und Teil der Adresse. Namen der App (`weather`, `settings`, `api` …) sind reserviert. |
-| `name` | ✔ | Anzeigename (max. 40 Zeichen). |
-| `version` | ✔ | Versionsnummer `x.y.z` (optional mit `-beta.1` o. ä.). |
-| `description`, `author`, `homepage` | | Beschreibung (300), Autor (80), Projektseite (`http(s)://`). |
-| `icon` | | Symbolname aus dem Symbolvorrat der App, z. B. `waves`, `car`, `sun`, `plug`, `droplets`, `thermometer`, `zap`, `flower`, `sprout`, `battery`, `fan`, `lock`. Unbekannte Namen zeigen ein Puzzleteil. |
-| `settings` | | Bis zu 30 [Einstellungen](#einstellungen-settings). |
-| `page` | ✔¹ | Eigene Seite: `title` (optional) und **genau eines** von `cards` oder `entry`. |
-| `widget` | ✔¹ | Startseiten-Widget: `size` (`[Breite 1–12, Höhe 1–24]` Rasterfelder, Standard `[4, 3]`) und **genau eines** von `cards` oder `entry`. |
+| `manifestVersion` | ✔ | Always `1` (schema version). |
+| `id` | ✔ | 2–40 characters, lowercase letters, digits and `-`; must start with a letter. Used as the directory name and part of the route. App names (`weather`, `settings`, `api`, etc.) are reserved. |
+| `name` | ✔ | Display name (max. 40 characters). |
+| `version` | ✔ | Version number `x.y.z` (optionally with a suffix such as `-beta.1`). |
+| `description`, `author`, `homepage` | | Description (300 characters), author (80 characters), project URL (`http(s)://`). |
+| `icon` | | Icon name from the app's icon set, e.g. `waves`, `car`, `sun`, `plug`, `droplets`, `thermometer`, `zap`, `flower`, `sprout`, `battery`, `fan`, `lock`. Unknown names display a puzzle piece. |
+| `settings` | | Up to 30 [settings](#settings-settings). |
+| `page` | ✔¹ | Custom page: optional `title` and **exactly one** of `cards` or `entry`. |
+| `widget` | ✔¹ | Home-page widget: `size` (`[width 1–12, height 1–24]` grid cells, default `[4, 3]`) and **exactly one** of `cards` or `entry`. |
 
-¹ mindestens eines von `page` und `widget`. Unbekannte Felder werden ignoriert, `$schema` darf für die
-Editor-Prüfung (z. B. in VS Code) gesetzt werden.
+¹ At least one of `page` and `widget` is required. Unknown fields are ignored. `$schema` can be set to enable editor validation (for example, in VS Code).
 
 ---
 
-## Einstellungen (`settings`)
+## Settings (`settings`)
 
-Jede Einstellung erscheint als Eingabefeld unter *Einstellungen → Module* und wird mit den übrigen
-Einstellungen gespeichert.
+Each setting appears as an input under *Settings → Modules* and is saved with the other settings.
 
-| `type` | Eingabe | Zusätzliche Felder |
+| `type` | Input | Additional fields |
 |--------|---------|--------------------|
-| `datapoint` | Datenpunktsuche (ioBroker / Home Assistant) | `write: true` – das Modul darf schreiben (sonst nur lesen) |
-| `text` | Textfeld (max. 200 Zeichen) | `default` |
-| `number` | Zahl | `min`, `max`, `step`, `unit`, `default` |
-| `boolean` | Schalter | `default` |
-| `select` | Auswahlliste | `options: [{ "value", "label" }]`, `default` (Standard: erste Option) |
+| `datapoint` | Datapoint picker (ioBroker / Home Assistant) | `write: true` – the module can write (otherwise read-only) |
+| `text` | Text field (max. 200 characters) | `default` |
+| `number` | Number | `min`, `max`, `step`, `unit`, `default` |
+| `boolean` | Toggle | `default` |
+| `select` | Dropdown list | `options: [{ "value", "label" }]`, `default` (defaults to the first option) |
 
-Gemeinsame Felder: `key` (Pflicht, Buchstaben/Ziffern/`_`, eindeutig), `label` (Pflicht),
-`description`, `required`. Fehlt ein Pflichtfeld, zeigen Seite und Widget einen Hinweis.
+Common fields: `key` (required, unique; letters, digits and `_`), `label` (required), `description`, `required`. If a required field is missing, the page and widget display a notice.
 
 ---
 
-## Fertige Kacheln (`cards`)
+## Built-in cards (`cards`)
 
-| `type` | Anzeige | Felder |
+| `type` | Display | Fields |
 |--------|---------|--------|
-| `value` | Wert eines Datenpunkts (Zahlen deutsch formatiert, `true`/`false` als „an“/„aus“) | `datapoint`, `label`, `unit`, `decimals` (0–4) |
-| `switch` | Ein/Aus-Schalter | `datapoint` (mit `write: true`), `label` |
-| `slider` | Schieberegler | `datapoint` (mit `write: true`), `label`, `min` (0), `max` (100), `step` (1), `unit` |
-| `button` | Taster, schreibt einen festen Wert; links steht der Name des Datenpunkt-Platzes | `datapoint` (mit `write: true`), `label` (Beschriftung des Knopfs, Standard „Auslösen“), `value` (Pflicht), `confirm` (Sicherheitsabfrage) |
-| `text` | Freier Hinweistext | `text` (Pflicht), `label` |
+| `value` | Datapoint value (numbers formatted using the German locale; `true`/`false` shown as “on”/“off”) | `datapoint`, `label`, `unit`, `decimals` (0–4) |
+| `switch` | On/off switch | `datapoint` (with `write: true`), `label` |
+| `slider` | Slider | `datapoint` (with `write: true`), `label`, `min` (0), `max` (100), `step` (1), `unit` |
+| `button` | Button that writes a fixed value; the datapoint slot name is shown to its left | `datapoint` (with `write: true`), `label` (button text, defaults to “Trigger”), `value` (required), `confirm` (confirmation prompt) |
+| `text` | Free-form notice | `text` (required), `label` |
 
-`datapoint` ist der `key` einer Einstellung vom Typ `datapoint` – nicht die ID des Datenpunkts.
+`datapoint` is the `key` of a setting with type `datapoint` – not the datapoint ID.
 
 ---
 
-## Eigene HTML-Seite (`entry`) und Modul-SDK
+## Custom HTML page (`entry`) and Module SDK
 
-Mit `"entry": "index.html"` zeigt die App die Datei des Pakets in einem Sandbox-Frame. Die Seite bindet
-das SDK ein, das die App unter `../../module-sdk.js` bereitstellt:
+With `"entry": "index.html"`, the app displays a package file in a sandbox frame. The page can include the SDK provided by the app at `../../module-sdk.js`:
 
 ```html
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <link rel="stylesheet" href="style.css">
@@ -172,10 +155,10 @@ das SDK ein, das die App unter `../../module-sdk.js` bereitstellt:
 </head>
 <body>
   <span id="water">–</span> °C
-  <button id="pump">Pumpe</button>
+  <button id="pump">Pump</button>
   <script>
     HomeApp.onInit(function (info) {
-      // info.view: "page" oder "widget", info.settings: übrige Einstellungen, info.theme: "dark" | "light"
+      // info.view: "page" or "widget", info.settings: other settings, info.theme: "dark" | "light"
     });
     HomeApp.onChange(function (values, changed) {
       document.getElementById('water').textContent = HomeApp.get('water') ?? '–';
@@ -188,93 +171,73 @@ das SDK ein, das die App unter `../../module-sdk.js` bereitstellt:
 </html>
 ```
 
-| SDK | Beschreibung |
+| SDK | Description |
 |-----|--------------|
-| `HomeApp.onInit(fn)` | `fn(info)` nach dem Start und nach jeder Änderung der Einstellungen oder des Designs. `info` enthält `module` (`id`, `name`, `version`), `view` (`page`/`widget`), `theme`, `colors`, `settings` (alle Einstellungen außer Datenpunkten), `datapoints` (je Platz `label`, `write`, `mapped`) und `values`. |
-| `HomeApp.onChange(fn)` | `fn(values, changedKeys)` bei jeder Änderung eines zugeordneten Datenpunkts. `values[key]` ist `{ val, ts }` oder `null`. |
-| `HomeApp.get(key)` | Aktueller Wert eines Datenpunkt-Platzes (`undefined`, wenn unbekannt). |
-| `HomeApp.set(key, value)` | Schreibt einen Platz mit `write: true`. Erlaubt sind Text, Zahl, `true`/`false` und `null`. Liefert ein Promise, das bei Ablehnung oder Fehler mit einer Meldung scheitert. |
-| `HomeApp.settings`, `HomeApp.info` | Letzte Einstellungen bzw. letzte Init-Nachricht. |
+| `HomeApp.onInit(fn)` | Calls `fn(info)` after startup and whenever settings or the theme change. `info` contains `module` (`id`, `name`, `version`), `view` (`page`/`widget`), `theme`, `colors`, `settings` (all settings except datapoints), `datapoints` (each slot's `label`, `write`, `mapped`) and `values`. |
+| `HomeApp.onChange(fn)` | Calls `fn(values, changedKeys)` whenever a mapped datapoint changes. `values[key]` is `{ val, ts }` or `null`. |
+| `HomeApp.get(key)` | Current value of a datapoint slot (`undefined` if unknown). |
+| `HomeApp.set(key, value)` | Writes to a slot with `write: true`. Allowed values are text, numbers, `true`/`false` and `null`. Returns a Promise that rejects with an error message if the write is rejected or fails. |
+| `HomeApp.settings`, `HomeApp.info` | Most recent settings and init message, respectively. |
 
-Darstellung:
+Rendering:
 
-- Das Design kommt als `data-theme="dark|light"` auf `<html>` und als CSS-Variablen
-  `--homeapp-bg`, `--homeapp-bg2`, `--homeapp-fg`, `--homeapp-muted`, `--homeapp-card`, `--homeapp-line`,
-  `--homeapp-accent`. Der Hintergrund des Frames ist transparent.
-- **Seiten** wachsen mit ihrem Inhalt (das SDK meldet die Höhe). **Widgets** haben die Größe ihres
-  Rasterfelds; dieselbe HTML-Datei kann über `info.view` beides abdecken.
+- The theme is provided as `data-theme="dark|light"` on `<html>` and through the CSS variables `--homeapp-bg`, `--homeapp-bg2`, `--homeapp-fg`, `--homeapp-muted`, `--homeapp-card`, `--homeapp-line` and `--homeapp-accent`. The frame background is transparent.
+- **Pages** grow to fit their content (the SDK reports the height). **Widgets** use the size of their grid cells; the same HTML file can support both using `info.view`.
 
-Technische Grenzen der Sandbox (Herkunft `null`):
+Sandbox limitations (origin `null`):
 
-- Dateien des eigenen Pakets per `<script src>`, `<link>`, `<img>` laden ist möglich; **`fetch()`
-  oder `type="module"`-Skripte auf eigene Paketdateien** funktionieren nicht zuverlässig (sie
-  bräuchten CORS und, bei aktivem Zugriffsschutz, Anmeldedaten). Daten deshalb in JS/JSON-Dateien
-  per `<script>` einbinden oder über das SDK beziehen.
-- `localStorage`, Cookies, Pop-ups, Navigation der App und Zugriff auf die App-API sind gesperrt.
-- Anfragen an fremde Internetdienste sind möglich, sofern diese CORS erlauben.
+- You can load files from the package using `<script src>`, `<link>` and `<img>`, but **`fetch()` or `type="module"` scripts for package files** may not work reliably (they require CORS and, when access control is enabled, credentials). Instead, include data in JS/JSON files using `<script>` or get it through the SDK.
+- `localStorage`, cookies, pop-ups, app navigation and access to the app API are blocked.
+- Requests to external internet services are possible if those services allow CORS.
 
-### Nachrichtenprotokoll
+### Message protocol
 
-Wer das SDK nicht nutzen möchte, kann das Protokoll `homeapp-module/1` direkt über `postMessage`
-sprechen. Jede Nachricht trägt `protocol: "homeapp-module/1"`:
+If you do not want to use the SDK, you can communicate directly using the `homeapp-module/1` protocol over `postMessage`. Every message includes `protocol: "homeapp-module/1"`:
 
-| Richtung | `type` | Inhalt |
+| Direction | `type` | Content |
 |----------|--------|--------|
-| Modul → App | `ready` | Seite ist bereit; die App antwortet mit `init`. |
-| App → Modul | `init` | siehe `HomeApp.onInit` |
-| App → Modul | `values` | `values`: nur die geänderten Plätze |
-| Modul → App | `set` | `requestId` (Zahl), `key`, `value` |
-| App → Modul | `result` | `requestId`, `ok`, `error` |
-| Modul → App | `resize` | `height` in Pixeln (nur Seiten) |
+| Module → app | `ready` | The page is ready; the app responds with `init`. |
+| App → module | `init` | See `HomeApp.onInit`. |
+| App → module | `values` | `values`: only the changed slots. |
+| Module → app | `set` | `requestId` (number), `key`, `value`. |
+| App → module | `result` | `requestId`, `ok`, `error`. |
+| Module → app | `resize` | `height` in pixels (pages only). |
 
 ---
 
-## Installation, Update und Entfernen
+## Installing, updating and removing
 
-1. *Einstellungen → Module → Externe Module → **Modul installieren*** und das ZIP bzw. die `module.json`
-   wählen. Der Server prüft das Paket vollständig, bevor er es übernimmt, und nennt bei Fehlern das Feld.
-2. Das Modul erscheint **deaktiviert**. Schalter einschalten, Datenpunkte und Einstellungen eintragen und
-   **Speichern**.
-3. Seite und Widget erscheinen auf allen Geräten. Das Widget fügst du über *Bearbeiten → Widget →
-   Externes Modul* auf der eigenen Startseite hinzu.
+1. Go to *Settings → Modules → External modules → **Install module*** and select the ZIP or `module.json`. The server validates the entire package before installing it and identifies the field when validation fails.
+2. The module appears **disabled**. Enable it, enter datapoints and settings, then click **Save**.
+3. The page and widget are available on all devices. Add the widget to your home page using *Edit → Widget → External module*.
 
-- **Update:** dasselbe Modul (gleiche `id`) mit höherer – oder beliebiger – `version` installieren. Die
-  Dateien werden ausgetauscht, Aktivierung und Einstellungen bleiben erhalten; Einstellungen, die es in
-  der neuen Version nicht mehr gibt, entfallen. Scheitert die Prüfung, bleibt die alte Version aktiv.
-- **Entfernen** löscht die Dateien und die gespeicherten Einstellungen des Moduls.
-- Die Pakete liegen in `<DATA_DIR>/modules/<id>/` (Container: `/data/modules`); mit `MODULES_DIR` lässt
-  sich ein anderer Ordner verwenden. Von Hand dorthin kopierte Modulordner werden beim Start geladen;
-  fehlerhafte erscheinen mit ihrer Fehlermeldung in der Liste.
+- **Update:** Install the same module (same `id`) with a higher or any other `version`. The files are replaced, while activation and settings are preserved; settings removed from the new version are deleted. If validation fails, the old version remains active.
+- **Remove:** Deletes the module files and its saved settings.
+- Packages are stored in `<DATA_DIR>/modules/<id>/` (in a container: `/data/modules`). Set `MODULES_DIR` to use a different directory. Module directories copied there manually are loaded at startup; invalid modules appear in the list with their error messages.
 
 ---
 
-## Sicherheitsmodell
+## Security model
 
-- Module führen **keinen Code auf dem Server** aus. Ihre HTML-Seiten werden mit
-  `Content-Security-Policy: sandbox allow-scripts allow-forms` ausgeliefert und im Frame mit
-  `sandbox="allow-scripts allow-forms"` gezeigt: Sie haben eine eigene, leere Herkunft und kommen weder an
-  Speicher, Sitzung noch API der App.
-- Der Server lehnt ändernde Anfragen von abgeschotteten Seiten (`Origin: null`) und fremden Websites
-  (`Sec-Fetch-Site: cross-site`) sowie WebSocket-Verbindungen von dort ab.
-- Ein Modul bekommt nur die Werte der ihm **zugeordneten** Datenpunkte – adressiert über seine eigenen
-  Platznamen, ohne die echten IDs zu erfahren – und darf nur die Plätze schreiben, die es mit
-  `write: true` anmeldet und denen der Admin einen Datenpunkt zugeordnet hat.
-- Einstellungen von Modulen sind für alle Nutzer der App sichtbar; sie sind **nicht** für Passwörter oder
-  API-Schlüssel gedacht.
-- Eine HTML-Seite kann Daten, die sie bekommt, an Internetdienste senden. Installiere Module daher nur aus
-  vertrauenswürdigen Quellen und prüfe, welche Datenpunkte du zuordnest.
+- Modules **cannot execute code on the server**. Their HTML pages are served with `Content-Security-Policy: sandbox allow-scripts allow-forms` and displayed in a frame with `sandbox="allow-scripts allow-forms"`. They have their own opaque origin and cannot access the app's storage, session or API.
+- The server rejects state-changing requests from sandboxed pages (`Origin: null`) and external websites (`Sec-Fetch-Site: cross-site`), as well as WebSocket connections from those origins.
+- A module only receives values for its **mapped** datapoints, addressed by its own slot names without exposing the actual IDs. It can write only to slots declared with `write: true` and mapped to a datapoint by the administrator.
+- Module settings are visible to all app users; they are **not** intended for passwords or API keys.
+- An HTML page can send the data it receives to internet services. Install modules only from trusted sources and carefully consider which datapoints you map.
 
 ---
 
-## Fehlermeldungen
+## Error messages
 
-| Meldung | Ursache |
+The messages below are the exact German text currently emitted by the app; English explanations follow each message.
+
+| Message | Cause |
 |---------|---------|
-| `"manifestVersion" muss 1 sein` | Feld fehlt oder das Modul ist für eine neuere App-Version geschrieben. |
-| `"id": "…" ist für die App reserviert` | Eine andere `id` wählen. |
-| `"page" braucht genau eines von "entry" … oder "cards"` | Beides oder keines angegeben. |
-| `Einstellung "…" braucht "write": true` | `switch`, `slider` und `button` brauchen einen schreibbaren Platz. |
-| `Datei "…" fehlt im Paket` | `entry` zeigt auf eine Datei, die nicht im ZIP liegt (Groß-/Kleinschreibung beachten). |
-| `Dateityp nicht erlaubt` / `Unzulässiger Dateiname` | Datei entfernen bzw. umbenennen. |
-| `module.json fehlt im Paket` | Die Datei liegt nicht im obersten Ordner des ZIP. |
-| `Das Paket ist größer als 5 MB` | Bilder verkleinern, nicht benötigte Dateien entfernen. |
+| `"manifestVersion" muss 1 sein` (“must be 1”) | The field is missing or the module was written for a newer app version. |
+| `"id": "…" ist für die App reserviert` (“is reserved by the app”) | Choose a different `id`. |
+| `"page" braucht genau eines von "entry" … oder "cards"` (“requires exactly one of "entry" … or "cards"”) | Both or neither were specified. |
+| `Einstellung "…" braucht "write": true` (“setting … requires "write": true”) | `switch`, `slider` and `button` need a writable slot. |
+| `Datei "…" fehlt im Paket` (“file … is missing from the package”) | `entry` refers to a file that is not in the ZIP (check letter case). |
+| `Dateityp nicht erlaubt` / `Unzulässiger Dateiname` (“file type not allowed” / “invalid filename”) | Remove or rename the file. |
+| `module.json fehlt im Paket` (“module.json is missing from the package”) | The file is not in the ZIP's top-level directory. |
+| `Das Paket ist größer als 5 MB` (“package is larger than 5 MB”) | Reduce image sizes or remove unnecessary files. |

@@ -13,16 +13,16 @@ export function VentilationPanel() {
   const openTarget = useStore((s) => s.openTarget);
   if (!data?.enabled) {
     return (
-      <HudPanel title="Lüften" color="#94a3b8">
-        <p className="text-sm text-muted">Lüftungsempfehlung ist aus (Einstellungen → Lüftung).</p>
+      <HudPanel title={t('Lüften')} color="#94a3b8">
+        <p className="text-sm text-muted">{t('Lüftungsempfehlung ist aus (Einstellungen → Lüftung).')}</p>
       </HudPanel>
     );
   }
   const out = data.outdoor;
-  const outside = out && out.temperature != null ? `Außen ${num(out.temperature, 1)} °C · ${out.humidity ?? '–'} %${out.absHumidity != null ? ` · ${num(out.absHumidity, 1)} g/m³` : ''}` : 'Außenwerte fehlen';
+  const outside = out && out.temperature != null ? `${t('Außen {temperature} °C · {humidity} %', { temperature: num(out.temperature, 1), humidity: out.humidity ?? '–' })}${out.absHumidity != null ? ` · ${num(out.absHumidity, 1)} g/m³` : ''}` : t('Außenwerte fehlen');
   return (
-    <HudPanel title="Lüften" color="#22d3ee" right={<span title={out?.source === 'internet' ? 'Außenwerte aus dem Internet-Wetter' : 'Außenwerte der Wetterstation'}>{outside}</span>}>
-      {data.rooms.length === 0 && <p className="text-sm text-muted">Keine Räume mit Luftfeuchte- oder CO₂-Sensor gefunden.</p>}
+    <HudPanel title={t('Lüften')} color="#22d3ee" right={<span title={out?.source === 'internet' ? t('Außenwerte aus dem Internet-Wetter') : t('Außenwerte der Wetterstation')}>{outside}</span>}>
+      {data.rooms.length === 0 && <p className="text-sm text-muted">{t('Keine Räume mit Luftfeuchte- oder CO₂-Sensor gefunden.')}</p>}
       <ul className="grid gap-1.5">
         {data.rooms.map((r) => {
           const st = VENT_STATUS[r.status];
@@ -31,7 +31,7 @@ export function VentilationPanel() {
             r.humidity != null && `${Math.round(r.humidity)} %`,
             r.absHumidity != null && `${num(r.absHumidity, 1)} g/m³`,
           ].filter(Boolean);
-          const why = r.reasons.map((x) => VENT_REASON[x] ?? x).join(', ');
+          const why = r.reasons.map((x) => VENT_REASON[x] ? t(VENT_REASON[x]) : x).join(', ');
           return (
             <li key={r.id}>
               <button type="button"
@@ -46,9 +46,9 @@ export function VentilationPanel() {
                   <span className="block text-xs text-muted truncate">{values.join(' · ') || '–'}</span>
                 </span>
                 <span className="text-xs font-semibold text-[var(--tone)] text-right shrink-0">
-                  {st.label}
+                  {t(st.label)}
                   {why && <span className="block font-normal text-muted">{why}</span>}
-                  {!why && r.humidOutside && <span className="block font-normal text-muted">außen feuchter</span>}
+                  {!why && r.humidOutside && <span className="block font-normal text-muted">{t('außen feuchter')}</span>}
                 </span>
               </button>
             </li>
@@ -58,3 +58,4 @@ export function VentilationPanel() {
     </HudPanel>
   );
 }
+import { t } from '../lib/i18n';

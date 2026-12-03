@@ -11,6 +11,7 @@ import { WeatherIcon } from '../../components/WeatherIcon';
 import { NX } from '../../components/HomeTwin';
 import { useKioskAgents } from '../../components/KioskSensors';
 import { tc, Panel } from './Panel';
+import { t } from '../../lib/i18n';
 
 /** Outside conditions (local station first) and – unless `compact` (kiosk) – the temperature of the next 12 hours; `children` below. */
 export function Atmosphere({ weather, fallback, compact, children }: { weather: WeatherData | null; fallback: number | null; compact: boolean; children?: ReactNode }) {
@@ -20,7 +21,7 @@ export function Atmosphere({ weather, fallback, compact, children }: { weather: 
   const web = weather?.configured ? weather : null;
   const cur = web?.current;
   const temp = local.temperature ?? cur?.temp ?? fallback;
-  if (!enabled || (temp == null && !cur)) return children ? <Panel title="Raumluft">{children}</Panel> : null;
+  if (!enabled || (temp == null && !cur)) return children ? <Panel title={t('Raumluft')}>{children}</Panel> : null;
   const cond = describeCode(cur?.code);
   const today = web?.daily[0];
   const humidity = local.humidity ?? cur?.humidity ?? null;
@@ -49,7 +50,7 @@ export function Atmosphere({ weather, fallback, compact, children }: { weather: 
           return (
             <g key={k}>
               <text className="v" x={p[k][0]} y={p[k][1] - 6} textAnchor={anchor}>{num(vals[k], 0)}°</text>
-              <text x={p[k][0]} y={60} textAnchor={anchor}>{k === 0 ? 'JETZT' : fmtTime(hourly[k].t, web!.timezone)}</text>
+              <text x={p[k][0]} y={60} textAnchor={anchor}>{k === 0 ? t('JETZT') : fmtTime(hourly[k].t, web!.timezone)}</text>
             </g>
           );
         })}
@@ -57,12 +58,12 @@ export function Atmosphere({ weather, fallback, compact, children }: { weather: 
     );
   }
   return (
-    <Panel title="Atmosphäre" right={hourly.length >= 4 ? 'NÄCHSTE 12 H' : undefined} to="weather">
+    <Panel title={t('Atmosphäre')} right={hourly.length >= 4 ? t('NÄCHSTE 12 H') : undefined} to="weather">
       <button className="nx-wx" onClick={() => setView('weather')}>
         {cur ? <WeatherIcon kind={cond.kind} isDay={cur.isDay} size={74} code={cur.code} wind={local.windSpeed ?? cur.wind} temp={temp} /> : <span />}
         <span className="min-w-0">
           <span className="t block">{temp == null ? '–' : num(temp, 1)}<small>°C</small></span>
-          {cur && <span className="d block">{cond.label}{cur.feelsLike != null ? ` · gefühlt ${num(cur.feelsLike, 0)}°` : ''}</span>}
+          {cur && <span className="d block">{t(cond.label)}{cur.feelsLike != null ? ` · ${t('gefühlt {value}°', { value: num(cur.feelsLike, 0) })}` : ''}</span>}
           <span className="m">
             {today?.tMax != null && today.tMin != null && <span>↑{num(today.tMax, 0)}° ↓{num(today.tMin, 0)}°</span>}
             {wind != null && <span><Wind size={12} /> {num(wind, 0)} km/h</span>}

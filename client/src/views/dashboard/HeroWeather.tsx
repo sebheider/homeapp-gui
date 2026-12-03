@@ -8,6 +8,7 @@ import type { WeatherData } from '../../lib/api';
 import { WeatherIcon } from '../../components/WeatherIcon';
 import { toneStyle } from '../../components/Hud';
 import { HeroTemp } from './HeroTemp';
+import { t } from '../../lib/i18n';
 
 /**
  * UV index and its forecast in one line: current value in its level colour, a bar per coming hour (after
@@ -100,7 +101,7 @@ export function HeroWeather({ fallback, compact = false, large = false, uv = fal
       </div>
       <div className="min-w-0">
         <div ref={labelRow} className={`${large ? 'text-sm mt-3' : compact ? 'text-[0.68rem] mt-2' : 'text-sm mt-3'} text-muted flex items-center gap-3`}>
-          <span className="uppercase tracking-[0.22em]">Außen</span>
+          <span className="uppercase tracking-[0.22em]">{t('Außen')}</span>
           {web && uv && uvStep >= 3 && uvStep < 6 && <HeroUv web={web} large={false} detail={uvStep - 3} />}
         </div>
         {cur && <div className={`${large ? 'text-xl mt-1' : compact ? 'text-sm mt-0.5' : 'text-lg sm:text-xl mt-0.5'} font-semibold`}>{cond.label}</div>}

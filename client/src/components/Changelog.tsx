@@ -78,19 +78,19 @@ export function ChangelogDialog() {
 
   const shown = all ? list : list.slice(0, INITIAL_RELEASES);
   return (
-    <Modal open={open} onClose={() => show(false)} title={`Was ist neu – Version ${VERSION}`}>
+    <Modal open={open} onClose={() => show(false)} title={translate('Was ist neu – Version {version}', { version: VERSION })}>
       {shown.map((r, i) => (
         <section key={r.version} className={i ? 'mt-5 pt-4 border-t border-line' : ''}>
           <div className="flex items-baseline gap-2 mb-2">
             <h3 className="text-base font-semibold">Version {r.version}</h3>
-            {i === 0 && <span className="chip on !py-0.5 !text-[0.7rem]">aktuell</span>}
+            {i === 0 && <span className="chip on !py-0.5 !text-[0.7rem]">{translate('aktuell')}</span>}
             <span className="text-xs text-muted ml-auto">{r.date}</span>
           </div>
           <MarkdownBlock text={r.body} />
         </section>
       ))}
       {!all && list.length > INITIAL_RELEASES && (
-        <button type="button" className="btn w-full mt-3" onClick={() => setAll(true)}>Ältere Versionen anzeigen ({list.length - INITIAL_RELEASES})</button>
+        <button type="button" className="btn w-full mt-3" onClick={() => setAll(true)}>{translate('Ältere Versionen anzeigen ({count})', { count: list.length - INITIAL_RELEASES })}</button>
       )}
     </Modal>
   );
@@ -100,8 +100,9 @@ export function ChangelogDialog() {
 export function VersionLink({ className = '' }: { className?: string }) {
   const show = useStore((s) => s.showChangelog);
   return (
-    <button type="button" className={`inline-flex items-center gap-1.5 text-xs text-muted hover:text-fg ${className}`} onClick={() => show(true)} title="Was ist neu?">
+    <button type="button" className={`inline-flex items-center gap-1.5 text-xs text-muted hover:text-fg ${className}`} onClick={() => show(true)} title={translate('Was ist neu?')}>
       <Sparkles size={12} /> Version {VERSION}
     </button>
   );
 }
+import { t as translate } from '../lib/i18n';

@@ -16,6 +16,7 @@ import { ArcGauge, toneStyle } from '../components/Hud';
 import { Empty, Modal, OpenSettingsButton, PageHeader, Panel, Rise, Stagger } from '../components/ui';
 import { PrintFacts, PrintProgressBar, PrinterLive, PrinterStateChip, PrinterWebcam } from '../components/Printer';
 import { AmsCard, BambuStatusCard, HmsCard } from '../components/Bambu';
+import { t } from '../lib/i18n';
 
 /** Curve colours per sensor. */
 const TEMP_COLORS: Record<string, string> = { tool0: '#fb923c', tool1: '#f43f5e', tool2: '#facc15', bed: '#38bdf8', chamber: '#a78bfa' };
@@ -54,7 +55,7 @@ function useTempHistory(enabled: boolean) {
 /** Webcam picture in the ratio of the camera; a tap opens the live view. */
 function WebcamCard({ p, onLive }: { p: PrinterData; onLive: () => void }) {
   return (
-    <button className="glass block w-full overflow-hidden p-0 text-left relative" onClick={onLive} aria-label="Live-Bild öffnen">
+    <button className="glass block w-full overflow-hidden p-0 text-left relative" onClick={onLive} aria-label={t('Live-Bild öffnen')}>
       <div className="relative" style={{ aspectRatio: p.webcam.ratio === '4:3' ? '4 / 3' : '16 / 9' }}>
         <PrinterWebcam className="absolute inset-0" />
         <div className="absolute inset-x-0 top-0 p-3 flex items-center gap-2 bg-gradient-to-b from-black/60 to-transparent text-white">
@@ -74,7 +75,7 @@ function JobCard({ p }: { p: PrinterData }) {
   if (!p.job) {
     return (
       <Panel title="Druckauftrag">
-        <p className="text-sm text-muted">{p.connected ? 'Kein Druckauftrag geladen.' : `Keine Daten, solange ${p.kind === 'bambu' ? 'der Drucker' : 'OctoPrint'} nicht erreichbar ist.`}</p>
+        <p className="text-sm text-muted">{p.connected ? t('Kein Druckauftrag geladen.') : t('Keine Daten, solange {source} nicht erreichbar ist.', { source: p.kind === 'bambu' ? t('der Drucker') : 'OctoPrint' })}</p>
       </Panel>
     );
   }
@@ -112,23 +113,23 @@ function TempCard({ p }: { p: PrinterData }) {
     <Panel title="Temperaturen" right={series.length > 0 && <Legend items={series} />}>
       {p.temps.length ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {p.temps.map((t) => {
-            const heating = t.target != null && t.target > 0 && t.actual != null && t.actual < t.target - 2;
+          {p.temps.map((temp) => {
+            const heating = temp.target != null && temp.target > 0 && temp.actual != null && temp.actual < temp.target - 2;
             return (
-              <div key={t.key} className="rounded-xl px-3 py-2 border border-line" style={{ background: `color-mix(in srgb, ${tempColor(t.key)} 8%, transparent)`, borderTop: `2px solid ${tempColor(t.key)}` }}>
-                <div className="text-[0.65rem] text-muted uppercase tracking-wider">{t.label}{heating ? ' · heizt' : ''}</div>
-                <div className="text-2xl font-bold tabular-nums">{t.actual == null ? '–' : num(t.actual, 1)}<span className="text-sm text-muted font-semibold"> °C</span></div>
-                <div className="text-xs text-muted">{t.target ? `Soll ${num(t.target, 0)} °C` : 'Heizung aus'}</div>
+              <div key={temp.key} className="rounded-xl px-3 py-2 border border-line" style={{ background: `color-mix(in srgb, ${tempColor(temp.key)} 8%, transparent)`, borderTop: `2px solid ${tempColor(temp.key)}` }}>
+                <div className="text-[0.65rem] text-muted uppercase tracking-wider">{t(temp.label)}{heating ? ` · ${t('heizt')}` : ''}</div>
+                <div className="text-2xl font-bold tabular-nums">{temp.actual == null ? '–' : num(temp.actual, 1)}<span className="text-sm text-muted font-semibold"> °C</span></div>
+                <div className="text-xs text-muted">{temp.target ? `${t('Soll')} ${num(temp.target, 0)} °C` : t('Heizung aus')}</div>
               </div>
             );
           })}
         </div>
       ) : (
-        <p className="text-sm text-muted">{p.connected && p.kind !== 'bambu' ? 'Der Drucker ist nicht mit OctoPrint verbunden – keine Temperaturen.' : 'Keine Daten.'}</p>
+        <p className="text-sm text-muted">{p.connected && p.kind !== 'bambu' ? t('Der Drucker ist nicht mit OctoPrint verbunden – keine Temperaturen.') : t('Keine Daten.')}</p>
       )}
       {series.length > 0 && (
         <div className="mt-4">
-          <div className="text-[0.65rem] text-muted uppercase tracking-[0.18em] mb-1">Letzte 30 Minuten</div>
+          <div className="text-[0.65rem] text-muted uppercase tracking-[0.18em] mb-1">{t('Letzte 30 Minuten')}</div>
           <AreaChart series={series} height={200} unit="°C" format={(v) => num(v, 0)} />
         </div>
       )}
@@ -140,33 +141,33 @@ function TempCard({ p }: { p: PrinterData }) {
 function DetailsCard({ p }: { p: PrinterData }) {
   const rows: [string, string][] = [];
   if (p.job) {
-    rows.push(['Datei', p.job.file]);
-    if (p.job.size != null) rows.push(['Größe', `${num(p.job.size / 1048576, 1)} MB`]);
-    rows.push(['Speicherort', p.job.origin === 'sdcard' ? 'SD-Karte des Druckers' : p.job.origin === 'cloud' ? 'Bambu Cloud' : 'OctoPrint']);
-    if (p.job.user) rows.push(['Gestartet von', p.job.user]);
+    rows.push([t('Datei'), p.job.file]);
+    if (p.job.size != null) rows.push([t('Größe'), `${num(p.job.size / 1048576, 1)} MB`]);
+    rows.push([t('Speicherort'), p.job.origin === 'sdcard' ? t('SD-Karte des Druckers') : p.job.origin === 'cloud' ? 'Bambu Cloud' : 'OctoPrint']);
+    if (p.job.user) rows.push([t('Gestartet von'), p.job.user]);
     const fil = filamentText(p.job.filament);
-    if (fil) rows.push(['Filament', fil]);
-    if (p.job.estimatedPrintTime != null) rows.push(['Geschätzte Druckzeit', duration(p.job.estimatedPrintTime)]);
+    if (fil) rows.push([t('Filament'), fil]);
+    if (p.job.estimatedPrintTime != null) rows.push([t('Geschätzte Druckzeit'), duration(p.job.estimatedPrintTime)]);
     const origin = p.progress?.printTimeLeftOrigin;
-    if (p.active && origin) rows.push(['Restzeit aus', LEFT_ORIGIN[origin] ?? origin]);
+    if (p.active && origin) rows.push([t('Restzeit aus'), t(LEFT_ORIGIN[origin] ?? origin)]);
   }
-  rows.push([`Zustand (${sourceName(p)})`, p.stateText || '–']);
+  rows.push([`${t('Zustand')} (${sourceName(p)})`, p.stateText || '–']);
   const b = p.bambu;
-  if (b?.model) rows.push(['Modell', b.model]);
-  if (p.version) rows.push(['Version', p.version]);
+  if (b?.model) rows.push([t('Modell'), b.model]);
+  if (p.version) rows.push([t('Version'), p.version]);
   if (b) {
-    if (b.serial) rows.push(['Seriennummer', b.serial]);
+    if (b.serial) rows.push([t('Seriennummer'), b.serial]);
     for (const n of b.nozzles) {
-      const value = [n.diameter ? `${num(n.diameter, 1)} mm` : null, n.type, n.active ? 'aktiv' : null].filter(Boolean).join(' · ');
+      const value = [n.diameter ? `${num(n.diameter, 1)} mm` : null, n.type, n.active ? t('aktiv') : null].filter(Boolean).join(' · ');
       if (value) rows.push([n.label, value]);
     }
     const wifi = wifiText(b.wifi);
-    if (wifi) rows.push(['WLAN', wifi]);
-    if (b.sdcard != null) rows.push(['Speicherkarte', b.sdcard ? 'eingesteckt' : 'fehlt']);
-    if (b.timelapse != null) rows.push(['Zeitraffer', b.timelapse ? 'an' : 'aus']);
+    if (wifi) rows.push([t('WLAN'), wifi]);
+    if (b.sdcard != null) rows.push([t('Speicherkarte'), b.sdcard ? t('eingesteckt') : t('fehlt')]);
+    if (b.timelapse != null) rows.push([t('Zeitraffer'), b.timelapse ? t('an') : t('aus')]);
   }
-  if (p.user) rows.push(['Angemeldet als', p.user]);
-  rows.push(['Aktualisiert', clockTime(p.updatedAt)]);
+  if (p.user) rows.push([t('Angemeldet als'), p.user]);
+  rows.push([t('Aktualisiert'), clockTime(p.updatedAt)]);
   return (
     <Panel title="Details">
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
@@ -189,7 +190,7 @@ function LiveDialog({ p, open, onClose }: { p: PrinterData; open: boolean; onClo
         <div className="flex items-center gap-3">
           <span className="chip on !bg-red-500/90"><Radio size={13} className="anim-breathe" /> LIVE</span>
           <h2 className="text-lg font-semibold flex-1 truncate">{p.name}</h2>
-          <button className="btn btn-icon" onClick={onClose} aria-label="Schließen"><X size={18} /></button>
+          <button className="btn btn-icon" onClick={onClose} aria-label={t('Schließen')}><X size={18} /></button>
         </div>
         <div className="rounded-2xl overflow-hidden bg-black" style={{ aspectRatio: p.webcam.ratio === '4:3' ? '4 / 3' : '16 / 9' }}>
           {open && <PrinterLive className="w-full h-full" />}
@@ -216,8 +217,8 @@ export function PrinterView() {
   }
 
   const subtitle = !p.connected
-    ? p.error ?? (p.kind === 'bambu' ? 'Verbindet mit dem Drucker …' : 'Verbindet mit OctoPrint …')
-    : [p.demo ? 'Simulierter Drucker (Demo)' : p.version, p.active && p.progress?.printTimeLeft != null ? `noch ${duration(p.progress.printTimeLeft)}` : null].filter(Boolean).join(' · ');
+    ? p.error ?? (p.kind === 'bambu' ? t('Verbindet mit dem Drucker …') : t('Verbindet mit OctoPrint …'))
+    : [p.demo ? t('Simulierter Drucker (Demo)') : p.version, p.active && p.progress?.printTimeLeft != null ? t('noch {duration}', { duration: duration(p.progress.printTimeLeft) }) : null].filter(Boolean).join(' · ');
 
   // two columns only when the page itself is wide enough (container query in the scaled rem of the
   // kiosk mode, see SpotifyView); in one column: webcam, current print, printer state (Bambu),
@@ -232,7 +233,7 @@ export function PrinterView() {
         )}
       </PageHeader>
       {!p.connected && p.error ? (
-        <Empty icon={<CloudOff size={28} />} title={`${sourceName(p)} nicht erreichbar`} text={p.error}>
+        <Empty icon={<CloudOff size={28} />} title={t('{source} nicht erreichbar', { source: sourceName(p) })} text={p.error}>
           <OpenSettingsButton />
         </Empty>
       ) : (

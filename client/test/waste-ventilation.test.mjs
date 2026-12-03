@@ -2,8 +2,24 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { daysUntil, nextPickup, pickupDay, pickupText } from '../src/lib/waste.ts';
 import { autoRooms, roomsToVentilate, ventilateText } from '../src/lib/ventilation.ts';
+import { getLocale, setLocale } from '../src/lib/i18n.ts';
 
+setLocale('de');
 const day = (date, ...labels) => ({ date, items: labels.map((label) => ({ summary: label, key: label, label, color: '#000' })) });
+
+test('pickup and ventilation labels follow the selected locale', () => {
+  const originalLocale = getLocale();
+  const pickups = [day('2026-11-03', 'Biotonne', 'Restmülltonne')];
+  const rooms = [{ name: 'Kind', status: 'ventilate', severity: 'warning', reasons: ['co2'] }];
+  try {
+    setLocale('en');
+    assert.equal(pickupDay('2026-11-02', new Date(2026, 10, 2, 18)), 'Today');
+    assert.equal(pickupText(pickups[0], new Date(2026, 10, 2, 18)), 'Tomorrow: Biotonne, Restmülltonne');
+    assert.equal(ventilateText(roomsToVentilate(rooms)), 'Ventilate: Kind');
+  } finally {
+    setLocale(originalLocale);
+  }
+});
 
 test('pickup days relative to today', () => {
   const now = new Date(2026, 10, 2, 18); // Monday

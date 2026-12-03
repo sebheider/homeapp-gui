@@ -38,11 +38,11 @@ export function CameraViewer() {
             <h2 className="text-lg font-semibold flex-1">{cam.name}</h2>
             {cams.length > 1 && (
               <>
-                <button type="button" className="btn btn-icon" onClick={() => go(-1)} aria-label="Vorherige Kamera">‹</button>
-                <button type="button" className="btn btn-icon" onClick={() => go(1)} aria-label="Nächste Kamera">›</button>
+                <button type="button" className="btn btn-icon" onClick={() => go(-1)} aria-label={t('Vorherige Kamera')}>‹</button>
+                <button type="button" className="btn btn-icon" onClick={() => go(1)} aria-label={t('Nächste Kamera')}>›</button>
               </>
             )}
-            <button type="button" className="btn btn-icon" onClick={() => open(null)} aria-label="Schließen"><X size={18} /></button>
+            <button type="button" className="btn btn-icon" onClick={() => open(null)} aria-label={t('Schließen')}><X size={18} /></button>
           </div>
           <div className="rounded-2xl overflow-hidden aspect-video bg-black">
             <LiveImage key={cam.id} id={cam.id} className="w-full h-full" />
@@ -52,3 +52,4 @@ export function CameraViewer() {
     </Modal>
   );
 }
+import { t } from '../../lib/i18n';

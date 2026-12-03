@@ -28,7 +28,7 @@ export function HmsCard({ hms }: { hms: BambuDetails['hms'] }) {
     <section className="glass p-4 sm:p-5" style={{ ...toneStyle(color), borderColor: `color-mix(in srgb, ${color} 55%, transparent)` }}>
       <div className="flex items-center gap-2 mb-2">
         <TriangleAlert size={18} style={{ color }} />
-        <h2 className="section-title flex-1">Meldungen des Druckers</h2>
+        <h2 className="section-title flex-1">{translate('Meldungen des Druckers')}</h2>
         <a className="text-xs text-muted inline-flex items-center gap-1 hover:underline" href={HMS_WIKI_URL} target="_blank" rel="noreferrer">
           HMS-Wiki <ExternalLink size={12} />
         </a>
@@ -36,7 +36,7 @@ export function HmsCard({ hms }: { hms: BambuDetails['hms'] }) {
       <ul className="grid gap-1.5 text-sm">
         {hms.map((h) => (
           <li key={h.code} className="flex items-center gap-2 flex-wrap">
-            <span className="chip !cursor-default !py-0.5" style={toneStyle(HMS_SEVERITY[h.severity].color)}>{HMS_SEVERITY[h.severity].label}</span>
+            <span className="chip !cursor-default !py-0.5" style={toneStyle(HMS_SEVERITY[h.severity].color)}>{translate(HMS_SEVERITY[h.severity].label)}</span>
             <code className="font-mono tabular-nums">HMS_{h.code}</code>
           </li>
         ))}
@@ -80,14 +80,14 @@ function PrintControls({ p, run, busy }: { p: PrinterData; run: (c: PrinterComma
   return (
     <div className="flex flex-wrap gap-2">
       {paused ? (
-        <button type="button" className="btn primary" disabled={busy !== null} onClick={() => run({ action: 'resume' })}><Play size={16} /> Fortsetzen</button>
+        <button type="button" className="btn primary" disabled={busy !== null} onClick={() => run({ action: 'resume' })}><Play size={16} /> {translate('Fortsetzen')}</button>
       ) : (
-        <button type="button" className="btn" disabled={busy !== null} onClick={() => run({ action: 'pause' })}><Pause size={16} /> Pausieren</button>
+        <button type="button" className="btn" disabled={busy !== null} onClick={() => run({ action: 'pause' })}><Pause size={16} /> {translate('Pausieren')}</button>
       )}
       {confirm ? (
-        <button type="button" className="btn ack" disabled={busy !== null} onClick={() => { setConfirm(false); run({ action: 'stop' }); }}><Square size={15} /> Wirklich abbrechen?</button>
+        <button type="button" className="btn ack" disabled={busy !== null} onClick={() => { setConfirm(false); run({ action: 'stop' }); }}><Square size={15} /> {translate('Wirklich abbrechen?')}</button>
       ) : (
-        <button type="button" className="btn danger" disabled={busy !== null} onClick={() => setConfirm(true)}><Square size={15} /> Abbrechen</button>
+        <button type="button" className="btn danger" disabled={busy !== null} onClick={() => setConfirm(true)}><Square size={15} /> {translate('Abbrechen')}</button>
       )}
     </div>
   );
@@ -100,19 +100,19 @@ export function BambuStatusCard({ p }: { p: PrinterData }) {
   if (!b) return null;
   const controls = Boolean(p.controls && p.connected);
   const facts: { key: string; icon: ReactNode; label: string; value: string }[] = [];
-  if (b.stage) facts.push({ key: 'stage', icon: <Gauge size={12} />, label: 'Schritt', value: b.stage });
-  if (b.layer) facts.push({ key: 'layer', icon: <Layers size={12} />, label: 'Schicht', value: `${num(b.layer.current, 0)} / ${num(b.layer.total, 0)}` });
-  if (b.speed) facts.push({ key: 'speed', icon: <Gauge size={12} />, label: 'Geschwindigkeit', value: `${b.speed.label}${b.speed.percent ? ` (${b.speed.percent} %)` : ''}` });
+  if (b.stage) facts.push({ key: 'stage', icon: <Gauge size={12} />, label: translate('Schritt'), value: b.stage });
+  if (b.layer) facts.push({ key: 'layer', icon: <Layers size={12} />, label: translate('Schicht'), value: `${num(b.layer.current, 0)} / ${num(b.layer.total, 0)}` });
+  if (b.speed) facts.push({ key: 'speed', icon: <Gauge size={12} />, label: translate('Geschwindigkeit'), value: `${b.speed.label}${b.speed.percent ? ` (${b.speed.percent} %)` : ''}` });
   return (
     <Panel
-      title="Drucker"
+      title={translate('Drucker')}
       right={b.light != null && (
         controls ? (
           <button type="button" className={`chip ${b.light ? 'on' : ''}`} disabled={busy !== null} onClick={() => run({ action: 'light', on: !b.light })} aria-pressed={b.light}>
-            {b.light ? <Lightbulb size={14} /> : <LightbulbOff size={14} />} Licht {b.light ? 'an' : 'aus'}
+            {b.light ? <Lightbulb size={14} /> : <LightbulbOff size={14} />} {b.light ? translate('Licht an') : translate('Licht aus')}
           </button>
         ) : (
-          <span className="chip !cursor-default">{b.light ? <Lightbulb size={14} /> : <LightbulbOff size={14} />} Licht {b.light ? 'an' : 'aus'}</span>
+          <span className="chip !cursor-default">{b.light ? <Lightbulb size={14} /> : <LightbulbOff size={14} />} {b.light ? translate('Licht an') : translate('Licht aus')}</span>
         )
       )}
     >
@@ -143,11 +143,11 @@ export function BambuStatusCard({ p }: { p: PrinterData }) {
       {controls && p.active && (
         <div className="mt-4 pt-4 border-t border-line grid gap-3">
           <div>
-            <div className="text-xs font-semibold text-muted mb-1.5">Geschwindigkeit</div>
+            <div className="text-xs font-semibold text-muted mb-1.5">{translate('Geschwindigkeit')}</div>
             <div className="flex flex-wrap gap-2">
               {SPEEDS.map((s) => (
                 <button type="button" key={s.level} className={`chip ${b.speed?.level === s.level ? 'on' : ''}`} disabled={busy !== null} aria-pressed={b.speed?.level === s.level} onClick={() => run({ action: 'speed', level: s.level })}>
-                  {s.label}
+                  {translate(s.label)}
                 </button>
               ))}
             </div>
@@ -166,7 +166,7 @@ function Spool({ t, label }: { t: BambuTray; label: string }) {
     return (
       <div className="rounded-xl border border-dashed border-line p-2 text-center text-xs text-muted min-w-0">
         <div className="mx-auto mb-1.5 w-10 h-10 rounded-full border-2 border-dashed border-line" />
-        {label}<br />leer
+        {label}<br />{translate('leer')}
       </div>
     );
   }
@@ -176,10 +176,10 @@ function Spool({ t, label }: { t: BambuTray; label: string }) {
     <div
       className="rounded-xl border p-2 text-center min-w-0 relative"
       style={{ borderColor: t.active ? color : 'var(--line)', boxShadow: t.active ? `0 0 14px -4px ${color}` : undefined }}
-      title={[t.name, t.type, t.remain != null ? `${t.remain} % übrig` : null, side ? `Düse ${side}` : null].filter(Boolean).join(' · ')}
+      title={[t.name, t.type, t.remain != null ? translate('{value} % übrig', { value: t.remain }) : null, side ? translate('Düse {side}', { side: translate(side) }) : null].filter(Boolean).join(' · ')}
     >
-      {side && <span className="absolute top-1 left-1.5 text-[0.6rem] font-bold text-muted" aria-label={`Düse ${side}`}>{side === 'links' ? 'L' : 'R'}</span>}
-      {t.active && <span className="absolute top-1 right-1.5 w-2 h-2 rounded-full anim-breathe" style={{ background: color }} aria-label="aktiv" />}
+      {side && <span className="absolute top-1 left-1.5 text-[0.6rem] font-bold text-muted" aria-label={translate('Düse {side}', { side: translate(side) })}>{side === 'links' ? 'L' : 'R'}</span>}
+      {t.active && <span className="absolute top-1 right-1.5 w-2 h-2 rounded-full anim-breathe" style={{ background: color }} aria-label={translate('aktiv')} />}
       <div
         className="mx-auto mb-1.5 w-10 h-10 rounded-full grid place-items-center text-[0.6rem] font-bold border border-white/20"
         style={{ background: color, color: isLightColor(color) ? '#0f172a' : '#fff' }}
@@ -221,7 +221,7 @@ export function AmsCard({ b }: { b: BambuDetails }) {
         })}
         {external.length > 0 && (
           <div>
-            <div className="text-sm font-semibold mb-2">{external.length > 1 ? 'Externe Spulen' : 'Externe Spule'}</div>
+            <div className="text-sm font-semibold mb-2">{external.length > 1 ? translate('Externe Spulen') : translate('Externe Spule')}</div>
             <div className="grid grid-cols-4 gap-2">{external.map((t) => <Spool key={t.id} t={t} label={t.label} />)}</div>
           </div>
         )}
@@ -229,3 +229,4 @@ export function AmsCard({ b }: { b: BambuDetails }) {
     </Panel>
   );
 }
+import { t as translate } from '../lib/i18n';

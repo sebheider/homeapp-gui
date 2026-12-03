@@ -17,6 +17,7 @@ import { HudCamera, SecurityPanel } from '../../dashboard/SecurityPanel';
 import { RoomMatrix, RoomPod } from '../../dashboard/RoomMatrix';
 import { ScenePanel } from '../../dashboard/ScenePanel';
 import { str } from '../shared';
+import { t } from '../../../lib/i18n';
 import { WidgetNote } from './WidgetNote';
 import { ClockWidget } from './ClockWidget';
 import { StatusWidget } from './StatusWidget';
@@ -34,9 +35,9 @@ export function WidgetView({ w, o, energy }: { w: Widget; o: Overview; energy: E
   const printer = useStore((s) => Boolean(s.printer?.enabled));
   const modules = useStore((s) => s.config?.modules);
   const scale = useContext(HudScale);
-  if ((w.type === 'weather' || w.type === 'weatherPart') && modules?.weather === false) return <WidgetNote type={w.type} text="Das Wettermodul ist deaktiviert." />;
-  if (w.type === 'printer' && modules?.printer === false) return <WidgetNote type="printer" text="Das Druckermodul ist deaktiviert." />;
-  if (w.type === 'spotify' && modules?.spotify === false) return <WidgetNote type="spotify" text="Das Spotify-Modul ist deaktiviert." />;
+  if ((w.type === 'weather' || w.type === 'weatherPart') && modules?.weather === false) return <WidgetNote type={w.type} text={t('Das Wettermodul ist deaktiviert.')} />;
+  if (w.type === 'printer' && modules?.printer === false) return <WidgetNote type="printer" text={t('Das Druckermodul ist deaktiviert.')} />;
+  if (w.type === 'spotify' && modules?.spotify === false) return <WidgetNote type="spotify" text={t('Das Spotify-Modul ist deaktiviert.')} />;
   switch (w.type) {
     case 'clock':
       return <ClockWidget o={o} energy={energy} chips={w.options.chips !== false} />;
@@ -44,7 +45,7 @@ export function WidgetView({ w, o, energy }: { w: Widget; o: Overview; energy: E
       return <StatusWidget />;
     case 'weather':
       return (
-        <HudPanel title="Wetter" color={C.cyan}>
+        <HudPanel title={t('Wetter')} color={C.cyan}>
           <HeroWeather fallback={o.outside} compact />
         </HudPanel>
       );
@@ -53,25 +54,25 @@ export function WidgetView({ w, o, energy }: { w: Widget; o: Overview; energy: E
     case 'gauge':
       return <GaugeWidget o={o} energy={energy} w={w} />;
     case 'energy':
-      return energy.enabled ? <EnergyPanel energy={energy} compact={!w.options.chart} /> : <WidgetNote type="energy" text="Kein Energiesystem eingerichtet." />;
+      return energy.enabled ? <EnergyPanel energy={energy} compact={!w.options.chart} /> : <WidgetNote type="energy" text={t('Kein Energiesystem eingerichtet.')} />;
     case 'energyPart':
       return <EnergyPartWidget energy={energy} w={w} />;
     case 'security':
       return <SecurityPanel contacts={o.contacts} />;
     case 'camera': {
       const cam = cameras.find((c) => c.id === str(w.options.camera)) ?? (w.options.camera ? undefined : cameras[0]);
-      return cam ? <HudCamera cam={cam} /> : <WidgetNote type="camera" text="Kamera nicht gefunden." />;
+      return cam ? <HudCamera cam={cam} /> : <WidgetNote type="camera" text={t('Kamera nicht gefunden.')} />;
     }
     case 'rooms':
-      return o.rooms.length ? <RoomMatrix rooms={o.rooms} /> : <WidgetNote type="rooms" text="Noch keine Räume eingerichtet." />;
+      return o.rooms.length ? <RoomMatrix rooms={o.rooms} /> : <WidgetNote type="rooms" text={t('Noch keine Räume eingerichtet.')} />;
     case 'room': {
       const r = o.rooms.find((x) => x.room.id === str(w.options.room)) ?? (w.options.room ? undefined : o.rooms[0]);
-      if (!r) return <WidgetNote type="room" text="Raum nicht gefunden." />;
+      if (!r) return <WidgetNote type="room" text={t('Raum nicht gefunden.')} />;
       // the room card is not a HUD panel: the whole card grows
       return scale ? <ScaleUp stretch><RoomPod r={r} /></ScaleUp> : <RoomPod r={r} />;
     }
     case 'scenes':
-      return scenes ? <ScenePanel /> : <WidgetNote type="scenes" text="Noch keine Szenen eingerichtet." />;
+      return scenes ? <ScenePanel /> : <WidgetNote type="scenes" text={t('Noch keine Szenen eingerichtet.')} />;
     case 'lights':
       return <LightsWidget o={o} small={Boolean(w.options.compact)} />;
     case 'devices':
@@ -79,7 +80,7 @@ export function WidgetView({ w, o, energy }: { w: Widget; o: Overview; energy: E
     case 'text':
       return <TextWidget w={w} />;
     case 'printer':
-      return printer ? <PrinterPanel webcam={w.options.webcam !== false} /> : <WidgetNote type="printer" text="Kein 3D-Drucker eingerichtet (Einstellungen → 3D-Drucker)." />;
+      return printer ? <PrinterPanel webcam={w.options.webcam !== false} /> : <WidgetNote type="printer" text={t('Kein 3D-Drucker eingerichtet (Einstellungen → 3D-Drucker).')} />;
     case 'spotify':
       return <SpotifyWidget />;
     case 'waste':

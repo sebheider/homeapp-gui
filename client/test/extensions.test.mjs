@@ -1,11 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { setLocale } from '../src/lib/i18n.ts';
 import {
   BRIDGE_PROTOCOL, activeExtensions, changedValues, extensionConfig, extensionIdOf, extensionPages, extensionValues, extensionView, formatCardValue, initMessage, isExtensionView,
   missingSettings, parseBridgeMessage, resolveWrite,
 } from '../src/lib/extensions.ts';
 import { addWidget, scalesContent, WIDGETS } from '../src/lib/widgets.ts';
 import { validateManifest } from '../../server/src/extensions/manifest.js';
+
+setLocale('de');
 
 // the manifests the client works with are the ones the server cleaned
 const pool = validateManifest({

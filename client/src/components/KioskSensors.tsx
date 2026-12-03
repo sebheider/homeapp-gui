@@ -25,7 +25,7 @@ export function useKioskAgents() {
         setAgents(r.agents);
         setError(null);
       }).catch((e: unknown) => {
-        if (alive) setError(`Kiosk-Sensoren konnten nicht aktualisiert werden: ${e instanceof Error ? e.message : String(e)}`);
+        if (alive) setError(e instanceof Error ? e.message : String(e));
       });
     };
     load();
@@ -37,7 +37,7 @@ export function useKioskAgents() {
       document.removeEventListener('visibilitychange', load);
     };
   }, []);
-  return { agents, error };
+  return { agents, error: error === null ? null : t('Kiosk-Sensoren konnten nicht aktualisiert werden: {error}', { error }) };
 }
 
 /**
@@ -59,7 +59,7 @@ export function KioskSensorReadings({ agent, compact = false, unavailable = fals
   return (
     <div className={compact ? 'flex flex-wrap items-center gap-x-4 gap-y-2' : 'grid gap-3 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]'}>
       <div className={`rounded-xl border ${compact ? 'px-3 py-2' : 'p-4'}`} style={{ color: status.color, borderColor: status.color, background: `color-mix(in srgb, ${status.color} 8%, transparent)` }}>
-        <div className="flex items-center gap-2 text-xs font-semibold"><Wind size={15} /> CO₂ <span className="ml-auto">{status.label}</span></div>
+        <div className="flex items-center gap-2 text-xs font-semibold"><Wind size={15} /> CO₂ <span className="ml-auto">{t(status.label)}</span></div>
         <div className={`font-bold tabular-nums leading-tight ${compact ? 'text-2xl' : 'text-5xl sm:text-6xl'}`}>
           {co2 === null ? '–' : num(co2, 0)} <span className="text-sm font-medium">ppm</span>
         </div>
@@ -80,17 +80,17 @@ export function KioskSensorReadings({ agent, compact = false, unavailable = fals
           const value = kioskValue(agent, key);
           return (
             <div key={key}>
-              <dt className="flex items-center gap-1 text-xs text-muted"><Icon size={12} />{label}</dt>
+              <dt className="flex items-center gap-1 text-xs text-muted"><Icon size={12} />{t(label)}</dt>
               <dd className={`font-semibold tabular-nums ${!online ? 'text-muted' : ''}`}>{value === null ? '–' : `${num(value, digits)} ${unit}`}</dd>
             </div>
           );
         })}
         <div>
-          <dt className="flex items-center gap-1 text-xs text-muted"><Radar size={12} />Anwesenheit</dt>
-          <dd className={`font-semibold ${!online ? 'text-muted' : ''}`}>{typeof agent?.values.presence !== 'boolean' ? '–' : agent.values.presence ? 'Jemand da' : 'Niemand'}</dd>
+          <dt className="flex items-center gap-1 text-xs text-muted"><Radar size={12} />{t('Anwesenheit')}</dt>
+          <dd className={`font-semibold ${!online ? 'text-muted' : ''}`}>{typeof agent?.values.presence !== 'boolean' ? '–' : agent.values.presence ? t('Jemand da') : t('Niemand')}</dd>
         </div>
       </dl>
-      {!online && <p className="text-xs text-muted col-span-full">{unavailable ? 'Aktualisierung fehlgeschlagen.' : agent ? `Offline · zuletzt ${timeAgo(agent.lastSeen)}. Letzte gemeldete Werte.` : 'Noch keine Sensormeldung.'}</p>}
+      {!online && <p className="text-xs text-muted col-span-full">{unavailable ? t('Aktualisierung fehlgeschlagen.') : agent ? t('Offline · zuletzt {time}. Letzte gemeldete Werte.', { time: timeAgo(agent.lastSeen) }) : t('Noch keine Sensormeldung.')}</p>}
       {agent && agent.errors.length > 0 && <p className="text-xs text-amber-400 col-span-full">{agent.errors.join(' · ')}</p>}
     </div>
   );
@@ -103,10 +103,10 @@ export function KioskSensorsPanel({ compact = false, embedded = false, showEmpty
   const body = (
     <>
       {error && <p role="status" className="text-xs text-amber-400 mb-2">{error}</p>}
-      {!agents.length && !error && <p className="text-sm text-muted">Noch kein Kiosk-Agent gemeldet.</p>}
+      {!agents.length && !error && <p className="text-sm text-muted">{t('Noch kein Kiosk-Agent gemeldet.')}</p>}
       <div className={compact ? 'flex gap-4 overflow-x-auto' : 'grid gap-4'}>
         {agents.map((agent) => (
-          <section key={agent.id} className={compact ? 'min-w-[16rem] flex-1' : ''} aria-label={`Sensoren ${agent.name}`}>
+          <section key={agent.id} className={compact ? 'min-w-[16rem] flex-1' : ''} aria-label={t('Sensoren {name}', { name: agent.name })}>
             <h3 className="text-xs text-muted font-semibold mb-2">{agent.name}</h3>
             <KioskSensorReadings agent={agent} compact={compact} unavailable={Boolean(error)} />
           </section>
@@ -114,5 +114,6 @@ export function KioskSensorsPanel({ compact = false, embedded = false, showEmpty
       </div>
     </>
   );
-  return embedded ? <section className="relative mt-3 pt-3 border-t border-line" aria-label="Kiosk-Sensoren">{body}</section> : <HudPanel title="Kiosk-Sensoren" color="#34d399" className={className}>{body}</HudPanel>;
+  return embedded ? <section className="relative mt-3 pt-3 border-t border-line" aria-label={t('Kiosk-Sensoren')}>{body}</section> : <HudPanel title={t('Kiosk-Sensoren')} color="#34d399" className={className}>{body}</HudPanel>;
 }
+import { t } from '../lib/i18n';

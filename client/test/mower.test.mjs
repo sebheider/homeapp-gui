@@ -1,9 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { setLocale } from '../src/lib/i18n.ts';
 import {
   MOWER_STATE, appendTail, areaText, gridStep, headingDeg, mapBounds, mapRotation, mowerActivity, mowerStatus, parseFrame, parsePoint, parseTrack,
   pathOf, projection, rotateBounds, rotatePoint, suggestedCommands, unwrapDeg,
 } from '../src/lib/mower.ts';
+
+setLocale('de');
 
 test('state texts of the navimow adapter (vehicleState and state) map to activities', () => {
   assert.equal(mowerActivity('isRunning'), 'mowing');

@@ -4,6 +4,7 @@ import { num, numOrDash, clamp } from '../../lib/format';
 import { fmtTime, uvChartHours, uvLevel, type HourlyEntry } from '../../lib/weather';
 import type { WeatherData } from '../../lib/api';
 import { hourLabel, SrcDot, CardTitle, BarColumn } from './shared';
+import { t } from '../../lib/i18n';
 
 const UV_SCALE = 'linear-gradient(90deg,#34d399 0%,#34d399 25%,#facc15 25%,#facc15 50%,#fb923c 50%,#fb923c 67%,#f43f5e 67%,#f43f5e 92%,#a855f7 92%)';
 
@@ -11,7 +12,7 @@ const UV_SCALE = 'linear-gradient(90deg,#34d399 0%,#34d399 25%,#facc15 25%,#facc
 export function UvCard({ web, nowSec }: { web: WeatherData; nowSec: number }) {
   return (
     <div className="glass tone-violet p-4 sm:p-5 h-full">
-      <CardTitle icon={<Sun size={15} />} right={<SrcDot src={web.current.uv == null ? null : 'web'} />}>UV-Index</CardTitle>
+      <CardTitle icon={<Sun size={15} />} right={<SrcDot src={web.current.uv == null ? null : 'web'} />}>{t('UV-Index')}</CardTitle>
       <UvContent web={web} nowSec={nowSec} />
     </div>
   );
@@ -34,16 +35,16 @@ export function UvContent({ web, nowSec }: { web: WeatherData; nowSec: number })
   const barMax = Math.max(3, ...shown.map((h) => h.uv ?? 0));
   const currentHour = hourly.filter((h) => h.t <= nowSec).pop()?.t;
   const advice = strong.length
-    ? `Sonnenschutz heute von ${fmtTime(strong[0].t, tz)} bis ${fmtTime(strong[strong.length - 1].t + 3600, tz)} Uhr`
-    : 'Heute ist kein Sonnenschutz nötig.';
+    ? t('Sonnenschutz heute von {start} bis {end} Uhr', { start: fmtTime(strong[0].t, tz), end: fmtTime(strong[strong.length - 1].t + 3600, tz) })
+    : t('Heute ist kein Sonnenschutz nötig.');
 
   return (
     <div>
       <div className="flex items-end gap-3">
         <span className="text-5xl font-bold tabular-nums leading-none" style={{ color: level.color }}>{numOrDash(cur, 1)}</span>
         <div className="pb-1">
-          <div className="font-semibold" style={{ color: level.color }}>{level.label}</div>
-          {peak && <div className="text-xs text-muted">Maximum heute {num(peak.uv ?? 0, 1)} um {fmtTime(peak.t, tz)} Uhr</div>}
+          <div className="font-semibold" style={{ color: level.color }}>{t(level.label)}</div>
+          {peak && <div className="text-xs text-muted">{t('Maximum heute {value} um {time} Uhr', { value: num(peak.uv ?? 0, 1), time: fmtTime(peak.t, tz) })}</div>}
         </div>
       </div>
       {/* colour scale with a marker at the current value (scale ends at UV 12) */}
@@ -53,7 +54,7 @@ export function UvContent({ web, nowSec }: { web: WeatherData; nowSec: number })
 
       {shown.length > 0 && (
         <>
-          <div className="text-[0.7rem] text-muted mt-4">{tomorrow ? 'Prognose für morgen' : 'Prognose der nächsten Stunden'}</div>
+          <div className="text-[0.7rem] text-muted mt-4">{tomorrow ? t('Prognose für morgen') : t('Prognose der nächsten Stunden')}</div>
           <div className="flex items-stretch gap-1 h-28 mt-1">
             {shown.map((h, i) => (
               <BarColumn
@@ -63,7 +64,7 @@ export function UvContent({ web, nowSec }: { web: WeatherData; nowSec: number })
                 color={uvLevel(h.uv).color}
                 opacity={h.t === currentHour ? 1 : 0.7}
                 label={i % 2 === 0 ? hourLabel(h.t, tz) : ''}
-                title={`${fmtTime(h.t, tz)} Uhr: UV ${num(h.uv ?? 0, 1)}`}
+                title={t('{time} Uhr: UV {value}', { time: fmtTime(h.t, tz), value: num(h.uv ?? 0, 1) })}
               />
             ))}
           </div>

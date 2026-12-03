@@ -9,13 +9,13 @@ import { recentMotionCameras } from '../../lib/cameraPopups';
 import { KindIcon, SnapshotImage, useRecentMotion } from '../../components/Cameras';
 import { NX } from '../../components/HomeTwin';
 import { tc, Panel } from './Panel';
-
-const CAM_CLOCK = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+import { getLocale } from '../../lib/i18n';
 
 /** Live clock for the camera overlays (keeps the per-second re-render out of the picture). */
 function CamClock() {
   const now = useNow(1000);
-  return <span className="nx-ts">{CAM_CLOCK.format(now).replace(',', ' ·')}</span>;
+  const clock = new Intl.DateTimeFormat(getLocale(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  return <span className="nx-ts">{clock.format(now).replace(',', ' ·')}</span>;
 }
 
 /** Camera picture with reticle, LIVE marker and a badge while something was detected. */

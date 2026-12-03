@@ -34,11 +34,11 @@ export function HeroMetrics({ web, local, temp }: { web: WeatherData | null; loc
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 flex-1 min-w-[min(100%,26rem)]">
-      {hum.v != null && <Metric icon={<Droplets size={13} />} label="Luftfeuchte" value={num(hum.v, 0)} unit="%" src={hum.src} sub={dew.v != null ? `Taupunkt ${num(dew.v, 1)} °C` : undefined} />}
+      {hum.v != null && <Metric icon={<Droplets size={13} />} label={t('Luftfeuchte')} value={num(hum.v, 0)} unit="%" src={hum.src} sub={dew.v != null ? t('Taupunkt {value} °C', { value: num(dew.v, 1) }) : undefined} />}
       {wind.v != null && (
         <Metric
           icon={<Wind size={13} />}
-          label="Wind"
+          label={t('Wind')}
           value={
             <span className="inline-flex items-center gap-1.5">
               {num(wind.v, 0)}
@@ -48,13 +48,13 @@ export function HeroMetrics({ web, local, temp }: { web: WeatherData | null; loc
           }
           unit="km/h"
           src={wind.src}
-          sub={`${windWord(wind.v)}${dir.v != null ? ` · ${compass(dir.v)}` : ''}${gust.v != null && gust.v > wind.v ? ` · Böen ${num(gust.v, 0)}` : ''}`}
+          sub={`${windWord(wind.v)}${dir.v != null ? ` · ${compass(dir.v)}` : ''}${gust.v != null && gust.v > wind.v ? ` · ${t('Böen {value}', { value: num(gust.v, 0) })}` : ''}`}
         />
       )}
-      {press.v != null && <Metric icon={<Gauge size={13} />} label="Luftdruck" value={num(press.v, 0)} unit="hPa" src={press.src} />}
-      {rainToday.v != null && <Metric icon={<Umbrella size={13} />} label={rainToday.src === 'local' ? 'Regen heute' : 'Regen heute (Prognose)'} value={num(rainToday.v, 1)} unit="mm" src={rainToday.src} sub={local.rainLastHour !== undefined ? `letzte Stunde ${num(local.rainLastHour, 1)} mm` : undefined} />}
-      {local.lux !== undefined && <Metric icon={<Sun size={13} />} label="Helligkeit" value={num(local.lux, 0)} unit="lx" src="local" />}
-      {cur?.cloud != null && <Metric icon={<CloudSun size={13} />} label="Bewölkung" value={num(cur.cloud, 0)} unit="%" src="web" />}
+      {press.v != null && <Metric icon={<Gauge size={13} />} label={t('Luftdruck')} value={num(press.v, 0)} unit="hPa" src={press.src} />}
+      {rainToday.v != null && <Metric icon={<Umbrella size={13} />} label={rainToday.src === 'local' ? t('Regen heute') : t('Regen heute (Prognose)')} value={num(rainToday.v, 1)} unit="mm" src={rainToday.src} sub={local.rainLastHour !== undefined ? t('letzte Stunde {value} mm', { value: num(local.rainLastHour, 1) }) : undefined} />}
+      {local.lux !== undefined && <Metric icon={<Sun size={13} />} label={t('Helligkeit')} value={num(local.lux, 0)} unit="lx" src="local" />}
+      {cur?.cloud != null && <Metric icon={<CloudSun size={13} />} label={t('Bewölkung')} value={num(cur.cloud, 0)} unit="%" src="web" />}
     </div>
   );
 }
@@ -70,7 +70,7 @@ export function HourlyStrip({ web, nowSec }: { web: WeatherData | null; nowSec: 
         const c = describeCode(h.code);
         return (
           <div key={h.t} className={`flex flex-col items-center gap-1 rounded-2xl px-2.5 py-2 min-w-[3.7rem] ${i === 0 ? 'bg-white/10 border border-line' : ''}`}>
-            <span className="text-[0.7rem] text-muted">{i === 0 ? 'Jetzt' : fmtTime(h.t, tz)}</span>
+            <span className="text-[0.7rem] text-muted">{i === 0 ? t('Jetzt') : fmtTime(h.t, tz)}</span>
             <MiniWeatherIcon kind={c.kind} isDay={h.isDay} color={c.tone} />
             <span className="text-sm font-semibold tabular-nums">{h.temp == null ? '–' : `${num(h.temp, 0)}°`}</span>
             {/* precipitation probability is only highlighted from 20 %; the transparent text keeps the columns aligned */}
@@ -97,13 +97,14 @@ export function TemperatureChart({ web, nowSec }: { web: WeatherData | null; now
   }, [measured, web, nowSec]);
 
   if (!series.length) return null;
+  const localizedSeries = series.map((item) => ({ ...item, label: t(item.label) }));
   return (
     <div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-1">
-        <span className="section-title">Temperaturverlauf</span>
-        <Legend items={series} />
+        <span className="section-title">{t('Temperaturverlauf')}</span>
+        <Legend items={localizedSeries} />
       </div>
-      <AreaChart series={series} height={120} unit="°C" autoMin format={(v) => num(v, 1)} />
+      <AreaChart series={localizedSeries} height={120} unit="°C" autoMin format={(v) => num(v, 1)} />
     </div>
   );
 }
@@ -134,9 +135,9 @@ export function Hero({ web, local, nowSec, name }: { web: WeatherData | null; lo
               <span className="text-2xl text-muted mt-1 ml-1">°C</span>
               <span className="mt-2 ml-2"><SrcDot src={temp.src} /></span>
             </div>
-            <div className="text-lg font-semibold mt-1">{web ? cond.label : 'Lokale Wetterstation'}</div>
+            <div className="text-lg font-semibold mt-1">{web ? cond.label : t('Lokale Wetterstation')}</div>
             <div className="text-sm text-muted flex flex-wrap gap-x-3">
-              {feels.v != null && <span>Gefühlt {num(feels.v, 1)}°</span>}
+              {feels.v != null && <span>{t('Gefühlt {value}°', { value: num(feels.v, 1) })}</span>}
               {today?.tMax != null && today.tMin != null && (
                 <span className="inline-flex items-center gap-1"><ArrowUp size={13} />{num(today.tMax, 0)}° <ArrowDown size={13} />{num(today.tMin, 0)}°</span>
               )}
@@ -151,10 +152,11 @@ export function Hero({ web, local, nowSec, name }: { web: WeatherData | null; lo
       <TemperatureChart web={web} nowSec={nowSec} />
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.7rem] text-muted mt-auto">
-        <span className="inline-flex items-center gap-1.5"><SrcDot src="local" /> Lokale Wetterstation</span>
+        <span className="inline-flex items-center gap-1.5"><SrcDot src="local" /> {t('Lokale Wetterstation')}</span>
         <span className="inline-flex items-center gap-1.5"><SrcDot src="web" /> Internet (Open-Meteo)</span>
-        {web && <span className="ml-auto">Stand {fmtTime(web.fetchedAt / 1000, tz)} Uhr{web.stale ? ' · Internet nicht erreichbar, alte Daten' : ''}{web.demo ? ' · Demo' : ''}</span>}
+        {web && <span className="ml-auto">{t('Stand {time} Uhr', { time: fmtTime(web.fetchedAt / 1000, tz) })}{web.stale ? ` · ${t('Internet nicht erreichbar, alte Daten')}` : ''}{web.demo ? ' · Demo' : ''}</span>}
       </div>
     </div>
   );
 }
+import { t } from '../../lib/i18n';
