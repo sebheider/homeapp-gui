@@ -16,7 +16,7 @@
       "maxLength": 40,
       "not": {
         "enum": ["home", "weather", "rooms", "lights", "climate", "energy", "cameras", "spotify", "printer", "mower", "radar", "settings",
-          "modules", "module", "extensions", "extension", "homeapp", "api", "demo", "iobroker", "homeassistant", "kiosk"]
+          "modules", "module", "extensions", "extension", "homeapp", "api", "demo", "iobroker", "kiosk"]
       },
       "description": "Eindeutige ID; zugleich Ordnername und Teil der Adresse (#ext-<id>). Eine neue Version mit gleicher ID ersetzt die installierte."
     },

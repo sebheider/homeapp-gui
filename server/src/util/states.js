@@ -1,5 +1,5 @@
 /**
- * Helpers for datapoint values and objects, shared by the state sources (ioBroker, Home Assistant, demo,
+ * Helpers for datapoint values and objects, shared by the state sources (ioBroker, demo,
  * kiosk agents) and the modules that evaluate their values.
  */
 

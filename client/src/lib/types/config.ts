@@ -67,7 +67,7 @@ export interface AppConfig {
     popupLiveVideo?: boolean;
   };
   iobroker: {
-    mode: 'demo' | 'socketio' | 'homeassistant';
+    mode: 'demo' | 'socketio';
     host: string;
     port: number;
     secure: boolean;
@@ -77,7 +77,6 @@ export interface AppConfig {
     passwordSet?: boolean;
     verifySsl?: boolean;
   };
-  homeassistant: { url: string; token?: string; tokenSet?: boolean; verifySsl: boolean };
   /** Built-in modules: part of the app, they can only be switched off. */
   modules: { weather: boolean; printer: boolean; spotify: boolean; mower: boolean };
   /** Installed external modules: enabled state and the admin's settings; missing with older servers. */

@@ -86,8 +86,31 @@ export class ConfigStore extends EventEmitter {
     // files from before the tracking: derive the manually set fields once and remember them
     /** Paths of the fields set by hand in the settings (they win over the environment), see config/env.js. */
     this.userSet = stored ? new Set(stored) : this.fileExisted ? inferUserSet(this.raw) : new Set();
+    const migrated = this.#dropHomeAssistant();
     // a newly generated token must be stored, otherwise it would change with every restart
-    if (!this.fileExisted || !stored || !loaded.kioskToken) this.persist();
+    if (!this.fileExisted || !stored || !loaded.kioskToken || migrated) this.persist();
+  }
+
+  /**
+   * Home Assistant is no longer supported: removes its stored section and hands a Home Assistant
+   * connection mode back to the default / environment (inside ioBroker.web: the local ioBroker).
+   * @returns {boolean} whether the stored configuration changed
+   */
+  #dropHomeAssistant() {
+    let changed = 'homeassistant' in this.raw;
+    delete this.raw.homeassistant;
+    for (const p of [...this.userSet]) {
+      if (p.startsWith('homeassistant.')) {
+        this.userSet.delete(p);
+        changed = true;
+      }
+    }
+    if (this.raw.iobroker.mode === 'homeassistant') {
+      this.raw.iobroker.mode = defaults().iobroker.mode;
+      this.userSet.delete('iobroker.mode');
+      changed = true;
+    }
+    return changed;
   }
 
   /**
@@ -224,8 +247,7 @@ export class ConfigStore extends EventEmitter {
     // secrets the browser does not know (empty = unchanged) are kept
     if (!next.surveillance?.password) merged.surveillance.password = this.raw.surveillance.password;
     if (!next.iobroker?.password) merged.iobroker.password = this.raw.iobroker.password;
-    if (!next.homeassistant?.token) merged.homeassistant.token = this.raw.homeassistant.token;
-    delete merged.homeassistant.tokenSet;
+    delete merged.homeassistant; // removed Home Assistant support; an outdated browser may still send it
     merged.octoprint = sanitizeOctoPrint(merged.octoprint);
     if (!next.octoprint?.apiKey) merged.octoprint.apiKey = this.raw.octoprint.apiKey;
     merged.bambu = sanitizeBambu(merged.bambu);

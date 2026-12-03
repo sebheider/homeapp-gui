@@ -34,7 +34,7 @@ A module can provide **its own page** (a navigation item at `#ext-<id>`) and/or 
 - **`cards`** – ready-made cards (value, switch, slider, button, text) that the app renders in its own design. A single `module.json` is all you need; no programming is required.
 - **`entry`** – a custom HTML page (with CSS, JavaScript, images, fonts). It runs in an isolated sandbox frame and communicates with the app exclusively through the Module SDK.
 
-Datapoints (ioBroker states or Home Assistant entities) are **never** embedded in the module. Instead, the module declares named “slots” (for example, `water` for water temperature), and the administrator maps them to the actual datapoints in their installation under Settings. This allows the same module to work with ioBroker, Home Assistant and demo mode.
+Datapoints (ioBroker states) are **never** embedded in the module. Instead, the module declares named “slots” (for example, `water` for water temperature), and the administrator maps them to the actual datapoints in their installation under Settings. This allows the same module to work with ioBroker, Home Assistant and demo mode.
 
 **Intentionally unsupported:** running code on the server, creating custom API routes or background services, accessing credentials, other settings or unmapped datapoints, and creating notifications or scenes. For these use cases, create a built-in module by changing the app source code.
 
@@ -117,7 +117,7 @@ Each setting appears as an input under *Settings → Modules* and is saved with 
 
 | `type` | Input | Additional fields |
 |--------|---------|--------------------|
-| `datapoint` | Datapoint picker (ioBroker / Home Assistant) | `write: true` – the module can write (otherwise read-only) |
+| `datapoint` | Datapoint picker (ioBroker) | `write: true` – the module can write (otherwise read-only) |
 | `text` | Text field (max. 200 characters) | `default` |
 | `number` | Number | `min`, `max`, `step`, `unit`, `default` |
 | `boolean` | Toggle | `default` |

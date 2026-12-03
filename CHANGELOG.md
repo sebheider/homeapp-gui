@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.2.0] – 2026-12-03
+
+- Removed: Home Assistant as data source. It was a leftover of the HomeApp Generic app; the adapter always uses ioBroker. The connection mode “Live (Home Assistant)”, its settings (`homeassistant.*`) and the `HOMEASSISTANT_*` environment variables are gone. A stored Home Assistant connection is removed on start, and the app falls back to the local ioBroker.
+
 ## [1.1.1] – 2026-12-03
 
 - Fix: web 9.7 crashed (`handleUpgrade() was called more than once`) as soon as a browser opened the HomeApp live connection, because web's own socket server takes every WebSocket upgrade. HomeApp now takes the upgrades of `/homeapp/ws` before web's socket server sees them.

@@ -212,7 +212,7 @@ function DemoBanner() {
   return (
     <div className="mx-4 md:mx-8 mt-2 text-xs rounded-xl pl-3 pr-1 py-1 bg-violet-500/15 border border-violet-400/30 flex items-center gap-2" style={{ color: 'color-mix(in srgb, #a78bfa 55%, var(--fg))' }}>
       <Info size={14} className="shrink-0" />
-      <span className="flex-1 min-w-0">{t('Demo-Modus: simulierte Daten. Unter Einstellungen → Verbindungen mit ioBroker oder Home Assistant verbinden.')}</span>
+      <span className="flex-1 min-w-0">{t('Demo-Modus: simulierte Daten. Unter Einstellungen → Verbindungen mit ioBroker verbinden.')}</span>
       <button className="grid place-items-center w-9 h-9 shrink-0 rounded-lg hover:bg-violet-500/20" onClick={hide} aria-label={t('Hinweis ausblenden')} title={t('Hinweis ausblenden')}>
         <X size={14} />
       </button>

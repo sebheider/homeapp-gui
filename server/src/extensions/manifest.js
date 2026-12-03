@@ -15,7 +15,7 @@ const MAX_CARDS = 40;
 /** Ids that would be confusing next to the pages and built-in modules of the app. */
 const RESERVED_IDS = new Set([
   'home', 'weather', 'rooms', 'lights', 'climate', 'energy', 'cameras', 'spotify', 'printer', 'mower', 'radar', 'settings',
-  'modules', 'module', 'extensions', 'extension', 'homeapp', 'api', 'demo', 'iobroker', 'homeassistant', 'kiosk',
+  'modules', 'module', 'extensions', 'extension', 'homeapp', 'api', 'demo', 'iobroker', 'kiosk',
 ]);
 
 export const SETTING_TYPES = ['datapoint', 'text', 'number', 'boolean', 'select'];
