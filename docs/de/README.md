@@ -1,8 +1,8 @@
 ![Logo](../../admin/homeapp-gui.png)
 
-# HomeApp GUI – Hilfe
+# ioBroker HomeApp – Hilfe
 
-HomeApp ist eine moderne, responsive Smart-Home-Oberfläche für Wandtablets, Handys und PCs. Sie läuft als Erweiterung im ioBroker-Adapter **web** – es wird kein eigener Port, Container oder Server benötigt.
+ioBroker HomeApp ist eine integrierte Smart-Home-App für Wandtablets, Handys und PCs. Sie läuft als Erweiterung im ioBroker-Adapter **web** – es wird kein eigener Port, Container oder Server benötigt.
 
 ![Übersicht](../screenshots/overview.png)
 
@@ -33,7 +33,7 @@ HomeApp ist eine moderne, responsive Smart-Home-Oberfläche für Wandtablets, Ha
 1. In Admin oben den **Expertenmodus** einschalten.
 2. **Adapter** öffnen, auf das **GitHub-Symbol** („Adapter aus eigener URL installieren“) klicken und den Reiter **Benutzerdefiniert** wählen.
 3. `https://github.com/sebheider/homeapp-gui` eintragen und **Installieren** klicken. Die Oberfläche wird dabei gebaut – das kann einige Minuten dauern.
-4. Eine Instanz von **HomeApp GUI** anlegen.
+4. Eine Instanz von **ioBroker HomeApp** anlegen.
 
 ### Über die Kommandozeile
 

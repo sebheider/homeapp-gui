@@ -1,6 +1,6 @@
 {
   "id": "./",
-  "name": "HomeApp",
+  "name": "ioBroker HomeApp",
   "short_name": "HomeApp",
   "description": "Smart-Home-Oberfläche für ioBroker mit optionaler Kamera-Integration",
   "lang": "de",

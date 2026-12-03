@@ -1,8 +1,8 @@
 ![Logo](admin/homeapp-gui.png)
 
-# HomeApp GUI for ioBroker
+# ioBroker HomeApp
 
-HomeApp is a responsive smart-home interface delivered as an **ioBroker.web extension**. The complete React interface and its API run below the web adapter, so the browser uses the normal ioBroker web login and no separate Docker container or HTTP port is needed.
+ioBroker HomeApp is an integrated smart-home app delivered as an **ioBroker.web extension**. Its interface, API and integrations run below the web adapter, so the browser uses the normal ioBroker web login and no separate Docker container or HTTP port is needed.
 
 The project is based on [HomeApp Generic](https://github.com/sebheider/homeapp-generic) and keeps its integrated backend for device control, discovery, history, alerts, cameras, weather, Spotify, printers, mower, kiosk sensors and external modules. The web extension connects to the configured ioBroker `web` instance over its local Socket.IO endpoint. All other integrations remain optional.
 

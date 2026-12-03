@@ -1,7 +1,7 @@
 {
   "name": "iobroker.homeapp-gui",
   "version": "1.0.0",
-  "description": "Responsive ioBroker web-adapter interface for HomeApp",
+  "description": "Integrated smart-home app served as an ioBroker.web extension",
   "main": "main.js",
   "type": "commonjs",
   "license": "MIT",

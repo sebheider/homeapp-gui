@@ -1,8 +1,8 @@
 ![Logo](../../admin/homeapp-gui.png)
 
-# HomeApp GUI – Help
+# ioBroker HomeApp – Help
 
-HomeApp is a modern, responsive smart-home interface for wall tablets, phones and desktops. It runs as an extension inside the ioBroker **web** adapter – no extra port, container or server is needed.
+ioBroker HomeApp is an integrated smart-home app for wall tablets, phones and desktops. It runs as an extension inside the ioBroker **web** adapter – no extra port, container or server is needed.
 
 ![Overview](../screenshots/overview.png)
 
@@ -33,7 +33,7 @@ HomeApp is a modern, responsive smart-home interface for wall tablets, phones an
 1. Enable **expert mode** at the top of Admin.
 2. Open **Adapters**, click the **GitHub icon** (“Install from custom URL”) and choose the **Custom** tab.
 3. Enter `https://github.com/sebheider/homeapp-gui` and click **Install**. The interface is built during installation, which can take a few minutes.
-4. Add an instance of **HomeApp GUI**.
+4. Add an instance of **ioBroker HomeApp**.
 
 ### From the command line
 
