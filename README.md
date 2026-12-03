@@ -1,4 +1,4 @@
-![Logo](admin/homeapp-gui.png)
+![Logo](admin/homeapp.png)
 
 # ioBroker HomeApp
 
@@ -16,7 +16,7 @@ The project is based on [HomeApp Generic](https://github.com/sebheider/homeapp-g
 - Kiosk display controls and the Raspberry Pi sensor agent
 - Installable external modules, themes, animations and kiosk layout
 
-The UI is served at `http(s)://<ioBroker-host>:<web-port>/homeapp-gui/`. A wall tablet or kiosk can be any device with a browser; ioBroker stays on its normal host. A Raspberry Pi is optional and is only needed for the separate sensor/display-control agent.
+The UI is served at `http(s)://<ioBroker-host>:<web-port>/homeapp/`. A wall tablet or kiosk can be any device with a browser; ioBroker stays on its normal host. A Raspberry Pi is optional and is only needed for the separate sensor/display-control agent.
 
 ## Install
 
@@ -28,21 +28,23 @@ Requirements: js-controller 6.0.11+, Admin 7+, web 9.4.0+.
    ```bash
    iobroker repo addset homeapp https://github.com/sebheider/ioBroker-HomeApp/releases/latest/download/homeapp-repository.json
    iobroker update
-   iobroker add homeapp-gui
+   iobroker add homeapp
    ```
 
-   Without the repository you can still install from GitHub: in Admin enable expert mode, open **Adapters**, click the GitHub icon, choose **Custom**, enter `https://github.com/sebheider/ioBroker-HomeApp` and click **Install**, or run `npm install https://github.com/sebheider/ioBroker-HomeApp.git` and `iobroker add homeapp-gui` in `/opt/iobroker`. Such an installation is not offered updates; adding the repository later fixes that.
+   Without the repository you can still install from GitHub: in Admin enable expert mode, open **Adapters**, click the GitHub icon, choose **Custom**, enter `https://github.com/sebheider/ioBroker-HomeApp` and click **Install**, or run `npm install https://github.com/sebheider/ioBroker-HomeApp.git` and `iobroker add homeapp` in `/opt/iobroker`. Such an installation is not offered updates; adding the repository later fixes that.
 
-3. In the instance settings, set **Web adapter instance** to the web instance serving the page (default `web.0`) and save; web loads the extension without a restart. The extension is mounted at `/homeapp-gui/`.
+3. In the instance settings, set **Web adapter instance** to the web instance serving the page (default `web.0`) and save; web loads the extension without a restart. The extension is mounted at `/homeapp/`.
 4. Open the URL above. On first start, use **Settings → Connections** to enter an ioBroker user and password for the local web adapter connection. Give that account only the state access the dashboard needs. If web authentication is disabled, leave the credentials empty.
 
 The user guide with setup, kiosk, security and troubleshooting notes is available in [English](docs/en/README.md). Short help is also shown on the **Help** tab of the instance settings and in the app under **Settings → Help**.
+
+Installed as `homeapp-gui` before? See [Switching from `homeapp-gui`](docs/en/README.md#switching-from-homeapp-gui).
 
 The adapter instance's data directory stores the app settings, history and installed modules. Use the web adapter's HTTPS and access-control settings for browser access; the app API and webhook tokens are served under the adapter path.
 
 ## Updates
 
-Each release is published on npm as `iobroker.homeapp-gui` and listed in the HomeApp repository file above. With the repository active, Admin shows new versions on **Adapters** together with their release notes; update there or with `iobroker upgrade homeapp-gui`. Settings, history and modules are kept.
+Each release is published on npm as `iobroker.homeapp` and listed in the HomeApp repository file above. With the repository active, Admin shows new versions on **Adapters** together with their release notes; update there or with `iobroker upgrade homeapp`. Settings, history and modules are kept.
 
 Automatic updates use js-controller's auto-upgrade, which only reads the **first** active repository – see [Automatic updates](docs/en/README.md#automatic-updates) in the user guide.
 
@@ -56,7 +58,7 @@ npm test
 npm run build
 ```
 
-The frontend is built with base path `/homeapp-gui/`; this matches the ioBroker web-extension route. Server unit tests run under `server/`, client tests under `client/`, and the kiosk agent tests under `kiosk-agent/`.
+The frontend is built with base path `/homeapp/`; this matches the ioBroker web-extension route. Server unit tests run under `server/`, client tests under `client/`, and the kiosk agent tests under `kiosk-agent/`.
 
 For frontend work, run the HomeApp server with `PORT=8099 node server/src/index.js` and the Vite dev server with `npm --prefix client run dev`. The production build must use `npm run build` at the repository root so asset and API URLs target the adapter mount.
 
@@ -79,7 +81,7 @@ git push origin main v1.0.1 # the command prints the exact line
 - `io-package.json` — adapter metadata and web-extension configuration
 - `scripts/` — release and version tooling (`release.mjs`)
 - `kiosk-agent/` — optional Raspberry Pi wall-display agent
-- `admin/` — adapter icon (`homeapp-gui.svg` is the source) and instance settings page
+- `admin/` — adapter icon (`homeapp.svg` is the source) and instance settings page
 - `docs/en/` — English user guide (`docs/de/README.md` links to it)
 - `docs/MODULES.md` — external module format and SDK
 

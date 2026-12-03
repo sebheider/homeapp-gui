@@ -12,7 +12,7 @@
  * older versions on the next activation.
  */
 const CACHE = 'homeapp-v1';
-/** Mount path of the app (e.g. "/homeapp-gui/"), derived from the scope the worker was registered with. */
+/** Mount path of the app (e.g. "/homeapp/"), derived from the scope the worker was registered with. */
 const BASE = new URL('./', self.registration.scope).pathname;
 /** Path prefixes that always go to the network: live data, the push channel and sandboxed module files. */
 const NEVER_CACHED = ['api/', 'ws', 'extensions/'].map((p) => `${BASE}${p}`);

@@ -346,7 +346,7 @@ export function registerApiRoutes(app, {
   app.get('/api/spotify/queue', spotifyJson(() => spotify.queue()));
   app.get('/api/spotify/recent', spotifyJson(() => spotify.recent()));
 
-  // back to the settings page of the app; baseUrl keeps the prefix when the app is mounted (ioBroker: /homeapp-gui)
+  // back to the settings page of the app; baseUrl keeps the prefix when the app is mounted (ioBroker: /homeapp)
   const backToSettings = (req, res, params) => res.redirect(`${req.baseUrl}/?${new URLSearchParams({ tab: 'spotify', ...params })}#settings`);
   app.get('/api/spotify/login', (req, res) => {
     try {

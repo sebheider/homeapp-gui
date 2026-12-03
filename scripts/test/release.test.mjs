@@ -77,10 +77,10 @@ test('version check finds mismatching files, lock entries, news, changelog and t
 });
 
 test('repository file lists the adapter for an npm install, pinned to the release tag', () => {
-  const ioPackage = { common: { name: 'homeapp-gui', version: '1.1.0', title: 'T', icon: 'i.png', news: {}, dependencies: [{ 'js-controller': '>=6.0.11' }] } };
+  const ioPackage = { common: { name: 'homeapp', version: '1.1.0', title: 'T', icon: 'i.png', news: {}, dependencies: [{ 'js-controller': '>=6.0.11' }] } };
   const { json, hash } = buildRepository(ioPackage, { rawBase: 'https://raw/x/v1.1.0', published: '2026-12-04T00:00:00.000Z' });
   const repo = JSON.parse(json);
-  const entry = repo['homeapp-gui'];
+  const entry = repo['homeapp'];
   assert.equal(entry.version, '1.1.0');
   assert.equal(entry.meta, 'https://raw/x/v1.1.0/io-package.json');
   assert.equal(entry.icon, 'https://raw/x/v1.1.0/admin/i.png');
@@ -104,7 +104,7 @@ test('release CLI updates all version files and CHANGELOG.md consistently', () =
       writeFileSync(join(dir, `${p}package.json`), `${JSON.stringify({ name: 'x', version: '1.0.0' }, null, 2)}\n`);
       writeFileSync(join(dir, `${p}package-lock.json`), `${JSON.stringify(lock, null, 2)}\n`);
     }
-    writeFileSync(join(dir, 'io-package.json'), JSON.stringify({ common: { name: 'homeapp-gui', version: '1.0.0', news: { '1.0.0': { en: 'First' } } } }));
+    writeFileSync(join(dir, 'io-package.json'), JSON.stringify({ common: { name: 'homeapp', version: '1.0.0', news: { '1.0.0': { en: 'First' } } } }));
     writeFileSync(join(dir, 'CHANGELOG.md'), CHANGELOG);
 
     execFileSync(process.execPath, [join(dir, 'scripts/release.mjs'), 'bump', 'patch', '--no-git'], { encoding: 'utf8' });

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build --base=/homeapp-gui/",
+    "build": "tsc --noEmit && vite build --base=/homeapp/",
     "preview": "vite preview",
     "test": "node --test test/*.test.mjs"
   },

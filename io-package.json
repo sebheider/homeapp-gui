@@ -1,6 +1,6 @@
 {
   "common": {
-    "name": "homeapp-gui",
+    "name": "homeapp",
     "version": "1.0.0",
     "news": {
       "1.0.0": {
@@ -47,8 +47,8 @@
     "authors": [
       "Sebastian Heider"
     ],
-    "icon": "homeapp-gui.png",
-    "extIcon": "https://raw.githubusercontent.com/sebheider/ioBroker-HomeApp/main/admin/homeapp-gui.png",
+    "icon": "homeapp.png",
+    "extIcon": "https://raw.githubusercontent.com/sebheider/ioBroker-HomeApp/main/admin/homeapp.png",
     "readme": "https://github.com/sebheider/ioBroker-HomeApp/blob/main/README.md",
     "docs": {
       "en": [
@@ -71,7 +71,7 @@
     },
     "localLinks": {
       "_default": {
-        "link": "%web_protocol%://%web_bind%:%web_port%/homeapp-gui/",
+        "link": "%web_protocol%://%web_bind%:%web_port%/homeapp/",
         "color": "#7658ff",
         "name": {
           "en": "Open HomeApp",

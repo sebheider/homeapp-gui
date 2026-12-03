@@ -2,7 +2,7 @@
  * Thin REST client for the HomeApp server. Credentials of ioBroker and the
  * Synology are never handled here – the server keeps them.
  *
- * All paths are resolved against the Vite `base` (`/homeapp-gui/` in production), because the app is
+ * All paths are resolved against the Vite `base` (`/homeapp/` in production), because the app is
  * mounted as an extension of the ioBroker web adapter and must also work behind reverse proxies with
  * a path prefix. The live push channel (WebSocket) lives in lib/store/connection.ts.
  */
