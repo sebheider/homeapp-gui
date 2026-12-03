@@ -53,7 +53,7 @@ export function ChipGroup({ options, current, onSelect, className = 'flex gap-2 
     <div className={className}>
       {children}
       {options.map((m) => (
-        <button key={m.value} className={`chip ${current === String(m.value) ? 'on' : ''}`} onClick={() => onSelect(m.value)}>
+        <button type="button" key={m.value} className={`chip ${current === String(m.value) ? 'on' : ''}`} onClick={() => onSelect(m.value)}>
           {m.icon && <Icon name={m.icon} size={14} />}
           {m.label}
         </button>

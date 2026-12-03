@@ -80,14 +80,14 @@ function PrintControls({ p, run, busy }: { p: PrinterData; run: (c: PrinterComma
   return (
     <div className="flex flex-wrap gap-2">
       {paused ? (
-        <button className="btn primary" disabled={busy !== null} onClick={() => run({ action: 'resume' })}><Play size={16} /> Fortsetzen</button>
+        <button type="button" className="btn primary" disabled={busy !== null} onClick={() => run({ action: 'resume' })}><Play size={16} /> Fortsetzen</button>
       ) : (
-        <button className="btn" disabled={busy !== null} onClick={() => run({ action: 'pause' })}><Pause size={16} /> Pausieren</button>
+        <button type="button" className="btn" disabled={busy !== null} onClick={() => run({ action: 'pause' })}><Pause size={16} /> Pausieren</button>
       )}
       {confirm ? (
-        <button className="btn ack" disabled={busy !== null} onClick={() => { setConfirm(false); run({ action: 'stop' }); }}><Square size={15} /> Wirklich abbrechen?</button>
+        <button type="button" className="btn ack" disabled={busy !== null} onClick={() => { setConfirm(false); run({ action: 'stop' }); }}><Square size={15} /> Wirklich abbrechen?</button>
       ) : (
-        <button className="btn danger" disabled={busy !== null} onClick={() => setConfirm(true)}><Square size={15} /> Abbrechen</button>
+        <button type="button" className="btn danger" disabled={busy !== null} onClick={() => setConfirm(true)}><Square size={15} /> Abbrechen</button>
       )}
     </div>
   );
@@ -108,7 +108,7 @@ export function BambuStatusCard({ p }: { p: PrinterData }) {
       title="Drucker"
       right={b.light != null && (
         controls ? (
-          <button className={`chip ${b.light ? 'on' : ''}`} disabled={busy !== null} onClick={() => run({ action: 'light', on: !b.light })} aria-pressed={b.light}>
+          <button type="button" className={`chip ${b.light ? 'on' : ''}`} disabled={busy !== null} onClick={() => run({ action: 'light', on: !b.light })} aria-pressed={b.light}>
             {b.light ? <Lightbulb size={14} /> : <LightbulbOff size={14} />} Licht {b.light ? 'an' : 'aus'}
           </button>
         ) : (
@@ -146,7 +146,7 @@ export function BambuStatusCard({ p }: { p: PrinterData }) {
             <div className="text-xs font-semibold text-muted mb-1.5">Geschwindigkeit</div>
             <div className="flex flex-wrap gap-2">
               {SPEEDS.map((s) => (
-                <button key={s.level} className={`chip ${b.speed?.level === s.level ? 'on' : ''}`} disabled={busy !== null} aria-pressed={b.speed?.level === s.level} onClick={() => run({ action: 'speed', level: s.level })}>
+                <button type="button" key={s.level} className={`chip ${b.speed?.level === s.level ? 'on' : ''}`} disabled={busy !== null} aria-pressed={b.speed?.level === s.level} onClick={() => run({ action: 'speed', level: s.level })}>
                   {s.label}
                 </button>
               ))}

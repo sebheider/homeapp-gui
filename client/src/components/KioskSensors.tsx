@@ -1,3 +1,4 @@
+/** Sensors of the kiosk agents (temperature, humidity, CO₂, light, presence radar of the wall displays). */
 import { useEffect, useState } from 'react';
 import { Droplets, Radar, Sun, Thermometer, Wind } from 'lucide-react';
 import { api } from '../lib/api';
@@ -8,6 +9,10 @@ import { useStore } from '../lib/store';
 import type { KioskAgent } from '../lib/types';
 import { HudPanel } from './Hud';
 
+/**
+ * Kiosk agents known to the server, polled every 15 s (paused while the tab is hidden, refreshed as soon
+ * as it becomes visible again). `error` holds the message of the last failed refresh.
+ */
 export function useKioskAgents() {
   const [agents, setAgents] = useState<KioskAgent[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -35,6 +40,10 @@ export function useKioskAgents() {
   return { agents, error };
 }
 
+/**
+ * Readings of one kiosk agent with their age; `unavailable` / an offline agent greys them out.
+ * `compact` renders the small variant for the hero and widgets.
+ */
 export function KioskSensorReadings({ agent, compact = false, unavailable = false }: { agent?: KioskAgent; compact?: boolean; unavailable?: boolean }) {
   useNow(15_000);
   const online = Boolean(agent?.online) && !unavailable;

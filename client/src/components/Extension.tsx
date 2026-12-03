@@ -10,7 +10,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Puzzle, TriangleAlert } from 'lucide-react';
 import { api, appPath } from '../lib/api';
-import { useStore } from '../lib/store';
+import { useStateEntries, useStore } from '../lib/store';
 import { ICONS } from '../lib/icons';
 import {
   BRIDGE_PROTOCOL, changedValues, datapointOf, extensionConfig, extensionValues, formatCardValue, initMessage, missingSettings, parseBridgeMessage, resolveWrite,
@@ -103,7 +103,7 @@ function ExtensionCardView({ card, manifest, cfg }: { card: ExtensionCard; manif
     <div className="glass tile p-4 flex items-center justify-between gap-3">
       <div className="text-sm font-semibold min-w-0">{title}</div>
       {id ? (
-        <button className="btn primary shrink-0" onClick={() => (!card.confirm || window.confirm(card.confirm)) && set(id, card.value)}>{action}</button>
+        <button type="button" className="btn primary shrink-0" onClick={() => (!card.confirm || window.confirm(card.confirm)) && set(id, card.value)}>{action}</button>
       ) : <CardMissing />}
     </div>
   );
@@ -122,7 +122,13 @@ function ExtensionCards({ cards, manifest, cfg }: { cards: ExtensionCard[]; mani
 /** The module's own HTML page in a sandbox, connected through the postMessage bridge. */
 function ExtensionFrame({ manifest, cfg, entry, view }: { manifest: ExtensionManifest; cfg: ExtensionConfig; entry: string; view: 'page' | 'widget' }) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const states = useStore((s) => s.states);
+  // subscribe only to the module's own datapoints: an iframe page must not re-render (and diff its
+  // values) on every state change of the whole house
+  const ids = useMemo(
+    () => manifest.settings.flatMap((st) => (st.type === 'datapoint' ? [datapointOf(manifest, cfg, st.key)].filter(Boolean) : [])),
+    [manifest, cfg],
+  );
+  const states = useStateEntries(ids);
   const theme = useStore((s) => s.theme);
   const toast = useStore((s) => s.toast);
   const [height, setHeight] = useState(480);
@@ -211,7 +217,7 @@ function MissingHint({ manifest, cfg, compact = false }: { manifest: ExtensionMa
       <TriangleAlert size={14} className="shrink-0 mt-0.5 text-amber-400" />
       <span>
         Noch nicht eingerichtet: {missing.map((s) => s.label).join(', ')}.{' '}
-        <button className="underline" onClick={openModuleSettings}>Einstellungen → Module</button>
+        <button type="button" className="underline" onClick={openModuleSettings}>Einstellungen → Module</button>
       </span>
     </div>
   );
@@ -233,7 +239,7 @@ export function ExtensionPage({ id }: { id: string }) {
   if (reason || !manifest || !cfg) {
     return (
       <Empty icon={<Puzzle size={28} />} title="Modul nicht verfügbar" text={`${reason} Externe Module werden unter Einstellungen → Module installiert und aktiviert.`}>
-        <button className="btn primary" onClick={openModuleSettings}>Module öffnen</button>
+        <button type="button" className="btn primary" onClick={openModuleSettings}>Module öffnen</button>
       </Empty>
     );
   }

@@ -10,7 +10,12 @@ import { clamp } from '../lib/format';
 import { useStore } from '../lib/store';
 import { useMedia } from '../lib/hooks';
 
+/**
+ * True inside subtrees that should render without continuous animations (e.g. thumbnails / previews);
+ * read it with `useStaticVisuals`.
+ */
 export const StaticVisualsContext = createContext(false);
+/** Whether the surrounding tree asked for static (non-animated) visuals. */
 export const useStaticVisuals = () => useContext(StaticVisualsContext);
 
 /** On/off switch. Clicks do not bubble, so it can sit inside clickable tiles. */
@@ -45,6 +50,9 @@ export function Slider({ value, min = 0, max = 100, step = 1, onCommit, label, t
   // value shown while the user drags; null = follow the datapoint value
   const [local, setLocal] = useState<number | null>(null);
   const last = useRef(0);
+  // pending "release local value" timer after a drag; cleared on a new drag and on unmount so it can
+  // neither snap the thumb back mid-drag nor set state on an unmounted component
+  const release = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const shown = local ?? value;
   const pct = ((clamp(shown, min, max) - min) / (max - min || 1)) * 100;
 
@@ -52,6 +60,7 @@ export function Slider({ value, min = 0, max = 100, step = 1, onCommit, label, t
   useEffect(() => {
     if (local !== null && Math.abs(local - value) < step / 2) setLocal(null);
   }, [value]);
+  useEffect(() => () => clearTimeout(release.current), []);
 
   const send = (v: number, force = false) => {
     const now = Date.now();
@@ -72,14 +81,17 @@ export function Slider({ value, min = 0, max = 100, step = 1, onCommit, label, t
       value={shown}
       style={{ '--p': `${pct}%` } as CSSProperties}
       onClick={(e) => e.stopPropagation()}
+      onPointerDown={() => clearTimeout(release.current)}
       onChange={(e) => {
         const v = Number(e.target.value);
+        clearTimeout(release.current);
         setLocal(v);
         send(v);
       }}
       onPointerUp={() => {
         if (local !== null) send(local, true);
-        setTimeout(() => setLocal(null), 1200);
+        clearTimeout(release.current);
+        release.current = setTimeout(() => setLocal(null), 1200);
       }}
       onKeyUp={() => local !== null && send(local, true)}
     />
@@ -88,12 +100,16 @@ export function Slider({ value, min = 0, max = 100, step = 1, onCommit, label, t
 
 /** Animated dialog; closes on Escape and on a click on the backdrop. */
 export function Modal({ open, onClose, title, children, wide, zoom = false }: { open: boolean; onClose: () => void; title?: string; children: ReactNode; wide?: boolean; zoom?: boolean }) {
+  // latest onClose in a ref: callers usually pass inline arrows, which would otherwise re-register
+  // the window listener on every render
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  }, [open]);
 
   return (
     <AnimatePresence>
@@ -133,7 +149,7 @@ function ModalLayer({ onClose, title, children, wide, zoom }: { onClose: () => v
         {title && (
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold">{title}</h2>
-            <button className="btn btn-icon" onClick={onClose} aria-label="Schließen">
+            <button type="button" className="btn btn-icon" onClick={onClose} aria-label="Schließen">
               <X size={18} />
             </button>
           </div>
@@ -172,7 +188,7 @@ export function Empty({ icon, title, text, children }: { icon: ReactNode; title:
 /** Primary button that opens the settings page (used by the empty states of the pages). */
 export function OpenSettingsButton() {
   const setView = useStore((s) => s.setView);
-  return <button className="btn primary" onClick={() => setView('settings')}><Settings size={15} /> Einstellungen öffnen</button>;
+  return <button type="button" className="btn primary" onClick={() => setView('settings')}><Settings size={15} /> Einstellungen öffnen</button>;
 }
 
 /** Placeholder while a page or a part of it is loading. */
@@ -320,8 +336,8 @@ export function Dial({
           </div>
         </div>
         <div className="absolute inset-x-0 bottom-0 flex justify-between px-2">
-          <button className="btn btn-icon !rounded-full text-xl" onClick={(e) => { e.stopPropagation(); bump(-1); }} aria-label="Weniger">−</button>
-          <button className="btn btn-icon !rounded-full text-xl" onClick={(e) => { e.stopPropagation(); bump(1); }} aria-label="Mehr">+</button>
+          <button type="button" className="btn btn-icon !rounded-full text-xl" onClick={(e) => { e.stopPropagation(); bump(-1); }} aria-label="Weniger">−</button>
+          <button type="button" className="btn btn-icon !rounded-full text-xl" onClick={(e) => { e.stopPropagation(); bump(1); }} aria-label="Mehr">+</button>
         </div>
       </div>
     </div>

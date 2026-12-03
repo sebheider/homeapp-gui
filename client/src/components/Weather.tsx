@@ -31,8 +31,8 @@ function SetupActions({ error, reload, compact = false }: { error: string | null
   const small = compact ? ' !py-1.5 !text-xs' : '';
   return (
     <>
-      {error && <button className={`btn${small}`} onClick={reload}><RefreshCw size={size} /> Erneut versuchen</button>}
-      <button className={`btn primary${small}`} onClick={() => setView('settings')}><MapPin size={size} /> Standort festlegen</button>
+      {error && <button type="button" className={`btn${small}`} onClick={reload}><RefreshCw size={size} /> Erneut versuchen</button>}
+      <button type="button" className={`btn primary${small}`} onClick={() => setView('settings')}><MapPin size={size} /> Standort festlegen</button>
     </>
   );
 }

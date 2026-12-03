@@ -1,3 +1,4 @@
+/** UV index card of the weather page: current value, hourly bars and sun protection advice. */
 import { Sun } from 'lucide-react';
 import { num, numOrDash, clamp } from '../../lib/format';
 import { fmtTime, uvChartHours, uvLevel, type HourlyEntry } from '../../lib/weather';

@@ -1,3 +1,4 @@
+/** Device card of the heat pump. */
 import type { ReactNode } from 'react';
 import { Flame, Minus, Plus, Waves, Droplets, Zap } from 'lucide-react';
 import { isOn } from '../../lib/store';
@@ -63,8 +64,8 @@ export function HeatPumpCard({ d }: { d: Device }) {
           </div>
           {has('dhwTarget') && (
             <div className="flex items-center gap-1.5">
-              <button className="btn btn-icon" onClick={() => bumpDhw(-1)} aria-label="Weniger"><Minus size={16} /></button>
-              <button className="btn btn-icon" onClick={() => bumpDhw(1)} aria-label="Mehr"><Plus size={16} /></button>
+              <button type="button" className="btn btn-icon" onClick={() => bumpDhw(-1)} aria-label="Weniger"><Minus size={16} /></button>
+              <button type="button" className="btn btn-icon" onClick={() => bumpDhw(1)} aria-label="Mehr"><Plus size={16} /></button>
             </div>
           )}
         </div>

@@ -3,13 +3,14 @@
  * With the WMO code and the wind speed it also shows showers (sun or moon behind the cloud), heavy rain,
  * icy drops, hail and gusts. The animations are plain CSS (see `wx-*` in styles/weather-effects.css) so they cost almost nothing.
  */
-import { useEffect, useId, useState } from 'react';
+import { useId } from 'react';
 import { Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudMoon, CloudRain, CloudSnow, CloudSun, Moon, Sun } from 'lucide-react';
 import type { Condition } from '../lib/weather';
 import { weatherExtras } from '../lib/iconFx';
 import { moonAppearance, moonLitPath } from '../lib/moon';
 import { sunMood, type SunMood } from '../lib/ambience';
 import { useStore } from '../lib/store';
+import { useNow } from '../lib/hooks';
 import moonImage from '../assets/moon-full.webp';
 
 /** Cloud outline in the 64×64 view box. */
@@ -104,11 +105,8 @@ function Moon_({ cx, cy, r }: { cx: number; cy: number; r: number }) {
   const softId = `moon-soft-${id}`;
   const latitude = useStore((s) => s.config?.weather?.latitude);
   const longitude = useStore((s) => s.config?.weather?.longitude);
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 60_000);
-    return () => clearInterval(timer);
-  }, []);
+  // phase and orientation change slowly; once a minute is plenty
+  const now = useNow(60_000);
   const starOffset = Math.min(r, 13);
   const { illuminated: lit, brightLimbAngle, axisAngle, parallacticAngle } = moonAppearance(now, latitude, longitude);
   const fullMoon = lit > 0.998;

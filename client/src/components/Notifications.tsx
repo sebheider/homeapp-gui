@@ -8,7 +8,7 @@
  * already. The acknowledgement is stored on the server and applies to every browser. All other
  * entries can be hidden locally until they occur again.
  */
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Bell, BellRing, CheckCheck, ChevronRight, CircleAlert, EyeOff, Info, ShieldCheck, TriangleAlert } from 'lucide-react';
 import { isDismissed, needsAck, useStore } from '../lib/store';
@@ -33,13 +33,18 @@ export function useNotifications() {
   const dismissed = useStore((s) => s.dismissedAlerts);
   const status = useStore((s) => s.status);
   const ws = useStore((s) => s.wsConnected);
-  const all = [...systemAlerts(status, ws), ...alerts].sort(
-    (a, b) => Number(needsAck(b)) - Number(needsAck(a)) || severityRank(a.severity) - severityRank(b.severity) || b.since - a.since,
-  );
-  const visible = all.filter((a) => !isDismissed(a, dismissed));
-  const hidden = all.filter((a) => isDismissed(a, dismissed));
-  const open = visible.filter(needsAck);
-  return { visible, hidden, open, top: visible[0]?.severity ?? null };
+  // several components (bell, bar, dialog) use this hook and re-render with the clock; sort and split
+  // only when the inputs change
+  return useMemo(() => {
+    const all = [...systemAlerts(status, ws), ...alerts].sort(
+      (a, b) => Number(needsAck(b)) - Number(needsAck(a)) || severityRank(a.severity) - severityRank(b.severity) || b.since - a.since,
+    );
+    const visible: ActiveAlert[] = [];
+    const hidden: ActiveAlert[] = [];
+    for (const a of all) (isDismissed(a, dismissed) ? hidden : visible).push(a);
+    const open = visible.filter(needsAck);
+    return { visible, hidden, open, top: visible[0]?.severity ?? null };
+  }, [alerts, dismissed, status, ws]);
 }
 
 /** Bell with the number of visible notifications, coloured by the most severe one; rings while something waits for acknowledgement. */
@@ -48,7 +53,7 @@ export function NotificationBell({ className = '' }: { className?: string }) {
   const show = useStore((s) => s.showNotifications);
   const Icon = top ? BellRing : Bell;
   return (
-    <button className={`btn btn-icon relative ${className}`} onClick={() => show(true)} aria-label={`Benachrichtigungen (${visible.length})`}>
+    <button type="button" className={`btn btn-icon relative ${className}`} onClick={() => show(true)} aria-label={`Benachrichtigungen (${visible.length})`}>
       <Icon size={18} style={top ? { color: SEVERITY[top].color } : undefined} className={open.length ? 'anim-breathe' : ''} />
       {visible.length > 0 && (
         <span className="absolute -top-1 -right-1 min-w-[1.15rem] h-[1.15rem] px-1 rounded-full text-[0.65rem] font-bold text-white grid place-items-center" style={{ background: SEVERITY[top!].color }}>
@@ -73,7 +78,7 @@ function statusText(a: ActiveAlert) {
 function AckButton({ id, className = '' }: { id: string; className?: string }) {
   const ack = useStore((s) => s.ackAlert);
   return (
-    <button className={`btn !py-1.5 !px-3 !text-xs ack shrink-0 ${className}`} onClick={() => ack(id)}>
+    <button type="button" className={`btn !py-1.5 !px-3 !text-xs ack shrink-0 ${className}`} onClick={() => ack(id)}>
       <CheckCheck size={14} /> Quittieren
     </button>
   );
@@ -88,7 +93,7 @@ function NotificationItem({ a, onOpen, onHide }: { a: ActiveAlert; onOpen?: () =
       style={{ borderColor: `color-mix(in srgb, ${SEVERITY[a.severity].color} ${open ? 75 : 40}%, transparent)` }}
     >
       <SeverityIcon severity={a.severity} className={open && !a.cleared ? 'anim-breathe' : ''} />
-      <button className="flex-1 min-w-0 text-left" onClick={onOpen} disabled={!onOpen}>
+      <button type="button" className="flex-1 min-w-0 text-left" onClick={onOpen} disabled={!onOpen}>
         <div className="font-semibold text-sm leading-tight">{a.name}</div>
         <div className={`text-sm mt-0.5 break-words ${a.cleared ? 'text-muted line-through decoration-1' : 'text-muted'}`}>{a.message}</div>
         <div className="text-[0.7rem] text-muted mt-1">{statusText(a)}</div>
@@ -96,7 +101,7 @@ function NotificationItem({ a, onOpen, onHide }: { a: ActiveAlert; onOpen?: () =
       {onOpen && <ChevronRight size={16} className="text-muted mt-1 shrink-0" />}
       {open && <AckButton id={a.id} />}
       {!open && onHide && (
-        <button className="btn !p-1.5" onClick={onHide} aria-label="Ausblenden" title="Ausblenden, bis es erneut auftritt">
+        <button type="button" className="btn !p-1.5" onClick={onHide} aria-label="Ausblenden" title="Ausblenden, bis es erneut auftritt">
           <EyeOff size={14} />
         </button>
       )}
@@ -119,7 +124,7 @@ export function NotificationCenter() {
   return (
     <Modal open={isOpen} onClose={() => show(false)} title="Benachrichtigungen">
       {open.length > 1 && (
-        <button className="btn ack w-full mb-3" onClick={() => ack()}>
+        <button type="button" className="btn ack w-full mb-3" onClick={() => ack()}>
           <CheckCheck size={15} /> Alle quittieren ({open.length})
         </button>
       )}
@@ -136,7 +141,7 @@ export function NotificationCenter() {
       )}
       {hidden.length > 0 && (
         <div className="mt-4">
-          <button className="text-xs text-muted hover:text-fg" onClick={() => setShowHidden(!showHidden)}>
+          <button type="button" className="text-xs text-muted hover:text-fg" onClick={() => setShowHidden(!showHidden)}>
             {showHidden ? 'Ausgeblendete verbergen' : `Ausgeblendete anzeigen (${hidden.length})`}
           </button>
           {showHidden && <div className="flex flex-col gap-2 mt-2 opacity-60">{hidden.map((a) => <NotificationItem key={a.id} a={a} onOpen={jump(a)} />)}</div>}
@@ -181,17 +186,17 @@ export function AlertBanner() {
             role={latched ? 'alert' : undefined}
           >
             <SeverityIcon severity={a.severity} size={latched ? 18 : 16} className={latched && !a.cleared ? 'anim-breathe' : ''} />
-            <button className="flex-1 min-w-0 text-left" onClick={() => (a.view ? openTarget(a.view, a.room) : show(true))}>
+            <button type="button" className="flex-1 min-w-0 text-left" onClick={() => (a.view ? openTarget(a.view, a.room) : show(true))}>
               <span className="block truncate">{barText(a)}</span>
               {latched && <span className="block text-[0.7rem] text-muted truncate">{statusText(a)}</span>}
             </button>
             {important.length > 1 && (
-              <button className="text-xs font-semibold whitespace-nowrap hover:underline" onClick={() => show(true)}>
+              <button type="button" className="text-xs font-semibold whitespace-nowrap hover:underline" onClick={() => show(true)}>
                 +{important.length - 1} weitere
               </button>
             )}
             {latched && (open.length > 1 ? (
-              <button className="btn !py-1.5 !px-3 !text-xs ack shrink-0" onClick={() => ack()}>
+              <button type="button" className="btn !py-1.5 !px-3 !text-xs ack shrink-0" onClick={() => ack()}>
                 <CheckCheck size={14} /> Alle quittieren
               </button>
             ) : (

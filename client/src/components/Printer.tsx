@@ -299,10 +299,10 @@ function PrinterPopupLayer({ popup, position, size }: { popup: PrinterPopupEvent
             <div className={`font-semibold leading-tight truncate ${centered ? 'text-lg' : ''}`}>{POPUP_TITLE[popup.reason]}</div>
             <div className="text-xs text-muted truncate">{p?.name ?? '3D-Drucker'} · {new Date(popup.ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</div>
           </div>
-          <button className="btn btn-icon" onClick={dismiss} aria-label="Schließen"><X size={centered ? 18 : 16} /></button>
+          <button type="button" className="btn btn-icon" onClick={dismiss} aria-label="Schließen"><X size={centered ? 18 : 16} /></button>
         </div>
         {p?.webcam.available !== false && (
-          <button className="block w-full aspect-video" onClick={openPage} aria-label="3D-Drucker öffnen">
+          <button type="button" className="block w-full aspect-video" onClick={openPage} aria-label="3D-Drucker öffnen">
             <PrinterWebcam className="w-full h-full" />
           </button>
         )}
@@ -322,9 +322,9 @@ function PrinterPopupLayer({ popup, position, size }: { popup: PrinterPopupEvent
         )}
         <div className="p-3 flex gap-2">
           {/* the hide button gets the remaining width, so its longer text stays on one line */}
-          <button className={`btn !py-1.5 !text-xs whitespace-nowrap ${popup.reason === 'interval' && popup.jobId ? '' : 'flex-1'}`} onClick={openPage}><Printer3d size={14} /> Drucker öffnen</button>
+          <button type="button" className={`btn !py-1.5 !text-xs whitespace-nowrap ${popup.reason === 'interval' && popup.jobId ? '' : 'flex-1'}`} onClick={openPage}><Printer3d size={14} /> Drucker öffnen</button>
           {popup.reason === 'interval' && popup.jobId && (
-            <button className="btn !py-1.5 !text-xs flex-1 whitespace-nowrap" onClick={() => hide(popup.jobId!)}><BellOff size={14} /> Bis Druckende ausblenden</button>
+            <button type="button" className="btn !py-1.5 !text-xs flex-1 whitespace-nowrap" onClick={() => hide(popup.jobId!)}><BellOff size={14} /> Bis Druckende ausblenden</button>
           )}
         </div>
         <motion.div className="h-1 origin-left" style={{ background: color }} initial={{ scaleX: 1 }} animate={{ scaleX: 0 }} transition={{ duration: seconds, ease: 'linear' }} />

@@ -80,7 +80,7 @@ export function ThemeButton({ className = '', label = false }: { className?: str
   const theme = useStore((s) => s.theme);
   const setTheme = useStore((s) => s.setTheme);
   return (
-    <button className={`btn ${label ? '' : 'btn-icon'} ${className}`} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={label ? undefined : 'Farbschema wechseln'}>
+    <button type="button" className={`btn ${label ? '' : 'btn-icon'} ${className}`} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={label ? undefined : 'Farbschema wechseln'}>
       <AnimatePresence mode="wait" initial={false}>
         <motion.span key={theme} className="grid" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.2 }}>
           {theme === 'dark' ? <Moon size={18} /> : <Sun size={18} />}
@@ -95,7 +95,7 @@ export function ThemeButton({ className = '', label = false }: { className?: str
 export function SettingsButton({ highlight = false, label = false, className = '' }: { highlight?: boolean; label?: boolean; className?: string }) {
   const setView = useStore((s) => s.setView);
   return (
-    <button className={`btn ${label ? '' : 'btn-icon'} ${highlight ? 'primary' : ''} ${className}`} onClick={() => setView('settings')} aria-label={label ? undefined : 'Einstellungen'} aria-current={highlight ? 'page' : undefined}>
+    <button type="button" className={`btn ${label ? '' : 'btn-icon'} ${highlight ? 'primary' : ''} ${className}`} onClick={() => setView('settings')} aria-label={label ? undefined : 'Einstellungen'} aria-current={highlight ? 'page' : undefined}>
       <SettingsIcon size={18} />
       {label && 'Einstellungen'}
     </button>
@@ -115,7 +115,7 @@ export function NavButton({ item, active, onClick, variant, label }: { item: Pic
     'dock-small': 'justify-center min-h-[3rem] rounded-2xl flex-1 min-w-0',
   }[variant];
   return (
-    <button
+    <button type="button"
       onClick={onClick}
       className={`relative flex items-center transition-colors ${layout} ${active ? 'text-fg' : 'text-muted hover:text-fg'}`}
       aria-current={active ? 'page' : undefined}
@@ -152,7 +152,7 @@ export function PagePosition({ nav, view, stacked = false }: { nav: NavItem[]; v
       <ol className="flex items-center">
         {nav.map((page, index) => (
           <li key={page.id}>
-            <button
+            <button type="button"
               onClick={() => setView(page.id)}
               aria-label={`${page.label}, ${index + 1} von ${total}`}
               title={`${page.label} · ${index + 1} / ${total}`}

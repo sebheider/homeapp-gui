@@ -1,3 +1,4 @@
+/** Device card of radiator thermostats. */
 import type { Device } from '../../lib/types';
 import { glowLevel } from '../../lib/iconFx';
 import { toNum } from '../../lib/format';

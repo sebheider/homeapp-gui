@@ -1,3 +1,4 @@
+/** Glass panel of the HUD design (title bar, corner brackets, optional running edge light and alert glow). */
 import { useContext, type ReactNode } from 'react';
 import { toneStyle } from './shared';
 import { HudScale, ScaleUp } from './scale';
