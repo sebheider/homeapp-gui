@@ -12,6 +12,7 @@ const finite = (v: unknown) => {
   const n = typeof v === 'number' ? v : Number(v);
   return Number.isFinite(n) ? n : null;
 };
+// same rule as `isOn` of lib/store; repeated here so this module stays free of runtime imports (node:test)
 const switchedOn = (v: unknown) => v === true || v === 1 || v === '1' || v === 'true' || v === 'on';
 
 /** A power datapoint in W; the device option `powerUnit` tells whether its values are kW. */

@@ -22,8 +22,13 @@ export function DiscoveryDialog({ draft, setDraft, onClose }: { draft: AppConfig
   const [error, setError] = useState<string | null>(null);
   const [replace, setReplace] = useState(false);
 
+  // the discovery can take a while; ignore its result if the dialog was closed before it returned
   useEffect(() => {
-    api.discover().then(setFound).catch((e: Error) => setError(e.message));
+    let alive = true;
+    api.discover().then((d) => alive && setFound(d)).catch((e: Error) => alive && setError(e.message));
+    return () => {
+      alive = false;
+    };
   }, []);
 
   const apply = () => {

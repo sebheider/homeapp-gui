@@ -1,3 +1,4 @@
+/** Device card of blinds / shutters. */
 import { motion } from 'motion/react';
 import { Square, ChevronUp, ChevronDown } from 'lucide-react';
 import type { Device } from '../../lib/types';
@@ -34,10 +35,10 @@ export function BlindCard({ d }: { d: Device }) {
         <div className="flex-1 flex flex-col gap-2">
           <Slider value={Math.round(open)} label="Öffnung" onCommit={write} throttleMs={400} />
           <div className="flex gap-2">
-            <button className="btn flex-1 !p-2" onClick={() => write(100)} aria-label="Öffnen"><ChevronUp size={18} /></button>
+            <button type="button" className="btn flex-1 !p-2" onClick={() => write(100)} aria-label="Öffnen"><ChevronUp size={18} /></button>
             {/* "stop" re-sends the current position, which halts most actuators */}
-            <button className="btn flex-1 !p-2" onClick={() => write(Math.round(open))} aria-label="Stopp"><Square size={14} /></button>
-            <button className="btn flex-1 !p-2" onClick={() => write(0)} aria-label="Schließen"><ChevronDown size={18} /></button>
+            <button type="button" className="btn flex-1 !p-2" onClick={() => write(Math.round(open))} aria-label="Stopp"><Square size={14} /></button>
+            <button type="button" className="btn flex-1 !p-2" onClick={() => write(0)} aria-label="Schließen"><ChevronDown size={18} /></button>
           </div>
         </div>
       </div>

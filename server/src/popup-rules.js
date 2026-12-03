@@ -23,10 +23,10 @@ export const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
 /** Kinds of detection: normal motion and advanced detection (people). */
 export const KINDS = ['motion', 'people'];
 
-/** "HH:MM" -> minutes since midnight (24:00 allowed), or null if invalid. */
+/** "HH:MM" -> minutes since midnight (24:00 allowed), or null if invalid (e.g. "10:75"). */
 export function toMinutes(text) {
   const m = /^(\d{1,2}):(\d{2})$/.exec(String(text ?? ''));
-  if (!m) return null;
+  if (!m || Number(m[2]) > 59) return null;
   const minutes = Number(m[1]) * 60 + Number(m[2]);
   return minutes <= 1440 ? minutes : null;
 }

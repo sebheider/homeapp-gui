@@ -7,7 +7,7 @@ import { EventEmitter } from 'node:events';
 import { PassThrough } from 'node:stream';
 import {
   BambuSource, FrameCamera, JpegFrameParser, cameraKind, fanPercent, hmsList, jpegAuthPacket, jpegProducer, mergeReport, modelFromModules, normalizeBambu,
-  nozzleTypeName, readAms, readFans, rtspProducer, sanitizeBambu,
+  nozzleTypeName, readAms, readFans, rtspProducer, sanitizeBambu, urlProducer,
 } from '../src/bambu.js';
 import { MqttClient, packet, parsePublish, readPackets } from '../src/mqtt.js';
 import { PrinterService } from '../src/octoprint.js';
@@ -325,6 +325,38 @@ test('FrameCamera: failures are reported and retried; ffmpeg missing is explaine
   proc.emit('close', -2);
   await assert.rejects(p, /ffmpeg ist nicht installiert/);
   rtsp.close();
+});
+
+test('FrameCamera: close() rejects waiting requests and ends open streams', async () => {
+  let emit = null;
+  const cam = new FrameCamera((onFrame) => {
+    emit = onFrame;
+    return { close() {} };
+  }, { waitMs: 5000, freshMs: 0 });
+  const opening = cam.openStream();
+  emit({ type: 'image/jpeg', body: JPEG });
+  const stream = await opening;
+  const ended = new Promise((r) => stream.on('end', r));
+  stream.resume();
+  const waiting = cam.frame(); // no fresh frame: waits for the next one
+  cam.close();
+  await assert.rejects(waiting, /beendet/);
+  await ended;
+  await assert.rejects(cam.frame(), /beendet/);
+});
+
+test('urlProducer: an oversized picture ends the producer with an error', async (t) => {
+  const http = await import('node:http');
+  const server = http.createServer((_req, res) => {
+    res.writeHead(200, { 'Content-Type': 'image/jpeg' });
+    res.end(Buffer.alloc(11 * 1024 * 1024));
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  t.after(() => server.close());
+  let frames = 0;
+  const end = await new Promise((resolve) => urlProducer({ url: `http://127.0.0.1:${server.address().port}/snap.jpg` })(() => frames++, resolve));
+  assert.match(end?.message ?? '', /zu groß/);
+  assert.equal(frames, 0);
 });
 
 test('rtspProducer: hides the access code in ffmpeg errors and reads its MJPEG output', async () => {

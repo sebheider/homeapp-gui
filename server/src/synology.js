@@ -13,6 +13,9 @@
  *   - SYNO.SurveillanceStation.Recording       List – new motion recordings are used as motion events
  *
  * Snapshots are cached for ~1 s and shared by all viewers to keep the load on the NAS small.
+ *
+ * Every (re)configuration bumps a generation counter; results of requests that were started for an
+ * older configuration are dropped so they cannot overwrite the state of the new one.
  */
 import http from 'node:http';
 import https from 'node:https';
@@ -20,9 +23,15 @@ import { EventEmitter } from 'node:events';
 
 /** API error codes that mean "session expired / invalid": log in again and repeat the request once. */
 const SESSION_ERRORS = new Set([105, 106, 107, 119]);
+/** Upper bound of concurrently open upstream MJPEG streams (protects the NAS). */
 const MAX_STREAMS = 8;
+/** Snapshot requests within this window share one upstream request. */
 const SNAPSHOT_CACHE_MS = 1200;
+/** Interval of the camera list refresh. */
 const CAMERA_REFRESH_MS = 60000;
+
+/** Thrown when a request finished after the configuration changed; its result is discarded. */
+const staleError = () => Object.assign(new Error('Konfiguration geändert'), { stale: true });
 
 /**
  * Error codes of SYNO.API.Auth with a user-facing explanation. All of them are credential or policy
@@ -61,6 +70,9 @@ export class SurveillanceClient extends EventEmitter {
     this.snapshots = new Map(); // camera id -> { ts, promise } (short-lived snapshot cache)
     this.activeStreams = 0;
     this.timers = [];
+    this.gen = 0; // configuration generation, see the file header
+    this.loginPromise = null; // shared by concurrent logins
+    this.polling = false; // an event poll is in flight
   }
 
   /**
@@ -92,6 +104,9 @@ export class SurveillanceClient extends EventEmitter {
 
   /** Stops all timers and closes the keep-alive connections. */
   stop() {
+    this.gen++;
+    this.loginPromise = null;
+    this.polling = false;
     this.timers.forEach(clearInterval);
     this.timers = [];
     this.agent?.destroy();
@@ -155,6 +170,7 @@ export class SurveillanceClient extends EventEmitter {
 
   /** Discovers paths and versions of the APIs used here (SYNO.API.Info). */
   async loadApis() {
+    const gen = this.gen;
     const names = [
       'SYNO.API.Auth',
       'SYNO.SurveillanceStation.Camera',
@@ -163,6 +179,7 @@ export class SurveillanceClient extends EventEmitter {
       'SYNO.SurveillanceStation.VideoStreaming',
     ];
     const res = await this.json('/webapi/query.cgi', { api: 'SYNO.API.Info', version: 1, method: 'Query', query: names.join(',') });
+    if (gen !== this.gen) throw staleError();
     if (!res.success) throw new Error('API-Informationen konnten nicht gelesen werden');
     this.apis = res.data;
     if (!this.apis['SYNO.SurveillanceStation.Camera']) throw new Error('Surveillance Station ist nicht installiert oder nicht aktiv');
@@ -180,8 +197,23 @@ export class SurveillanceClient extends EventEmitter {
    * 2-factor accounts: the first login needs the current one-time code (`otp_code`) together with
    * `enable_device_token=yes`. DSM answers with a device id (`did`) that is emitted as `deviceId`
    * event and saved by the server. All later logins send that `device_id` instead of a code.
+   *
+   * Concurrent callers (camera refresh, event poll, snapshots, streams) share one login request: parallel
+   * logins would create several sessions and could replay a one-time code.
+   * @returns {Promise<void>}
    */
-  async login() {
+  login() {
+    if (this.loginPromise) return this.loginPromise;
+    const promise = this.doLogin().finally(() => {
+      if (this.loginPromise === promise) this.loginPromise = null;
+    });
+    this.loginPromise = promise;
+    return promise;
+  }
+
+  /** One login request (see login()). */
+  async doLogin() {
+    const gen = this.gen;
     if (!this.apis) await this.loadApis();
     const auth = this.api('SYNO.API.Auth');
     const params = {
@@ -204,6 +236,7 @@ export class SurveillanceClient extends EventEmitter {
       delete params.device_id;
     }
     const res = await this.json(auth.path, params, { post: true });
+    if (gen !== this.gen) throw staleError();
     if (res.success && this.pendingOtp) {
       this.pendingOtp = null; // a code is valid once only
       if (res.data?.did) {
@@ -261,8 +294,10 @@ export class SurveillanceClient extends EventEmitter {
    */
   async refreshCameras() {
     if (this.authFailed) return;
+    const gen = this.gen;
     try {
       const data = (await this.call('SYNO.SurveillanceStation.Camera', 'List', {}, 9)) || {};
+      if (gen !== this.gen) return;
       const raw = data.cameras ?? data.camera ?? data.data?.cameras ?? (Array.isArray(data) ? data : []);
       this.cameras = raw.map((c) => ({
         id: String(c.id ?? c.camId ?? c.cameraId),
@@ -281,6 +316,7 @@ export class SurveillanceClient extends EventEmitter {
         this.warnedEmpty = false;
       }
     } catch (err) {
+      if (gen !== this.gen) return;
       this.connected = false;
       this.error = err.message;
       this.sid = null;
@@ -298,13 +334,17 @@ export class SurveillanceClient extends EventEmitter {
    * Note: cameras that record continuously produce no motion entries here at all. Use the webhook
    * (Surveillance Station action rule) for them. The first poll only remembers what already exists.
    * Every reason code that was seen is counted so the settings page can show what the station delivers.
+   * Only one poll runs at a time: the poll interval (min. 2 s) can be shorter than the request timeout.
    */
   async pollEvents() {
-    if (!this.connected) return;
+    if (!this.connected || this.polling) return;
+    const gen = this.gen;
+    this.polling = true;
     try {
       const people = parseCodes(this.cfg.peopleReasons);
       const motion = parseCodes(this.cfg.eventReasons);
       const data = await this.call('SYNO.SurveillanceStation.Event', 'List', { offset: 0, limit: 50, fromTime: Math.floor(Date.now() / 1000) - 300, toTime: 0 }, 5);
+      if (gen !== this.gen) return;
       const list = data?.events || [];
       const fresh = list.filter((r) => !this.seen.has(String(r.id)));
       for (const r of list) this.seen.add(String(r.id));
@@ -323,7 +363,9 @@ export class SurveillanceClient extends EventEmitter {
         if (cameraId && kind) this.emit('motion', { cameraId, source: 'Surveillance Station', kind, reason });
       }
     } catch (err) {
-      this.error = err.message;
+      if (gen === this.gen) this.error = err.message;
+    } finally {
+      if (gen === this.gen) this.polling = false;
     }
   }
 
@@ -339,7 +381,10 @@ export class SurveillanceClient extends EventEmitter {
     if (cached && Date.now() - cached.ts < SNAPSHOT_CACHE_MS) return cached.promise;
     const promise = this.fetchSnapshot(id, quality);
     this.snapshots.set(id, { ts: Date.now(), promise });
-    promise.catch(() => this.snapshots.delete(id));
+    // Failures are not cached; only remove our own entry (a newer request may have replaced it).
+    promise.catch(() => {
+      if (this.snapshots.get(id)?.promise === promise) this.snapshots.delete(id);
+    });
     return promise;
   }
 
@@ -396,6 +441,7 @@ export class SurveillanceClient extends EventEmitter {
       throw new Error('MJPEG-Stream nicht verfügbar');
     }
     this.activeStreams++;
+    // The stream slot is released when the upstream response closes (viewer gone or NAS ended it).
     res.on('close', () => this.activeStreams--);
     return res;
   }

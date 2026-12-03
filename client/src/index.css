@@ -1,3 +1,7 @@
+/*
+ * Global stylesheet: Tailwind first, then the app's own styles. Most rules live in styles/*.css,
+ * grouped by area; keep the import order, later files deliberately override earlier ones.
+ */
 @import 'tailwindcss';
 
 /* The styles of the app, split by area into styles/; the order of these imports is the cascade order. */

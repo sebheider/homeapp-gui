@@ -5,13 +5,16 @@ import { useStore } from '../../lib/store';
 import { activeExtensions } from '../../lib/extensions';
 import { WIDGETS, widgetPart, type Widget, type WidgetType } from '../../lib/widgets';
 
+/** Catalogue / editor icon of every widget type. */
 export const ICONS: Record<WidgetType, LucideIcon> = {
   clock: Clock3, status: House, weather: CloudSun, weatherPart: Umbrella, gauge: Gauge, energy: Zap, energyPart: Activity, security: Shield, camera: Camera,
   rooms: LayoutDashboard, room: DoorOpen, scenes: Sparkles, lights: Lightbulb, devices: ToggleRight, text: Type, printer: Printer3d, spotify: Music,
   waste: Recycle, ventilation: AirVent, kiosk: Wind, extension: Puzzle,
 };
 
+/** Widget option as string ('' for anything else, options come from stored JSON). */
 export const str = (v: unknown) => (typeof v === 'string' ? v : '');
+/** Widget option as list of ids; non-string entries are dropped. */
 export const ids = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
 
 /** Name of a widget in the editor: the chosen part (gauge, weather or energy detail), the own title or the module name, otherwise the name of the widget type. */

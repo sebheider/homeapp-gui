@@ -43,12 +43,15 @@ export function discoverHomematic({ all, byId, rooms, add, matching }) {
 
   // Switchable lights: role "switch" STATE datapoints (heating actuator relays are not lights)
   const isSwitch = (x) => /\.\d+\.STATE$/.test(x.id) && x.role === 'switch';
+  // switch channels per device, counted once instead of scanning all objects for every switch
+  const switchesPerDevice = new Map();
+  for (const x of all) if (isSwitch(x)) switchesPerDevice.set(deviceOf(x.id), (switchesPerDevice.get(deviceOf(x.id)) || 0) + 1);
   for (const o of matching(/^hm-rpc\.\d+\.[^.]+\.\d+\.STATE$/, (x) => x.role === 'switch' && x.write)) {
     const hm = parseHmName(o.name);
     if (/heizaktor|heizung/i.test(hm.device)) continue;
     const channel = o.id.split('.').slice(-2, -1)[0];
     // actuators with several switch channels get the channel number appended to the name
-    const sameDevice = all.filter((x) => x.id.startsWith(`${deviceOf(o.id)}.`) && isSwitch(x)).length;
+    const sameDevice = switchesPerDevice.get(deviceOf(o.id)) || 0;
     add(
       {
         id: `hm_${slug(parentOf(o.id))}`,

@@ -1,3 +1,4 @@
+/** Device card of plugs and switches. */
 import { isOn } from '../../lib/store';
 import type { Device } from '../../lib/types';
 import { runningIconClass } from '../../lib/iconFx';

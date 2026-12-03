@@ -299,6 +299,7 @@ function RadarCard({ id, agent, limit, unavailable }: { id: string; agent?: Kios
   );
 }
 
+/** Page "Radar": live view of the LD2410 presence radar (and sensors) of every kiosk agent at the wall displays. */
 export function RadarView() {
   useRadarWatch();
   const { agents, error } = useKioskAgents();

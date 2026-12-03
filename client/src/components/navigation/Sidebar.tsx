@@ -48,7 +48,7 @@ export function Sidebar({ nav, view, appName, overlay = false }: { nav: NavItem[
           <Clock className="text-sm text-muted" />
         </div>
         {overlay && (
-          <button className="btn btn-icon" onClick={() => setMenuOpen(false)} aria-label="Menü schließen">
+          <button type="button" className="btn btn-icon" onClick={() => setMenuOpen(false)} aria-label="Menü schließen">
             <X size={18} />
           </button>
         )}
@@ -72,7 +72,7 @@ export function Sidebar({ nav, view, appName, overlay = false }: { nav: NavItem[
           <NotificationBell />
           <ThemeButton />
           <SettingsButton highlight={view === 'settings'} />
-          <button className="btn btn-icon" onClick={togglePin} aria-label={pinLabel} title={pinLabel}>
+          <button type="button" className="btn btn-icon" onClick={togglePin} aria-label={pinLabel} title={pinLabel}>
             <PinIcon size={18} />
           </button>
         </div>
@@ -90,7 +90,7 @@ export function MenuHandle() {
   const setMenuOpen = useStore((s) => s.setMenuOpen);
   return (
     <div className="fixed left-3 top-3 z-30 flex flex-col gap-2">
-      <button className="btn btn-icon shadow-lg" onClick={() => setMenuOpen(true)} aria-label="Menü öffnen" title="Menü öffnen">
+      <button type="button" className="btn btn-icon shadow-lg" onClick={() => setMenuOpen(true)} aria-label="Menü öffnen" title="Menü öffnen">
         <Menu size={20} />
       </button>
       <NotificationBell />

@@ -10,6 +10,7 @@ const POSITIONS: { value: PopupPosition; label: string }[] = [
   { value: 'corner', label: 'Klein in der Ecke' },
 ];
 
+/** Card with the camera pop-up options (when it opens, its position, size and how long it stays). */
 export function CameraPopupSettings({ draft, setDraft }: Pick<TabProps, 'draft' | 'setDraft'>) {
   const a = draft.app;
   const set = sectionSetter(draft, setDraft, 'app');

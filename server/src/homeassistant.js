@@ -1,11 +1,27 @@
+/**
+ * Home Assistant as state source (alternative to ioBroker, chosen in the settings: connection mode).
+ *
+ * Talks to the Home Assistant WebSocket API (`/api/websocket`, long-lived access token): reads all
+ * entities once (`get_states`), then follows `state_changed` events and calls services to control.
+ *
+ * Every entity is exposed as datapoints in the ioBroker-like shape the rest of the app expects:
+ *   `light.kitchen`             the state itself ("on"/"off" become booleans, numeric text becomes numbers)
+ *   `light.kitchen#brightness`  one datapoint per attribute
+ * Writing is translated into the matching service call ({@link homeAssistantCommand}).
+ *
+ * Interface shared with the ioBroker and demo sources: `states` (Map), `start/stop`, `setIds`, `set`,
+ * `search`, `read`, `status` and the events `state`, `connection`, `objects`.
+ */
 import { EventEmitter } from 'node:events';
 import WebSocket from 'ws';
 import { searchObjects } from './util/states.js';
 
+/** Wait before reconnecting after the connection dropped. */
 const RETRY_MS = 10000;
+/** How long a request (service call, get_states) may take. */
 const REQUEST_TIMEOUT = 15000;
-const entityId = (id) => id.split('#')[0];
 
+/** Converts a Home Assistant state / attribute into the value the app works with (null = not available). */
 export function homeAssistantValue(value) {
   if (value === 'on') return true;
   if (value === 'off') return false;
@@ -14,6 +30,11 @@ export function homeAssistantValue(value) {
   return value;
 }
 
+/**
+ * Translates writing `value` to the datapoint `id` into a service call.
+ * @returns {{domain: string, service: string, service_data: object}}
+ * @throws if the datapoint cannot be written or the value does not fit (the message is shown to the user)
+ */
 export function homeAssistantCommand(id, value) {
   const [entity, attribute] = id.split('#');
   const domain = entity.split('.')[0];
@@ -63,10 +84,17 @@ export class HomeAssistantSource extends EventEmitter {
     this.kind = 'homeassistant';
     this.WebSocketClass = WebSocketClass;
     this.retryMs = retryMs;
+    /** datapoint id -> { val, ts, ack } of the wanted datapoints */
     this.states = new Map();
+    /** datapoint id -> object info (name, type, role, unit, write) of every datapoint, for search and editor */
     this.objects = new Map();
+    /** entity_id -> last Home Assistant state object */
     this.entities = new Map();
+    /** entity_id -> datapoint ids derived from it (index, so an update does not scan all datapoints) */
+    this.entityKeys = new Map();
+    /** datapoint ids the app needs (from the configuration) */
     this.wanted = new Set();
+    /** request id -> { resolve, reject, timer } of the requests waiting for their answer */
     this.pending = new Map();
     this.connected = false;
     this.error = null;
@@ -74,6 +102,7 @@ export class HomeAssistantSource extends EventEmitter {
     this.nextId = 0;
   }
 
+  /** Connects with the given configuration (`url` = http(s) address of Home Assistant, `token`, `verifySsl`). */
   start(cfg) {
     this.stop();
     this.cfg = cfg;
@@ -93,6 +122,7 @@ export class HomeAssistantSource extends EventEmitter {
     this.open(++this.generation);
   }
 
+  /** Disconnects without reconnecting, rejects open requests and forgets all entities. */
   stop() {
     this.generation++;
     clearTimeout(this.retry);
@@ -112,8 +142,10 @@ export class HomeAssistantSource extends EventEmitter {
     this.states.clear();
     this.objects.clear();
     this.entities.clear();
+    this.entityKeys.clear();
   }
 
+  /** Opens the WebSocket, authenticates and loads the entities; `gen` is the generation of this attempt. */
   open(gen) {
     const socket = new this.WebSocketClass(this.url, { rejectUnauthorized: this.cfg.verifySsl !== false, handshakeTimeout: 10000 });
     this.socket = socket;
@@ -177,6 +209,7 @@ export class HomeAssistantSource extends EventEmitter {
     });
   }
 
+  /** Sends a request and resolves with its result (rejects on error, timeout or a closed connection). */
   request(message) {
     return new Promise((resolve, reject) => {
       if (!this.socket || this.socket.readyState !== 1) return reject(new Error('Nicht verbunden'));
@@ -190,32 +223,41 @@ export class HomeAssistantSource extends EventEmitter {
     });
   }
 
+  /** An entity was deleted: drop its datapoints and report the wanted ones as unavailable. */
   removeEntity(id) {
     this.entities.delete(id);
-    for (const key of [...this.objects.keys()]) {
-      if (entityId(key) === id) {
-        this.objects.delete(key);
-        if (this.states.delete(key)) this.emit('state', key, { val: null, ts: Date.now(), ack: true });
-      }
+    for (const key of this.entityKeys.get(id) || []) {
+      this.objects.delete(key);
+      if (this.states.delete(key)) this.emit('state', key, { val: null, ts: Date.now(), ack: true });
     }
+    this.entityKeys.delete(id);
   }
 
+  /** Handles a `state_changed` event (no new state = entity removed). */
   applyEvent({ entity_id, new_state }) {
     if (new_state) this.applyEntity(new_state);
     else if (entity_id) this.removeEntity(entity_id);
   }
 
+  /**
+   * Takes a (new) state of an entity: rebuilds its datapoints, updates and emits the wanted ones, and reports
+   * wanted datapoints whose attribute disappeared as unavailable.
+   */
   applyEntity(entity) {
     if (!entity?.entity_id) return;
     const id = entity.entity_id;
-    for (const key of [...this.objects.keys()]) if (entityId(key) === id) this.objects.delete(key);
-    const previous = [...this.states.keys()].filter((key) => entityId(key) === id);
+    const oldKeys = this.entityKeys.get(id) || new Set();
+    for (const key of oldKeys) this.objects.delete(key);
+    const previous = [...oldKeys].filter((key) => this.states.has(key));
     this.entities.set(id, entity);
     const values = { [id]: entity.state, ...Object.fromEntries(Object.entries(entity.attributes || {}).map(([k, v]) => [`${id}#${k}`, v])) };
+    this.entityKeys.set(id, new Set(Object.keys(values)));
+    const name = entity.attributes?.friendly_name || id;
     for (const [key, raw] of Object.entries(values)) {
+      // colors arrive as [r, g, b]; the app's color picker works with #rrggbb
       const val = key.endsWith('#rgb_color') && Array.isArray(raw) && raw.length === 3 && raw.every((n) => Number.isInteger(n) && n >= 0 && n <= 255)
         ? `#${raw.map((n) => n.toString(16).padStart(2, '0')).join('')}` : homeAssistantValue(raw);
-      const name = entity.attributes?.friendly_name || id;
+      // writable = a service call exists for it (scenes and buttons are "written" with true)
       let writable = false;
       const commandValue = key === id && ['scene', 'button', 'input_button'].includes(id.split('.')[0]) ? true : val;
       try { homeAssistantCommand(key, commandValue); writable = true; } catch { /* read-only or unavailable entity */ }
@@ -232,17 +274,21 @@ export class HomeAssistantSource extends EventEmitter {
     }
   }
 
+  /** Sets the datapoints the app needs; the known entities are applied again so new ones get their value. */
   setIds(ids) {
     this.wanted = new Set(ids);
     for (const id of [...this.states.keys()]) if (!this.wanted.has(id)) this.states.delete(id);
     for (const entity of [...this.entities.values()]) this.applyEntity(entity);
   }
+  /** Current value of any datapoint (from the cached entities, no request). */
   read(id) {
     const [entity, attribute] = id.split('#');
     const state = this.entities.get(entity);
     return Promise.resolve(homeAssistantValue(attribute ? state?.attributes?.[attribute] : state?.state));
   }
+  /** Datapoint search over id and name (all terms must match). */
   search(q, limit = 30) { return searchObjects(this.objects.values(), q, limit); }
+  /** Suggests devices and scenes for the setup wizard from the entity domains (one room "Home Assistant"). */
   discover() {
     const devices = [];
     const scenes = [];
@@ -284,9 +330,11 @@ export class HomeAssistantSource extends EventEmitter {
     }
     return { rooms: devices.length ? [{ id: 'home_assistant', name: 'Home Assistant', icon: 'home', floor: 0 }] : [], devices, scenes, energy: null, weather: null };
   }
+  /** Writes a datapoint by calling the matching service. */
   async set(id, value) {
     if (!this.connected) throw new Error('Home Assistant nicht verbunden');
     await this.request({ type: 'call_service', ...homeAssistantCommand(id, value) });
   }
+  /** Connection info for the status display of the browser. */
   status() { return { connected: this.connected, error: this.error, objects: this.objects.size }; }
 }

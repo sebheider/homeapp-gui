@@ -4,6 +4,10 @@
 import { SEARCH_LIMIT, SpotifyError, spotifyMessage } from './api.js';
 import { ALL_ALLOWED } from './normalize.js';
 
+// Cover URLs are relative on purpose: the frontend always runs at the app's base path (hash routing), so they
+// resolve below the mount prefix inside ioBroker (/homeapp-gui/api/...) as well as at the root standalone.
+const DEMO_COVER = (n) => `api/spotify/demo-cover/${n}`;
+
 /** Simulated catalogue (invented titles) for the demo mode. */
 const DEMO_TRACKS = [
   ['Neon Horizon', 'Lumen Drive', 'Night Circuits', 214000],
@@ -24,8 +28,8 @@ const DEMO_TRACKS = [
   artists: artist,
   album,
   albumUri: `spotify:album:demo${album.replace(/\W/g, '')}`,
-  image: `/api/spotify/demo-cover/${i}`,
-  imageSmall: `/api/spotify/demo-cover/${i}`,
+  image: DEMO_COVER(i),
+  imageSmall: DEMO_COVER(i),
   duration,
 }));
 
@@ -34,7 +38,7 @@ const DEMO_PLAYLISTS = [
   { name: 'Fokus am Schreibtisch', tracks: [0, 3, 8, 4, 7] },
   { name: 'Sonntagsfrühstück', tracks: [2, 6, 9, 1] },
   { name: 'Party im Wohnzimmer', tracks: [4, 7, 0, 8, 3] },
-].map((p, i) => ({ id: `demo-pl${i}`, uri: `spotify:playlist:demopl${i}`, kind: 'playlist', name: p.name, subtitle: 'Demo', image: `/api/spotify/demo-cover/${10 + i}`, total: p.tracks.length, tracks: p.tracks }));
+].map((p, i) => ({ id: `demo-pl${i}`, uri: `spotify:playlist:demopl${i}`, kind: 'playlist', name: p.name, subtitle: 'Demo', image: DEMO_COVER(10 + i), total: p.tracks.length, tracks: p.tracks }));
 
 const DEMO_DEVICES = [
   { id: 'demo-amp', name: 'Verstärker Wohnzimmer', type: 'AVR', supportsVolume: true },
@@ -72,10 +76,12 @@ export class DemoSpotifySource {
     this.history = [];
   }
 
+  /** The track that is currently loaded. */
   current() {
     return DEMO_TRACKS[this.order[this.pos]];
   }
 
+  /** Playback position at `now` (advances to the next track at the end). */
   progress(now) {
     return this.playing ? this.position + (now - this.since) : this.position;
   }
@@ -90,6 +96,7 @@ export class DemoSpotifySource {
     }
   }
 
+  /** Skips `dir` tracks forward (1) or back (-1). */
   step(dir) {
     this.history.unshift(this.current());
     this.history = this.history.slice(0, 20);
@@ -113,10 +120,12 @@ export class DemoSpotifySource {
     };
   }
 
+  /** Simulated Spotify Connect devices. */
   async devices() {
     return DEMO_DEVICES.map((d) => ({ ...d, active: d.id === this.deviceId, restricted: false, volume: d.supportsVolume ? this.volume : null }));
   }
 
+  /** Searches the demo catalogue. */
   async search(q) {
     const want = String(q || '').toLowerCase();
     const hit = (s) => s.toLowerCase().includes(want);
@@ -127,14 +136,17 @@ export class DemoSpotifySource {
     return { tracks: tracks.map((t) => ({ ...t })), albums, artists, playlists };
   }
 
+  /** Demo playlists. */
   async playlists() {
     return DEMO_PLAYLISTS.map(({ tracks: _t, ...p }) => p);
   }
 
+  /** Upcoming tracks. */
   async queue() {
     return Array.from({ length: Math.min(8, this.order.length - 1) }, (_, k) => ({ ...DEMO_TRACKS[this.order[(this.pos + k + 1) % this.order.length]] }));
   }
 
+  /** Recently played tracks. */
   async recent() {
     return this.history.map((t) => ({ ...t }));
   }

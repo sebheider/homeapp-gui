@@ -1,3 +1,4 @@
+/** Device card of the robotic mower. */
 import { ChevronRight } from 'lucide-react';
 import { useStore } from '../../lib/store';
 import type { Device } from '../../lib/types';

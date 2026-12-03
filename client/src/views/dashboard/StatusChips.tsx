@@ -1,3 +1,4 @@
+/** Status chips of the overview hero (alarms, open windows, waste, ventilation, print, music, …). */
 import type { ReactNode } from 'react';
 import { AirVent, Camera, CircleAlert, DoorOpen, Flame, Lightbulb, Music, Printer3d, Sun, Trash2, TriangleAlert } from 'lucide-react';
 import { useStore, type View } from '../../lib/store';

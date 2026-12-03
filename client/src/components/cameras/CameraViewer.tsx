@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+/** Fullscreen live viewer of the focused camera (store field `focusCamera`). */
+import { useEffect, useRef } from 'react';
 import { Radio, X } from 'lucide-react';
 import { useStore } from '../../lib/store';
 import { Modal } from '../ui';
@@ -13,16 +14,20 @@ export function CameraViewer() {
   const idx = cams.findIndex((c) => c.id === id);
   // cycles through the list in both directions
   const go = (d: number) => cams.length > 1 && open(cams[(idx + d + cams.length) % cams.length].id);
+  // the key handler always calls the latest `go`: the camera list can change (same length, other
+  // entries) without the listener being registered again
+  const goRef = useRef(go);
+  goRef.current = go;
 
   useEffect(() => {
     if (!id) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight') go(1);
-      if (e.key === 'ArrowLeft') go(-1);
+      if (e.key === 'ArrowRight') goRef.current(1);
+      if (e.key === 'ArrowLeft') goRef.current(-1);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [id, idx, cams.length]);
+  }, [id]);
 
   return (
     <Modal open={Boolean(cam)} onClose={() => open(null)} wide zoom>
@@ -33,11 +38,11 @@ export function CameraViewer() {
             <h2 className="text-lg font-semibold flex-1">{cam.name}</h2>
             {cams.length > 1 && (
               <>
-                <button className="btn btn-icon" onClick={() => go(-1)} aria-label="Vorherige Kamera">‹</button>
-                <button className="btn btn-icon" onClick={() => go(1)} aria-label="Nächste Kamera">›</button>
+                <button type="button" className="btn btn-icon" onClick={() => go(-1)} aria-label="Vorherige Kamera">‹</button>
+                <button type="button" className="btn btn-icon" onClick={() => go(1)} aria-label="Nächste Kamera">›</button>
               </>
             )}
-            <button className="btn btn-icon" onClick={() => open(null)} aria-label="Schließen"><X size={18} /></button>
+            <button type="button" className="btn btn-icon" onClick={() => open(null)} aria-label="Schließen"><X size={18} /></button>
           </div>
           <div className="rounded-2xl overflow-hidden aspect-video bg-black">
             <LiveImage key={cam.id} id={cam.id} className="w-full h-full" />

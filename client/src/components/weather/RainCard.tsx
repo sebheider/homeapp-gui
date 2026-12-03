@@ -1,3 +1,4 @@
+/** Rain card of the weather page: nowcast summary, 15-minute bars and the optional radar map. */
 import { Umbrella } from 'lucide-react';
 import { num } from '../../lib/format';
 import { fmtDuration, fmtTime } from '../../lib/weather';

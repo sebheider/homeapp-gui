@@ -20,7 +20,8 @@ import { createRequire } from 'node:module';
 import http from 'node:http';
 import https from 'node:https';
 import WebSocket from 'ws';
-import { io as socketIo } from 'socket.io-client';
+import { Socket, io as socketIo } from 'socket.io-client';
+import { objectName } from './discovery/names.js';
 import { analyseWrite, userIdOf } from './permissions.js';
 import { searchObjects } from './util/states.js';
 import { addTimeout, clearTimeouts } from './util/timers.js';
@@ -28,10 +29,12 @@ import { addTimeout, clearTimeouts } from './util/timers.js';
 const require = createRequire(import.meta.url);
 require('@iobroker/ws'); // registers globalThis.io.connect (plain websocket protocol of ioBroker admin / ws adapter)
 
-/** Display name of an ioBroker object: `common.name` may be a string or a translation object. */
-const nameOf = (n) => (n && typeof n === 'object' ? n.de || n.en || Object.values(n)[0] : n) || '';
+/** A connection is renewed (new token) after this time; ioBroker access tokens live for one hour. */
 const TOKEN_REFRESH_MS = 50 * 60 * 1000;
+/** Wait before the next attempt after a failed login / unreachable host. */
 const RETRY_MS = 10000;
+/** How long a request (setState, getObject, ...) may take before it counts as failed. */
+const REQUEST_TIMEOUT_MS = 10000;
 const PERMISSION_HINT =
   'Keine Berechtigung: Der ioBroker-Benutzer ist keiner Gruppe mit Lese-/Schreibrechten zugeordnet (Admin → Benutzer/Gruppen → Gruppe "user" oder "administrator").';
 const WRITE_DENIED =
@@ -130,22 +133,26 @@ export class IoBrokerSource extends EventEmitter {
     this.subscribed.clear();
   }
 
-  /** Closes the current socket without emitting events (works for both client libraries). */
+  /** Closes the current socket without emitting events and without reconnecting (both client libraries). */
   closeClient() {
     const c = this.client;
     this.client = null;
     if (!c) return;
     try {
-      if (c.destroy) c.destroy();
-      else {
-        c.removeAllListeners?.();
-        c.disconnect?.();
+      if (c instanceof Socket) {
+        // socket.io: drop our listeners first, disconnect() would emit 'disconnect'; destroy() is internal there
+        c.removeAllListeners();
+        c.disconnect();
+      } else {
+        // @iobroker/ws: destroy() closes for good, its disconnect() would reconnect
+        c.destroy();
       }
     } catch {
       /* already closed */
     }
   }
 
+  /** http(s)://host:port of the configured adapter (default port 8084 = ws adapter). */
   get baseUrl() {
     return `${this.cfg.secure ? 'https' : 'http'}://${this.cfg.host}:${this.cfg.port || 8084}`;
   }
@@ -303,7 +310,7 @@ export class IoBrokerSource extends EventEmitter {
         this.discoveryObjects.set(row.id, { ...row.value, _id: row.id, type: 'state', common: c });
         this.objects.set(row.id, {
           id: row.id,
-          name: nameOf(c.name),
+          name: objectName(c.name),
           type: c.type,
           role: c.role,
           unit: c.unit,
@@ -342,7 +349,7 @@ export class IoBrokerSource extends EventEmitter {
   /** Reads the current value of any state (used by the discovery for names). */
   read(id) {
     return new Promise((resolve) => {
-      if (!this.connected) return resolve(undefined);
+      if (!this.connected || !this.client) return resolve(undefined);
       const timer = setTimeout(() => resolve(undefined), 5000);
       this.client.emit('getState', id, (err, state) => {
         clearTimeout(timer);
@@ -358,10 +365,13 @@ export class IoBrokerSource extends EventEmitter {
 
   /** Writes a command (`ack: false`) to a state; the value is converted to the object's type first. */
   set(id, value) {
-    if (!this.connected) return Promise.reject(new Error('ioBroker nicht verbunden'));
+    if (!this.connected || !this.client) return Promise.reject(new Error('ioBroker nicht verbunden'));
     const val = coerce(value, this.objects.get(id)?.type);
     return new Promise((resolve, reject) => {
+      // without an answer (connection dropped in between) the caller would otherwise wait forever
+      const timer = setTimeout(() => reject(new Error('Zeitüberschreitung')), REQUEST_TIMEOUT_MS);
       this.client.emit('setState', id, { val, ack: false }, (err) => {
+        clearTimeout(timer);
         if (err === 'permissionError') reject(new Error(WRITE_DENIED));
         else if (err) reject(new Error(String(err)));
         else resolve();
@@ -372,7 +382,8 @@ export class IoBrokerSource extends EventEmitter {
   /** Promise wrapper for a socket request whose answer is `(err, result)`. */
   request(name, ...args) {
     return new Promise((resolve) => {
-      const timer = setTimeout(() => resolve({ err: 'timeout' }), 10000);
+      if (!this.client) return resolve({ err: 'not connected' });
+      const timer = setTimeout(() => resolve({ err: 'timeout' }), REQUEST_TIMEOUT_MS);
       this.client.emit(name, ...args, (err, result) => {
         clearTimeout(timer);
         resolve({ err, result });

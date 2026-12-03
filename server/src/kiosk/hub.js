@@ -46,6 +46,7 @@ export class KioskHub extends EventEmitter {
     this.timer.unref?.();
   }
 
+  /** Stores a reading of an agent as an acknowledged state; unchanged values are ignored. */
   put(id, val) {
     const prev = this.states.get(id);
     if (prev && prev.val === val) return;
@@ -179,6 +180,7 @@ export class KioskHub extends EventEmitter {
     return searchObjects(this.objects.values(), q, limit);
   }
 
+  /** Stops the periodic offline check of the agents. */
   stop() {
     clearInterval(this.timer);
   }

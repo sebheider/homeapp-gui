@@ -1,5 +1,14 @@
 /**
  * The configuration store: loads and persists config.json and applies the changes of the settings page.
+ *
+ * Flow: app/context.js creates one ConfigStore at start-up; the settings page saves through
+ * `PUT /api/config` -> {@link ConfigStore#update}, which persists the file and emits `change`; app/apply-config.js
+ * listens to `change` and restarts the integrations. The start page has its own `PUT /api/dashboard`
+ * -> {@link ConfigStore#setDashboard} (event `dashboard`), so the two editors cannot overwrite each other.
+ *
+ * Every write goes through {@link ConfigStore#commit}: the new state is written to disk first (atomically)
+ * and only then becomes the in-memory state. A failed write therefore leaves memory and file in agreement
+ * instead of running with a configuration that is lost on the next restart.
  */
 import fs from 'node:fs';
 import { EventEmitter } from 'node:events';
@@ -26,6 +35,24 @@ import { CONFIG_FILE, DATA_DIR } from './paths.js';
 /** How often a busy config.json is renamed again before saving fails (see writeFileAtomic). */
 const PERSIST_RETRIES = 6;
 
+/** Sections cleaned whenever config.json is loaded (older or hand-edited files may lack fields). */
+const LOAD_SANITIZERS = [
+  ['customDashboard', sanitizeDashboard],
+  ['octoprint', sanitizeOctoPrint],
+  ['bambu', sanitizeBambu],
+  ['spotify', sanitizeSpotify],
+  ['kiosk', sanitizeKiosk],
+  ['waste', sanitizeWaste],
+  ['ventilation', sanitizeVentilation],
+  ['pushover', sanitizePushover],
+  ['modules', sanitizeModules],
+];
+
+/** Writes config.json: the stored configuration plus the sorted list of fields set by hand. */
+function writeConfigFile(raw, userSet) {
+  writeFileAtomic(CONFIG_FILE, JSON.stringify({ ...raw, userSet: [...userSet].sort() }, null, 2), { retries: PERSIST_RETRIES });
+}
+
 /** Persistent configuration with environment defaults; emits `change` after every {@link update}. */
 export class ConfigStore extends EventEmitter {
   /** Cached effective configuration and its state ids (see {@link ConfigStore#effective}). */
@@ -41,25 +68,23 @@ export class ConfigStore extends EventEmitter {
     if (this.fileExisted) {
       try {
         loaded = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8'));
+        // valid JSON that is no object (`null`, a list, a number) is as unusable as broken JSON
+        if (!isObj(loaded)) throw new Error('Inhalt ist kein JSON-Objekt');
       } catch (err) {
         console.error('config.json konnte nicht gelesen werden:', err.message);
+        // keep the unreadable file for the user; the defaults below replace it
         fs.copyFileSync(CONFIG_FILE, CONFIG_FILE + '.broken');
+        loaded = {};
       }
     }
     const stored = Array.isArray(loaded.userSet) ? loaded.userSet : null;
     delete loaded.userSet;
+    /** The stored configuration (defaults filled in, sections cleaned). Replaced as a whole by {@link commit}. */
     this.raw = merge(defaults(), loaded);
-    this.raw.customDashboard = sanitizeDashboard(this.raw.customDashboard);
-    this.raw.octoprint = sanitizeOctoPrint(this.raw.octoprint);
-    this.raw.bambu = sanitizeBambu(this.raw.bambu);
-    this.raw.spotify = sanitizeSpotify(this.raw.spotify);
-    this.raw.kiosk = sanitizeKiosk(this.raw.kiosk);
-    this.raw.waste = sanitizeWaste(this.raw.waste);
-    this.raw.ventilation = sanitizeVentilation(this.raw.ventilation);
-    this.raw.pushover = sanitizePushover(this.raw.pushover);
-    this.raw.modules = sanitizeModules(this.raw.modules);
+    for (const [key, sanitize] of LOAD_SANITIZERS) this.raw[key] = sanitize(this.raw[key]);
     if (!isObj(this.raw.extensions)) this.raw.extensions = {};
     // files from before the tracking: derive the manually set fields once and remember them
+    /** Paths of the fields set by hand in the settings (they win over the environment), see config/env.js. */
     this.userSet = stored ? new Set(stored) : this.fileExisted ? inferUserSet(this.raw) : new Set();
     // a newly generated token must be stored, otherwise it would change with every restart
     if (!this.fileExisted || !stored || !loaded.kioskToken) this.persist();
@@ -68,9 +93,24 @@ export class ConfigStore extends EventEmitter {
   /**
    * Writes the stored configuration atomically (temp file + rename) so a crash cannot corrupt it. A rename
    * that fails because the file is busy for a moment (virus scanner or indexer on Windows) is retried.
+   * @throws if the file cannot be written
    */
   persist() {
-    writeFileAtomic(CONFIG_FILE, JSON.stringify({ ...this.raw, userSet: [...this.userSet].sort() }, null, 2), { retries: PERSIST_RETRIES });
+    writeConfigFile(this.raw, this.userSet);
+  }
+
+  /**
+   * Makes `raw` (and optionally `userSet`) the stored configuration: the file is written first, the
+   * in-memory state and the cache only change once that succeeded.
+   * @param {object} raw complete new stored configuration
+   * @param {Set<string>} [userSet] new set of fields set by hand (default: unchanged)
+   * @throws if the file cannot be written – the store then keeps its previous state
+   */
+  commit(raw, userSet = this.userSet) {
+    writeConfigFile(raw, userSet);
+    this.raw = raw;
+    this.userSet = userSet;
+    this.#cache = null;
   }
 
   /** Cache entry for the current stored configuration and environment (rebuilt when either changes). */
@@ -92,9 +132,8 @@ export class ConfigStore extends EventEmitter {
 
   /** A module was installed, updated or removed: clean its stored state and restart the integrations. */
   extensionsChanged() {
-    if (this.#extensions) this.raw.extensions = this.#extensions.sanitizeConfig(this.raw.extensions, this.raw.extensions);
-    this.#cache = null;
-    this.persist();
+    const extensions = this.#extensions ? this.#extensions.sanitizeConfig(this.raw.extensions, this.raw.extensions) : this.raw.extensions;
+    this.commit({ ...this.raw, extensions });
     this.emit('change');
   }
 
@@ -164,18 +203,21 @@ export class ConfigStore extends EventEmitter {
     const before = applyEnv(this.raw, this.userSet);
     const incoming = merge(defaults(), next);
     const reset = new Set(Array.isArray(next.resetEnv) ? next.resetEnv : []);
+    // worked on a copy: the store only changes if the file was written (see commit)
+    const userSet = new Set(this.userSet);
     const merged = structuredClone(incoming);
     delete merged.resetEnv;
     merged.version = 1;
     for (const p of TRACKED) {
       if (reset.has(p)) {
-        this.userSet.delete(p);
+        userSet.delete(p);
         setPath(merged, p, getPath(this.raw, p));
-      } else if (this.userSet.has(p)) {
+      } else if (userSet.has(p)) {
         // already set by hand: take the incoming value
       } else if (String(getPath(incoming, p)) !== String(getPath(before, p))) {
-        this.userSet.add(p);
+        userSet.add(p);
       } else {
+        // untouched in the editor: keep the stored value, the environment keeps feeding it
         setPath(merged, p, getPath(this.raw, p));
       }
     }
@@ -193,9 +235,10 @@ export class ConfigStore extends EventEmitter {
     const spotifyKept = merged.spotify.clientId === this.raw.spotify.clientId;
     merged.spotify.refreshToken = spotifyKept ? this.raw.spotify.refreshToken : '';
     merged.spotify.account = spotifyKept ? this.raw.spotify.account : '';
+    // a device token belongs to one DSM account
     const accountChanged = incoming.surveillance.account !== before.surveillance.account;
     merged.surveillance.deviceId = accountChanged || next.surveillance?.resetDeviceId ? '' : this.raw.surveillance.deviceId;
-    this.pendingOtp = next.surveillance?.otp ? String(next.surveillance.otp) : null;
+    const pendingOtp = next.surveillance?.otp ? String(next.surveillance.otp) : null;
     for (const key of ['passwordSet', 'deviceIdSet', 'otp', 'resetDeviceId']) delete merged.surveillance[key];
     delete merged.iobroker.passwordSet;
     merged.webhookToken = this.raw.webhookToken;
@@ -220,9 +263,8 @@ export class ConfigStore extends EventEmitter {
     merged.layouts = sanitizeLayouts(merged.layouts);
     // the start page has its own endpoint (see setDashboard); an open settings page must not overwrite it
     merged.customDashboard = this.raw.customDashboard;
-    this.raw = merged;
-    this.#cache = null;
-    this.persist();
+    this.commit(merged, userSet);
+    this.pendingOtp = pendingOtp;
     this.emit('change');
   }
 
@@ -231,11 +273,10 @@ export class ConfigStore extends EventEmitter {
    * integrations; it emits `dashboard` with the cleaned start page instead.
    */
   setDashboard(next) {
-    this.raw.customDashboard = sanitizeDashboard(next);
-    this.#cache = null;
-    this.persist();
-    this.emit('dashboard', this.raw.customDashboard);
-    return this.raw.customDashboard;
+    const customDashboard = sanitizeDashboard(next);
+    this.commit({ ...this.raw, customDashboard });
+    this.emit('dashboard', customDashboard);
+    return customDashboard;
   }
 
   /** Returns the pending one-time 2-factor code (once) and forgets it. */
@@ -247,9 +288,7 @@ export class ConfigStore extends EventEmitter {
 
   /** Stores the device token issued by DSM; does not trigger a reconnect. */
   setDeviceId(id) {
-    this.raw.surveillance.deviceId = id;
-    this.#cache = null;
-    this.persist();
+    this.commit({ ...this.raw, surveillance: { ...this.raw.surveillance, deviceId: id } });
   }
 
   /**
@@ -257,10 +296,10 @@ export class ConfigStore extends EventEmitter {
    * Like {@link setDeviceId} it does not restart the integrations.
    */
   setSpotifyAuth({ refreshToken = null, account = null } = {}) {
-    if (refreshToken !== null) this.raw.spotify.refreshToken = String(refreshToken);
-    if (account !== null) this.raw.spotify.account = String(account).slice(0, 100);
-    this.#cache = null;
-    this.persist();
+    const spotify = { ...this.raw.spotify };
+    if (refreshToken !== null) spotify.refreshToken = String(refreshToken);
+    if (account !== null) spotify.account = String(account).slice(0, 100);
+    this.commit({ ...this.raw, spotify });
   }
 
   /** All state ids the app needs (devices, energy, weather, camera motion states, scene actions, alerts, ventilation, external modules); cached, do not modify. */

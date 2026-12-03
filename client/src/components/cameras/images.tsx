@@ -19,6 +19,8 @@ export function RefreshingImage({ url, seconds, className = '', fit = 'cover', i
   useEffect(() => {
     let alive = true;
     let timer: number;
+    // the frame currently downloading in the background; aborted on cleanup (see below)
+    let pending: HTMLImageElement | null = null;
     const load = () => {
       if (document.hidden) {
         timer = window.setTimeout(load, 1000);
@@ -26,7 +28,9 @@ export function RefreshingImage({ url, seconds, className = '', fit = 'cover', i
       }
       const next = `${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`;
       const img = new Image();
+      pending = img;
       img.onload = () => {
+        pending = null;
         if (!alive) return;
         setSrc(next);
         setFailed(false);
@@ -34,6 +38,7 @@ export function RefreshingImage({ url, seconds, className = '', fit = 'cover', i
         timer = window.setTimeout(load, Math.max(0.5, seconds) * 1000);
       };
       img.onerror = () => {
+        pending = null;
         if (!alive) return;
         setFailed(true);
         // retry more slowly after an error (at least every 5 s)
@@ -45,6 +50,14 @@ export function RefreshingImage({ url, seconds, className = '', fit = 'cover', i
     return () => {
       alive = false;
       clearTimeout(timer);
+      // drop a still running preload: detaching the handlers and clearing `src` lets the browser cancel
+      // the request instead of finishing a download nobody will show (matters on slow kiosk networks)
+      if (pending) {
+        pending.onload = null;
+        pending.onerror = null;
+        pending.removeAttribute('src');
+        pending = null;
+      }
     };
   }, [url, seconds]);
 

@@ -65,6 +65,9 @@ test('PKCE login address', () => {
   assert.equal(redirectUriFor('https://192.168.1.5:8095/'), 'https://192.168.1.5:8095/api/spotify/callback');
   assert.equal(redirectUriFor('javascript:alert(1)'), null);
   assert.equal(redirectUriFor(undefined), null);
+  // mounted below the ioBroker web adapter the callback lives under the adapter prefix
+  assert.equal(redirectUriFor('https://iob:8082', '/homeapp-gui'), 'https://iob:8082/homeapp-gui/api/spotify/callback');
+  assert.equal(redirectUriFor('https://iob:8082', '//evil.example'), 'https://iob:8082/api/spotify/callback');
 });
 
 test('playback state, search and devices are normalised', () => {

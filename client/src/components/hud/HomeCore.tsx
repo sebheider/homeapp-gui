@@ -1,3 +1,4 @@
+/** The animated "Home Core" in the middle of the HUD overview. */
 import { House, Siren, TriangleAlert } from 'lucide-react';
 import { useSvgId } from '../../lib/hooks';
 import { toneStyle, polar, arcPath } from './shared';

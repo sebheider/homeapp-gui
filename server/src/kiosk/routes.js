@@ -50,7 +50,9 @@ export function registerKioskReport(app, { hub, getToken, getSettings, pingMs = 
     hub.on('wake', send);
     hub.on('radarWatch', askRadar);
     askRadar(hub.radarWatched);
-    req.on('close', () => {
+    // `res` 'close' fires reliably once the client is gone (the request's own 'close' semantics
+    // differ between Node versions); it is emitted exactly once, so the counter stays balanced.
+    res.on('close', () => {
       streams -= 1;
       clearInterval(ping);
       hub.off('wake', send);

@@ -105,7 +105,7 @@ export function DeviceEditor({ device, rooms, onSave, onClose }: { device: Devic
             </select>
           </Field>
           <Field label="Symbol (optional)"><IconPicker value={d.icon} onChange={(icon) => setD({ ...d, icon })} /></Field>
-          {info.options.map((o) => <OptionInput key={o.key} field={o} value={d.options[o.key]} onChange={(v) => setOpt(o.key, v)} />)}
+          {info.options.map((o) => <OptionInput key={`${d.type}:${o.key}`} field={o} value={d.options[o.key]} onChange={(v) => setOpt(o.key, v)} />)}
           {d.type === 'mower' && <NavimowFill d={d} onFill={fillMower} />}
         </div>
         <div className="flex flex-col gap-3">

@@ -1,4 +1,7 @@
-/** Small generic React hooks shared by several components. */
+/**
+ * Small generic React hooks shared by several components (timers, element size, media queries, SVG ids).
+ * Every hook removes its timers / observers / listeners on unmount.
+ */
 import { useEffect, useId, useState, type RefObject } from 'react';
 
 /** `useId` without the colons, so it can be used in `url(#…)` references of SVG gradients, masks and filters. */
@@ -24,11 +27,17 @@ export function useNow(intervalMs: number) {
 export function useElementSize(ref: RefObject<HTMLElement | null>, initial: { w: number; h: number }, mounted = true) {
   const [size, setSize] = useState(initial);
   useEffect(() => {
-    if (!ref.current) return;
-    const ro = new ResizeObserver(([e]) => setSize({ w: Math.round(e.contentRect.width), h: Math.round(e.contentRect.height) }));
-    ro.observe(ref.current);
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => {
+      const w = Math.round(e.contentRect.width);
+      const h = Math.round(e.contentRect.height);
+      // keep the previous object when the rounded size did not change: no needless re-render
+      setSize((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
+    });
+    ro.observe(el);
     return () => ro.disconnect();
-  }, [mounted]);
+  }, [ref, mounted]);
   return size;
 }
 
@@ -38,6 +47,7 @@ export function useMedia(query: string) {
   useEffect(() => {
     const mq = window.matchMedia(query);
     const on = () => setMatch(mq.matches);
+    // the query may have changed since the initial state was computed
     on();
     mq.addEventListener('change', on);
     return () => mq.removeEventListener('change', on);

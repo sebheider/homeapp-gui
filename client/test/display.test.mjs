@@ -129,3 +129,22 @@ test('the launcher grid keeps its rows balanced', () => {
   assert.deepEqual([1, 3, 4, 5, 6, 7, 8, 9, 10].map(launcherColumns), [1, 3, 4, 3, 3, 4, 4, 5, 5]);
   assert.equal(launcherColumns(0), 1);
 });
+
+test('stored non-object settings fall back to the defaults and blocked storage does not throw on save', () => {
+  const oldStorage = globalThis.localStorage;
+  const oldLocation = globalThis.location;
+  globalThis.location = { search: '' };
+  try {
+    for (const saved of ['"kiosk"', '[true]', '42', 'null', '{broken']) {
+      globalThis.localStorage = { getItem: () => saved, setItem: () => {} };
+      const display = loadDisplay();
+      assert.equal('0' in display, false, saved);
+      assert.equal(display.kiosk, DEFAULT_DISPLAY.kiosk, saved);
+    }
+    globalThis.localStorage = { getItem: () => null, setItem: () => { throw new Error('QuotaExceededError'); } };
+    assert.doesNotThrow(() => saveDisplay(DEFAULT_DISPLAY));
+  } finally {
+    globalThis.localStorage = oldStorage;
+    globalThis.location = oldLocation;
+  }
+});

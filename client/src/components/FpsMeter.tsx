@@ -1,3 +1,4 @@
+/** Debug overlay that shows the frame rate (enabled with `?fps=1`). */
 import { useEffect, useState } from 'react';
 import { frameStats, type FrameStats } from '../lib/perf';
 

@@ -7,7 +7,18 @@ import { useCallback, useEffect, useState } from 'react';
 import { useMedia } from './hooks';
 import { kioskScale, type NavShell, type ScreenInfo } from './display';
 
+/** Input events that count as "somebody uses the screen". */
 const ACTIVITY = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'] as const;
+
+/**
+ * Calls `onInput` on every user input and once right away (to start the countdown).
+ * Passive listeners: they never delay scrolling. Returns the function that removes them.
+ */
+function watchActivity(onInput: () => void): () => void {
+  ACTIVITY.forEach((e) => window.addEventListener(e, onInput, { passive: true }));
+  onInput();
+  return () => ACTIVITY.forEach((e) => window.removeEventListener(e, onInput));
+}
 
 /**
  * True after `ms` milliseconds without pointer, touch, wheel or keyboard input; false again on the
@@ -19,16 +30,14 @@ export function useIdle(ms: number) {
     setIdle(false);
     if (ms <= 0) return;
     let timer = 0;
-    const reset = () => {
-      setIdle(false); // no re-render while already active
+    const stop = watchActivity(() => {
+      setIdle(false); // React skips the re-render while already active
       clearTimeout(timer);
       timer = window.setTimeout(() => setIdle(true), ms);
-    };
-    ACTIVITY.forEach((e) => window.addEventListener(e, reset, { passive: true }));
-    reset();
+    });
     return () => {
       clearTimeout(timer);
-      ACTIVITY.forEach((e) => window.removeEventListener(e, reset));
+      stop();
     };
   }, [ms]);
   return idle;
@@ -51,17 +60,16 @@ export function useScreensaver(active: boolean, ms = SCREENSAVER_WAKE_MS, hold =
       setSleeping(false);
       return;
     }
+    // while sleeping no input is watched: only `wake()` ends it (see above)
     if (sleeping) return;
     let timer = 0;
-    const reset = () => {
+    const stop = watchActivity(() => {
       clearTimeout(timer);
       timer = window.setTimeout(() => setSleeping(true), ms);
-    };
-    ACTIVITY.forEach((e) => window.addEventListener(e, reset, { passive: true }));
-    reset();
+    });
     return () => {
       clearTimeout(timer);
-      ACTIVITY.forEach((e) => window.removeEventListener(e, reset));
+      stop();
     };
   }, [active, sleeping, ms, hold]);
   const wake = useCallback(() => setSleeping(false), []);
@@ -86,6 +94,8 @@ export function useKioskLayout(kiosk: boolean) {
 export function usePortrait() {
   return useMedia(PORTRAIT);
 }
+
+/** Media queries of the navigation shells; same limits as `navShell` in lib/display.ts. */
 const NAV_DOCK = '(min-width: 768px) and (orientation: portrait)';
 const NAV_BAR = '(max-width: 767.98px)';
 
@@ -115,6 +125,7 @@ export function useKioskScale(kiosk: boolean, zoom = 0) {
   return scale;
 }
 
+/** Snapshot of the window size, pixel ratio and kiosk fit. */
 const screenInfo = (): ScreenInfo => ({
   w: window.innerWidth,
   h: window.innerHeight,

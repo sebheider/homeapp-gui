@@ -7,6 +7,7 @@ import { num } from '../lib/format';
 import { VENT_REASON, VENT_STATUS } from '../lib/ventilation';
 import { HudPanel, toneStyle } from './Hud';
 
+/** Ventilation advice per room (CO₂ / humidity vs. outdoor air); a click on a room opens it. */
 export function VentilationPanel() {
   const data = useStore((s) => s.ventilation);
   const openTarget = useStore((s) => s.openTarget);
@@ -33,7 +34,7 @@ export function VentilationPanel() {
           const why = r.reasons.map((x) => VENT_REASON[x] ?? x).join(', ');
           return (
             <li key={r.id}>
-              <button
+              <button type="button"
                 className="w-full flex items-center gap-3 rounded-xl px-2.5 py-1.5 text-left hover:bg-white/5 transition"
                 style={toneStyle(r.status === 'ventilate' && r.severity === 'warning' ? '#f43f5e' : st.color)}
                 title={r.message || undefined}

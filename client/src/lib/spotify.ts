@@ -6,6 +6,7 @@ import type { SpotifyCommand, SpotifyConfig, SpotifyRepeat, SpotifyState } from 
 
 /** Repeat cycle of the button: off → whole list → this track → off. */
 export const NEXT_REPEAT: Record<SpotifyRepeat, SpotifyRepeat> = { off: 'context', context: 'track', track: 'off' };
+/** Tooltip / label of the repeat button per mode. */
 export const REPEAT_LABEL: Record<SpotifyRepeat, string> = { off: 'Wiederholen aus', context: 'Wiederholen: alle', track: 'Wiederholen: dieser Titel' };
 
 /** Position in ms: the read position plus the time since it was received while playing, at most the track length. */

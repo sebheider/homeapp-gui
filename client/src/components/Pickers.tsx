@@ -15,6 +15,8 @@ export function StatePicker({ value, onChange, placeholder = 'Datenpunkt suchen 
   const [hits, setHits] = useState<ObjectHit[]>([]);
   const [open, setOpen] = useState(false);
   const timer = useRef<number>(0);
+  // number of the latest search; older responses that arrive late are ignored
+  const seq = useRef(0);
   const box = useRef<HTMLDivElement>(null);
 
   // follow outside changes of the value; close the hit list on clicks outside the picker
@@ -24,12 +26,23 @@ export function StatePicker({ value, onChange, placeholder = 'Datenpunkt suchen 
     document.addEventListener('mousedown', close);
     return () => document.removeEventListener('mousedown', close);
   }, []);
+  // no pending search (and no state update) after the picker is gone
+  useEffect(() => () => {
+    clearTimeout(timer.current);
+    seq.current++;
+  }, []);
 
   /** Debounced search (250 ms, from 2 characters). */
   const search = (q: string) => {
     clearTimeout(timer.current);
+    const n = ++seq.current;
     if (q.trim().length < 2) return setHits([]);
-    timer.current = window.setTimeout(() => api.search(q).then(setHits).catch(() => setHits([])), 250);
+    timer.current = window.setTimeout(() => {
+      api.search(q).then(
+        (h) => n === seq.current && setHits(h),
+        () => n === seq.current && setHits([]),
+      );
+    }, 250);
   };
 
   return (
@@ -49,7 +62,7 @@ export function StatePicker({ value, onChange, placeholder = 'Datenpunkt suchen 
           onFocus={() => setOpen(true)}
         />
         {text && (
-          <button className="absolute right-2 top-1/2 -translate-y-1/2 text-muted hover:text-fg" onClick={() => { setText(''); onChange(''); setHits([]); }} aria-label="Leeren">
+          <button type="button" className="absolute right-2 top-1/2 -translate-y-1/2 text-muted hover:text-fg" onClick={() => { setText(''); onChange(''); setHits([]); }} aria-label="Leeren">
             <X size={14} />
           </button>
         )}
@@ -57,7 +70,7 @@ export function StatePicker({ value, onChange, placeholder = 'Datenpunkt suchen 
       {open && hits.length > 0 && (
         <div className="picker-list absolute z-30 mt-1 w-full max-h-64 overflow-auto rounded-xl border border-line shadow-2xl" style={{ background: 'var(--bg2)' }}>
           {hits.map((h) => (
-            <button
+            <button type="button"
               key={h.id}
               className="w-full text-left px-3 py-2 hover:bg-[var(--card-hover)] border-b border-line last:border-0"
               onClick={() => {

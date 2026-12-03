@@ -1,3 +1,4 @@
+/** Centre of the "Nexus" design: the digital twin of the house with its header and state line. */
 import { isOn, useStateValues, useStore } from '../../lib/store';
 import { num, powerText, toNum } from '../../lib/format';
 import { NO_STATES } from '../../lib/selectors';

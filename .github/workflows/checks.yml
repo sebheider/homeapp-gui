@@ -1,3 +1,5 @@
+# CI for pushes to main and pull requests: installs and builds the adapter (npm ci triggers the
+# root package's "prepare" script, which builds the client) and runs the server, client and kiosk-agent test suites.
 name: Checks
 
 on:
@@ -6,6 +8,7 @@ on:
   pull_request:
   workflow_dispatch:
 
+# a newer push to the same PR/branch cancels the still running check of the older one
 concurrency:
   group: checks-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true

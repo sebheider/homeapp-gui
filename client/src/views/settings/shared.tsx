@@ -2,11 +2,13 @@
  * Building blocks shared by the settings tabs: form layout components, small buttons,
  * webhook URL helpers and pure helpers for editing the configuration draft.
  */
-import { useState, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { Copy, Trash2 } from 'lucide-react';
 import { appPath, type EnvDefault } from '../../lib/api';
-import type { AppConfig, PopupSize } from '../../lib/types';
+import type { AppConfig, Device, PopupSize, Room } from '../../lib/types';
 import { Toggle } from '../../components/ui';
+import { useStore } from '../../lib/store';
+import { useMounted, useTimeouts } from '../hooks';
 
 /** Props every settings tab receives. */
 export interface TabProps {
@@ -57,6 +59,91 @@ export const uid = (base: string, taken: string[]) => {
 /** Class names that grey out and lock a block whose feature is switched off. */
 export const dimUnless = (enabled: boolean) => (enabled ? '' : 'opacity-50 pointer-events-none');
 
+/** Stable empty lists for selectors (a fresh `[]` per call would make zustand re-render endlessly). */
+const NO_DEVICES: Device[] = [];
+const NO_ROOMS: Room[] = [];
+
+/**
+ * Devices and rooms the tab should offer. In demo mode the draft is empty and the sample installation only
+ * lives in the loaded config, so that one is used as long as the user has not added anything of their own.
+ * Only the two lists are selected, so the tab does not re-render on other config changes.
+ */
+export function useInventory(draft: AppConfig) {
+  const demo = useStore((s) => Boolean(s.status?.demo));
+  const liveDevices = useStore((s) => s.config?.devices) ?? NO_DEVICES;
+  const liveRooms = useStore((s) => s.config?.rooms) ?? NO_ROOMS;
+  return {
+    demo,
+    devices: demo && !draft.devices.length ? liveDevices : draft.devices,
+    rooms: demo && !draft.rooms.length ? liveRooms : draft.rooms,
+  };
+}
+
+/* ------------------------------------------------------------ list rows */
+
+/**
+ * Stable React keys for the rows of a list whose entries have no id (scene actions, time windows).
+ * Index keys would hand the inner state of a row (open pickers, focus) to its neighbour when a row is
+ * deleted; here every row keeps its key until it is removed with `removeAt`. `scope` separates several
+ * lists that share one hook (e.g. the actions of each scene).
+ */
+export function useRowKeys() {
+  const lists = useRef(new Map<string, number[]>());
+  const next = useRef(0);
+  const keysOf = (scope: string) => {
+    let keys = lists.current.get(scope);
+    if (!keys) lists.current.set(scope, (keys = []));
+    return keys;
+  };
+  return {
+    /** Key of row `i` (rows appended by any means get a fresh key on first use). */
+    keyAt: (i: number, scope = '') => {
+      const keys = keysOf(scope);
+      while (keys.length <= i) keys.push(next.current++);
+      return keys[i];
+    },
+    /** Call together with deleting row `i`, so the rows below keep their keys. */
+    removeAt: (i: number, scope = '') => {
+      keysOf(scope).splice(i, 1);
+    },
+  };
+}
+
+/* ------------------------------------------------------------ async actions */
+
+/** Runs one async action of a tab; see `useBusyAction`. */
+export type BusyRunner = (task: () => Promise<void>, onError?: () => void) => Promise<void>;
+
+/**
+ * Busy flag plus runner for the "Testen" / "Suchen" / "Aktualisieren" buttons of the tabs: `run(task)` sets
+ * the flag, shows a failing task's message as an error toast (after calling `onError`) and clears the flag
+ * again – unless the tab was closed in the meantime. A second click while the task runs is ignored.
+ */
+export function useBusyAction(): [busy: boolean, run: BusyRunner] {
+  const toast = useStore((s) => s.toast);
+  const mounted = useMounted();
+  const [busy, setBusy] = useState(false);
+  const running = useRef(false);
+  const run = useCallback<BusyRunner>(
+    async (task, onError) => {
+      if (running.current) return;
+      running.current = true;
+      setBusy(true);
+      try {
+        await task();
+      } catch (e) {
+        onError?.();
+        toast((e as Error).message, 'error');
+      } finally {
+        running.current = false;
+        if (mounted()) setBusy(false);
+      }
+    },
+    [toast, mounted],
+  );
+  return [busy, run];
+}
+
 /* ------------------------------------------------------------ form layout */
 
 /** Labelled form field with optional hint and an extra note below. */
@@ -91,6 +178,18 @@ export const Switch = ({ label, checked, onChange }: { label: string; checked: b
     <Toggle checked={checked} onChange={onChange} label={label} />
   </div>
 );
+
+/** Longer placeholder mask for API keys and tokens. */
+export const LONG_MASK = '••••••••••••••••';
+
+/**
+ * Input for a secret (password, token, key) that the server never sends back. The field stays empty;
+ * `isSet` shows a dotted placeholder so the user sees that a value is stored (an empty field keeps it).
+ * `autoComplete="new-password"` keeps the browser from filling in the login password.
+ */
+export function SecretInput({ value, isSet, onChange, mono = false, mask = '••••••••' }: { value: string | undefined; isSet?: boolean; onChange: (v: string) => void; mono?: boolean; mask?: string }) {
+  return <input className={mono ? 'field font-mono' : 'field'} type="password" autoComplete="new-password" value={value ?? ''} placeholder={isSet ? mask : ''} onChange={(e) => onChange(e.target.value)} />;
+}
 
 /** Number input that maps an empty field to undefined. */
 export function NumInput({ value, onChange, placeholder }: { value: number | undefined; onChange: (v: number | undefined) => void; placeholder?: string }) {
@@ -141,6 +240,8 @@ export function WebhookUrls({ camera, token }: { camera: string; token: string }
 /** A script with a copy button (read-only text area). */
 export function CodeBlock({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
+  // resets the "Kopiert" label; the timer is cleared if the block unmounts in the meantime
+  const later = useTimeouts();
   return (
     <div className="relative">
       <textarea readOnly className="field font-mono !text-[0.7rem] h-56 resize-y" value={text} onFocus={(e) => e.currentTarget.select()} />
@@ -149,7 +250,7 @@ export function CodeBlock({ text }: { text: string }) {
         onClick={() => {
           navigator.clipboard?.writeText(text);
           setCopied(true);
-          setTimeout(() => setCopied(false), 2000);
+          later(() => setCopied(false), 2000);
         }}
       >
         <Copy size={13} /> {copied ? 'Kopiert' : 'Kopieren'}

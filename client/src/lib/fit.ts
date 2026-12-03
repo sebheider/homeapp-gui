@@ -13,6 +13,7 @@ export const MAX_FIT_SCALE = 4;
 /** Factors below this are not worth it (and would only blur the content a little). */
 const MIN_FIT_SCALE = 1.02;
 
+/** Measurements for {@link fitScale}. */
 export interface FitInput {
   /** Size of the box (px). */
   width: number;
@@ -24,6 +25,7 @@ export interface FitInput {
   max?: number;
 }
 
+/** Zoom factor for the content (1 = unchanged); see the module comment for the rules. */
 export function fitScale({ width, height, minWidth, heightAt, max = MAX_FIT_SCALE }: FitInput): number {
   if (!(width > 0) || !(height > 0)) return 1;
   const natural = heightAt(width);

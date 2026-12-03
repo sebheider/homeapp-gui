@@ -1,3 +1,4 @@
+/** Robotic-mower panel of the overview, shown in place of the energy flow while the mower mows. */
 import { useMemo, useRef } from 'react';
 import { useStateValues, useStore } from '../../lib/store';
 import { LawnMower } from '../../lib/icons';

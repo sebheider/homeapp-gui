@@ -1,3 +1,4 @@
+/** Widget that embeds an external module (its cards or its sandboxed page). */
 import { Puzzle } from 'lucide-react';
 import { useStore } from '../../../lib/store';
 import { WIDGETS, type Widget } from '../../../lib/widgets';

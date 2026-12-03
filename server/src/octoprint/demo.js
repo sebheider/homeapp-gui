@@ -53,6 +53,7 @@ export class DemoPrinterSource {
     this.bambu = bambu ? { light: true, speed: 2 } : null;
   }
 
+  /** Phase of the endless demo cycle (printing, then idle) at `now`. */
   phase(now) {
     const cycle = DEMO_PRINT_MS + DEMO_IDLE_MS;
     const t = (((now - this.start) % cycle) + cycle) % cycle;
@@ -110,6 +111,7 @@ export class DemoPrinterSource {
     return { body: Buffer.from(demoWebcamSvg(completion, p.printing, now)), type: 'image/svg+xml' };
   }
 
+  /** The demo has no camera stream. */
   async openStream() {
     throw new Error('Kein Live-Stream im Demo-Modus');
   }

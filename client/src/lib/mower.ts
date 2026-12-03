@@ -63,6 +63,7 @@ export const isDocked = (a: MowerActivity) => a === 'docked' || a === 'charging'
 
 /** Buttons of the mower (datapoint keys of the device). */
 export type MowerCommand = 'start' | 'pause' | 'resume' | 'home';
+/** Maintenance buttons of the mower (datapoint keys of the device). */
 export type MowerMaintenance = 'refresh' | 'resetMap' | 'station';
 
 /** Labels of the commands, in the order of the control panel. */
@@ -73,6 +74,7 @@ export const MOWER_COMMANDS: { key: MowerCommand; label: string }[] = [
   { key: 'home', label: 'Zur Station' },
 ];
 
+/** Labels of the maintenance buttons. */
 export const MAINTENANCE_LABELS: Record<MowerMaintenance, string> = {
   refresh: 'Status abrufen',
   resetMap: 'Karte zurücksetzen',
@@ -125,6 +127,7 @@ export interface MowerTrack {
   area: number | null;
 }
 
+/** Finite number from a number or numeric string, otherwise null. */
 const finite = (v: unknown): number | null => {
   const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
   return Number.isFinite(n) ? n : null;
@@ -179,6 +182,7 @@ export const parsePoint = (v: unknown): MapPoint | null => toPoint(json(v));
 
 /** Rotation of the map (clockwise, degrees) – lets the picture match the view onto the garden. */
 export type MapRotation = 0 | 90 | 180 | 270;
+/** Valid map rotation from a stored option; anything else means 0. */
 export const mapRotation = (v: unknown): MapRotation => {
   const n = Number(v);
   return n === 90 || n === 180 || n === 270 ? n : 0;

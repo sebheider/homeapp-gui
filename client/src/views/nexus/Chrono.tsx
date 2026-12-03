@@ -1,3 +1,4 @@
+/** Clock panel of the "Nexus" design: time, date, greeting and the daylight line. */
 import { greeting, pad2 } from '../../lib/format';
 import { fmtTime } from '../../lib/weather';
 import type { WeatherData } from '../../lib/api';

@@ -1,7 +1,9 @@
+/** Sun card of the weather page: sun path, sunrise / sunset and day length. */
 import { Sunrise, Sunset } from 'lucide-react';
 import { clamp } from '../../lib/format';
 import { fmtDuration, fmtTime } from '../../lib/weather';
 import type { WeatherData } from '../../lib/api';
+import { useSvgId } from '../../lib/hooks';
 import { CardTitle } from './shared';
 
 /** Sun path between sunrise and sunset with the current sun position, day length and time to the next sunrise / sunset. */
@@ -17,6 +19,9 @@ export function SunCard({ web, nowSec }: { web: WeatherData; nowSec: number }) {
 
 /** Content of the sun card (also a widget of the own start page). */
 export function SunContent({ web, nowSec }: { web: WeatherData; nowSec: number }) {
+  // unique gradient ids: the card and a start-page widget may be on screen at the same time
+  const fillId = useSvgId('sun-fill');
+  const dotId = useSvgId('sun-dot');
   const d0 = web.daily[0];
   const d1 = web.daily[1];
   const tz = web.timezone;
@@ -36,22 +41,22 @@ export function SunContent({ web, nowSec }: { web: WeatherData; nowSec: number }
     <div>
       <svg viewBox="0 0 300 140" className="w-full max-w-sm mx-auto" aria-hidden>
         <defs>
-          <linearGradient id="sun-fill" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#fbbf24" stopOpacity=".28" />
             <stop offset="1" stopColor="#fbbf24" stopOpacity="0" />
           </linearGradient>
-          <radialGradient id="sun-dot" cx="35%" cy="30%" r="80%">
+          <radialGradient id={dotId} cx="35%" cy="30%" r="80%">
             <stop offset="0" stopColor="#fef3c7" />
             <stop offset="1" stopColor="#f59e0b" />
           </radialGradient>
         </defs>
-        <path d={`${ARC}Z`} fill="url(#sun-fill)" opacity={up ? 1 : 0.35} />
+        <path d={`${ARC}Z`} fill={`url(#${fillId})`} opacity={up ? 1 : 0.35} />
         <path d={ARC} fill="none" stroke="var(--line)" strokeWidth="2.5" strokeDasharray="2 7" strokeLinecap="round" />
         <path d={ARC} fill="none" stroke="#fbbf24" strokeWidth="3.5" strokeLinecap="round" pathLength={1} strokeDasharray={`${prog} 1`} />
         <line x1="10" y1="125" x2="290" y2="125" stroke="var(--line)" strokeWidth="1.5" />
         <g opacity={up ? 1 : 0.45}>
           <circle cx={sun.x} cy={sun.y} r="16" fill="#fbbf24" opacity=".25" className="anim-breathe" />
-          <circle cx={sun.x} cy={sun.y} r="9" fill="url(#sun-dot)" stroke="#fff" strokeOpacity=".7" strokeWidth="1.5" />
+          <circle cx={sun.x} cy={sun.y} r="9" fill={`url(#${dotId})`} stroke="#fff" strokeOpacity=".7" strokeWidth="1.5" />
         </g>
       </svg>
       <div className="grid grid-cols-3 text-center gap-2 -mt-1">

@@ -36,7 +36,7 @@ export function BottomNav({ nav, view }: { nav: NavItem[]; view: View }) {
   const setMenuOpen = useStore((s) => s.setMenuOpen);
   if (!pinned) {
     return (
-      <button className="btn btn-icon !w-14 !h-14 !rounded-full shadow-xl fixed right-4 bottom-4 z-30 mb-[env(safe-area-inset-bottom)]" onClick={() => setMenuOpen(true)} aria-label="Menü öffnen">
+      <button type="button" className="btn btn-icon !w-14 !h-14 !rounded-full shadow-xl fixed right-4 bottom-4 z-30 mb-[env(safe-area-inset-bottom)]" onClick={() => setMenuOpen(true)} aria-label="Menü öffnen">
         <Menu size={22} />
       </button>
     );

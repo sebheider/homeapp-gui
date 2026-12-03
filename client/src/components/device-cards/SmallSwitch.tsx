@@ -1,3 +1,4 @@
+/** Compact tile of a light or switch (used in dense room lists). */
 import type { CSSProperties } from 'react';
 import { isOn } from '../../lib/store';
 import type { Device } from '../../lib/types';

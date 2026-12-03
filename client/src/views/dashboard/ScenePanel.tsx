@@ -1,8 +1,10 @@
+/** Scene buttons of the overview in neon style. */
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { useStore } from '../../lib/store';
 import { Icon } from '../../lib/icons';
 import { HudPanel, toneStyle } from '../../components/Hud';
+import { useTimeouts } from '../hooks';
 import { C } from './colors';
 
 /**
@@ -16,6 +18,8 @@ export function ScenePanel({ compact = false, row = false }: { compact?: boolean
   const [fired, setFired] = useState<string | null>(null);
   // touch point of the last tap (button-relative), the ripple spreads from there
   const [ripple, setRipple] = useState<{ id: string; x: number; y: number; n: number } | null>(null);
+  // both highlights are reset by timers that are cleared when the panel unmounts
+  const later = useTimeouts();
   const start = (id: string, name: string, e: { clientX: number; clientY: number; currentTarget: HTMLElement }) => {
     void runScene(id, name);
     setFired(id);
@@ -23,8 +27,8 @@ export function ScenePanel({ compact = false, row = false }: { compact?: boolean
     // the kiosk zoom scales the box but not the offset inside it
     const zoom = r.width / (e.currentTarget.offsetWidth || r.width);
     if (ripples) setRipple((p) => ({ id, x: (e.clientX - r.left) / zoom, y: (e.clientY - r.top) / zoom, n: (p?.n ?? 0) + 1 }));
-    setTimeout(() => setFired((f) => (f === id ? null : f)), 700);
-    setTimeout(() => setRipple((p) => (p?.id === id ? null : p)), 750);
+    later(() => setFired((f) => (f === id ? null : f)), 700);
+    later(() => setRipple((p) => (p?.id === id ? null : p)), 750);
   };
   return (
     <HudPanel title="Szenen" color={C.violet} className={compact ? 'h-full min-h-0 flex flex-col' : ''} bodyClassName={compact ? 'flex-1 min-h-0 overflow-y-auto no-scrollbar' : ''}>

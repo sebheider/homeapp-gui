@@ -1,3 +1,11 @@
+/**
+ * HTTPS for the standalone server.
+ *
+ * HTTPS is on by default (set HTTPS=false for plain HTTP). Without TLS_CERT / TLS_KEY a self-signed
+ * certificate is generated once with openssl into <DATA_DIR>/certs (the service worker and similar browser
+ * APIs need a secure context). Plain http:// requests on the same port are redirected to https://
+ * ({@link redirectPlainHttp}).
+ */
 import http from 'node:http';
 import https from 'node:https';
 import fs from 'node:fs';
@@ -8,12 +16,15 @@ import { execFileSync } from 'node:child_process';
 const TLS_HANDSHAKE = 0x16;
 /** A plain HTTP request head longer than this is not waited for. */
 const MAX_REQUEST_HEAD = 8192;
+/** Acceptable Host header: host name, IPv4 or [IPv6], optional port (no header injection). */
 const HOST = /^(?:[A-Za-z0-9.-]+|\[[0-9A-Fa-f:.]+\])(?::\d{1,5})?$/;
 
+/** HTTPS unless HTTPS is set to 0 / false / no / off. */
 export function httpsEnabled(env = process.env) {
   return !['0', 'false', 'no', 'off'].includes(String(env.HTTPS ?? '').toLowerCase());
 }
 
+/** Certificate and key files: TLS_CERT / TLS_KEY or <dataDir>/certs/{cert,key}.pem. */
 export function certPaths(env, dataDir) {
   return {
     cert: env.TLS_CERT || path.join(dataDir, 'certs', 'cert.pem'),
@@ -21,6 +32,7 @@ export function certPaths(env, dataDir) {
   };
 }
 
+/** Creates a self-signed certificate (10 years) with the openssl command line tool. */
 function generateCertificate({ cert, key }) {
   execFileSync('openssl', [
     'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '3650',
@@ -30,6 +42,10 @@ function generateCertificate({ cert, key }) {
   ], { stdio: 'ignore' });
 }
 
+/**
+ * Reads certificate and key, generating them first if one is missing.
+ * @throws with a German hint for the user if they can neither be read nor generated
+ */
 export function loadTlsOptions({ cert, key }, { generate = generateCertificate } = {}) {
   try {
     if (!fs.existsSync(cert) || !fs.existsSync(key)) {
@@ -117,6 +133,7 @@ export function redirectPlainHttp(server, { timeout = 10000 } = {}) {
   return server;
 }
 
+/** HTTP(S) server for `app`, depending on {@link httpsEnabled}. */
 export function createServer(app, { env = process.env, dataDir }) {
   if (!httpsEnabled(env)) return http.createServer(app);
   return redirectPlainHttp(https.createServer(loadTlsOptions(certPaths(env, dataDir)), app));

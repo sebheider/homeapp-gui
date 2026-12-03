@@ -37,6 +37,10 @@ import { EnergyStrip } from './nexus/EnergyStrip';
 import { Scenes } from './nexus/Scenes';
 import { NexusTall } from './nexus/NexusTall';
 
+/**
+ * Overview in the "Nexus" design: digital twin of the house in the centre, panels around it. `fill`: kiosk
+ * mode, the page fills the screen without scrolling (portrait screens get the stacked `NexusTall` layout).
+ */
 export function NexusDashboard({ fill = false }: { fill?: boolean }) {
   const o = useOverview();
   const energy = useEnergy();

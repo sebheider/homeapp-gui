@@ -57,6 +57,7 @@ function useHints(o: Overview, energy: EnergyValues, max: number): Hint[] {
   return hints;
 }
 
+/** Panel with the first `max` hints (notifications first, then derived tips). */
 export function Hints({ o, energy, max }: { o: Overview; energy: EnergyValues; max: number }) {
   const hints = useHints(o, energy, max);
   const count = useNotifications().visible.length;

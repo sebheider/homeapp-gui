@@ -4,8 +4,11 @@ import { previewWaste } from './waste.js';
 import { appLink, sanitizePushover } from './pushover.js';
 
 /**
- * Authenticated HTTP endpoints. The server bootstrap owns the integrations and
- * passes them here so routes can be tested and maintained independently.
+ * Authenticated HTTP endpoints of the app (everything below /api except health, webhook and the kiosk agent
+ * reports, which app/http.js serves without login).
+ *
+ * app/http.js registers them behind the access protection; the integrations are passed in, so the routes
+ * can be tested with stubs (test/api.test.mjs). Error texts are German because the frontend shows them.
  */
 export function registerApiRoutes(app, {
   store,
@@ -89,7 +92,8 @@ export function registerApiRoutes(app, {
   app.post('/api/scenes/:id/run', async (req, res) => {
     const scene = store.effective.scenes.find((s) => s.id === req.params.id);
     if (!scene) return res.status(404).json({ error: 'Szene nicht gefunden' });
-    const results = await Promise.allSettled((scene.actions || []).map((a) => getSource().set(a.state, a.value)));
+    // async wrapper: an action that throws synchronously counts as failed instead of failing the request
+    const results = await Promise.allSettled((scene.actions || []).map(async (a) => getSource().set(a.state, a.value)));
     const failed = results.filter((r) => r.status === 'rejected').length;
     res.json({ ok: failed === 0, failed });
   });
@@ -104,9 +108,10 @@ export function registerApiRoutes(app, {
   });
 
   app.get('/api/iobroker/search', (req, res) => {
-    const max = Math.min(100, Number(req.query.limit) || 30);
+    const max = Math.max(1, Math.min(100, Math.floor(Number(req.query.limit)) || 30));
+    // the local kiosk datapoints first, the source fills the rest
     const local = kiosk ? kiosk.search(req.query.q, max) : [];
-    res.json([...local, ...getSource().search(req.query.q, max - local.length)]);
+    res.json(local.length >= max ? local.slice(0, max) : [...local, ...getSource().search(req.query.q, max - local.length)]);
   });
 
   app.get('/api/weather', async (_req, res) => {
@@ -189,8 +194,13 @@ export function registerApiRoutes(app, {
   app.get('/api/waste', (_req, res) => res.json({ ...(waste?.data() ?? { enabled: false, upcoming: [] }), kinds: waste?.kinds() ?? [] }));
   app.post('/api/waste/refresh', async (_req, res) => {
     if (!waste?.cfg.url) return res.status(409).json({ error: 'Keine Kalender-Adresse gespeichert' });
-    await waste.refresh();
-    res.json({ ...waste.data(), kinds: waste.kinds() });
+    try {
+      await waste.refresh();
+      res.json({ ...waste.data(), kinds: waste.kinds() });
+    } catch (err) {
+      // express 4 does not catch rejected handlers; an unhandled rejection would end the process
+      res.status(502).json({ error: err.message });
+    }
   });
   // checks a calendar address before it is saved
   app.post('/api/waste/preview', async (req, res) => {
@@ -336,12 +346,13 @@ export function registerApiRoutes(app, {
   app.get('/api/spotify/queue', spotifyJson(() => spotify.queue()));
   app.get('/api/spotify/recent', spotifyJson(() => spotify.recent()));
 
-  const backToSettings = (res, params) => res.redirect(`/?${new URLSearchParams({ tab: 'spotify', ...params })}#settings`);
+  // back to the settings page of the app; baseUrl keeps the prefix when the app is mounted (ioBroker: /homeapp-gui)
+  const backToSettings = (req, res, params) => res.redirect(`${req.baseUrl}/?${new URLSearchParams({ tab: 'spotify', ...params })}#settings`);
   app.get('/api/spotify/login', (req, res) => {
     try {
-      res.redirect(spotify.startLogin(store.effective.spotify.clientId, req.query.origin));
+      res.redirect(spotify.startLogin(store.effective.spotify.clientId, req.query.origin, Date.now(), req.baseUrl));
     } catch (err) {
-      backToSettings(res, { spotify: 'error', message: err.message });
+      backToSettings(req, res, { spotify: 'error', message: err.message });
     }
   });
   app.get('/api/spotify/callback', async (req, res) => {
@@ -351,11 +362,11 @@ export function registerApiRoutes(app, {
       store.setSpotifyAuth({ refreshToken: login.refreshToken, account: login.account });
       spotify.configure(store.effective.spotify, { demo: store.isDemo });
       broadcast({ t: 'config' });
-      backToSettings(res, { spotify: 'connected' });
+      backToSettings(req, res, { spotify: 'connected' });
     } catch (err) {
       console.warn(`[Spotify] Anmeldung fehlgeschlagen: ${err.message}`);
       if (err.cause) console.warn(err.cause);
-      backToSettings(res, { spotify: 'error', message: err.message });
+      backToSettings(req, res, { spotify: 'error', message: err.message });
     }
   });
   app.post('/api/spotify/logout', (_req, res) => {

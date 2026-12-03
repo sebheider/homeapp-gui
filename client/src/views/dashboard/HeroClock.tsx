@@ -1,3 +1,4 @@
+/** Digital clock of the overview hero. */
 import { pad2 } from '../../lib/format';
 import { useNow } from '../../lib/hooks';
 

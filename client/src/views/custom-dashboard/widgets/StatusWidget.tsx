@@ -1,3 +1,4 @@
+/** House-state widget of the own start page (the Home Core of the overview). */
 import { HudPanel } from '../../../components/Hud';
 import { HouseCore, useHouseState } from '../../dashboard/HouseCore';
 

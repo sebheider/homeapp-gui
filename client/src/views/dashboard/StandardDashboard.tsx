@@ -1,3 +1,4 @@
+/** Standard (scrolling) overview for phones, tablets and desktops. */
 import type { ReactNode } from 'react';
 import { ArrowRight, LayoutGrid, Power } from 'lucide-react';
 import { useStore } from '../../lib/store';

@@ -155,7 +155,35 @@ function ScreenDiagnostics({ zoom, kiosk }: { zoom: number; kiosk: boolean }) {
   );
 }
 
-/** Menu, kiosk and night settings of this device. */
+/**
+ * Group of selection cards (name, "aktiv" chip, description) that behaves like radio buttons – used for the
+ * animation level and the menu size. (The design cards differ: they show a preview and glow when active.)
+ */
+function RadioCards<T extends string>({ options, value, onPick, label, className }: { options: { id: T; name: string; text: string }[]; value: T; onPick: (id: T) => void; label: string; className: string }) {
+  return (
+    <div className={className} role="radiogroup" aria-label={label}>
+      {options.map((o) => {
+        const active = value === o.id;
+        return (
+          <button
+            key={o.id}
+            className={`flex flex-col text-left rounded-2xl p-3 border transition ${active ? 'border-violet-400/70 bg-violet-500/10' : 'border-line hover:border-violet-400/40'}`}
+            onClick={() => onPick(o.id)}
+            role="radio"
+            aria-checked={active}
+          >
+            <div className="flex items-center gap-2 min-h-9">
+              <span className="font-semibold">{o.name}</span>
+              {active && <span className="chip on">aktiv</span>}
+            </div>
+            <p className="text-xs text-muted mt-1">{o.text}</p>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /** Presence radar / light sensor of a kiosk agent at this display (see Einstellungen → Kiosk-Sensoren). */
 function PresenceCard({ d, set }: { d: DisplaySettings; set: (p: Partial<DisplaySettings>) => void }) {
   const [agents, setAgents] = useState<KioskAgent[]>([]);
@@ -193,6 +221,10 @@ function PresenceCard({ d, set }: { d: DisplaySettings; set: (p: Partial<Display
   );
 }
 
+/**
+ * Settings of this device / browser (design, animations, menu, kiosk, night mode, presence). They are kept
+ * locally and apply at once, so the tab does not use the config draft of the other tabs.
+ */
 export function DisplayTab() {
   const d = useStore((s) => s.display);
   const setDisplay = useStore((s) => s.setDisplay);
@@ -239,26 +271,7 @@ export function DisplayTab() {
       </Card>
 
       <Card title="Animationsdetails">
-        <div className="grid sm:grid-cols-3 gap-3" role="radiogroup" aria-label="Animationsdetails">
-          {EFFECTS.map((o) => {
-            const active = d.effects === o.id;
-            return (
-              <button
-                key={o.id}
-                className={`flex flex-col text-left rounded-2xl p-3 border transition ${active ? 'border-violet-400/70 bg-violet-500/10' : 'border-line hover:border-violet-400/40'}`}
-                onClick={() => set({ effects: o.id })}
-                role="radio"
-                aria-checked={active}
-              >
-                <div className="flex items-center gap-2 min-h-9">
-                  <span className="font-semibold">{o.name}</span>
-                  {active && <span className="chip on">aktiv</span>}
-                </div>
-                <p className="text-xs text-muted mt-1">{o.text}</p>
-              </button>
-            );
-          })}
-        </div>
+        <RadioCards className="grid sm:grid-cols-3 gap-3" label="Animationsdetails" options={EFFECTS} value={d.effects} onPick={(effects) => set({ effects })} />
         <p className="text-[0.7rem] text-muted mt-3">Weniger Details entlasten die Grafik von Wandtablets und älteren Geräten. Ist im Betriebssystem „Bewegung reduzieren“ eingeschaltet, entfallen Animationen unabhängig von dieser Stufe.</p>
       </Card>
 
@@ -273,26 +286,7 @@ export function DisplayTab() {
       </Card>
 
       <Card title="Menü">
-        <div className="grid sm:grid-cols-3 gap-3 mb-3" role="radiogroup" aria-label="Menügröße">
-          {MENU_MODES.map((o) => {
-            const active = menuMode(d) === o.id;
-            return (
-              <button
-                key={o.id}
-                className={`flex flex-col text-left rounded-2xl p-3 border transition ${active ? 'border-violet-400/70 bg-violet-500/10' : 'border-line hover:border-violet-400/40'}`}
-                onClick={() => set(menuModeSettings(o.id))}
-                role="radio"
-                aria-checked={active}
-              >
-                <div className="flex items-center gap-2 min-h-9">
-                  <span className="font-semibold">{o.name}</span>
-                  {active && <span className="chip on">aktiv</span>}
-                </div>
-                <p className="text-xs text-muted mt-1">{o.text}</p>
-              </button>
-            );
-          })}
-        </div>
+        <RadioCards className="grid sm:grid-cols-3 gap-3 mb-3" label="Menügröße" options={MENU_MODES} value={menuMode(d)} onPick={(mode) => set(menuModeSettings(mode))} />
         <p className="text-[0.7rem] text-muted mb-3">Im Querformat schaltet der Knopf unten in der Seitenleiste ebenfalls weiter: Voll → Klein → Ausblenden. Hochkant (z. B. Wandtablet 1200 × 1920) sitzt das Menü als Leiste unten in Daumenhöhe; ☰ öffnet die Übersicht aller Seiten, in der sich die Leiste auch umschalten lässt. Am Handy zeigt die Leiste vier Seiten, „Mehr“ öffnet die übrigen.</p>
         <div className="grid sm:grid-cols-2 gap-x-8 gap-y-3">
           <div>

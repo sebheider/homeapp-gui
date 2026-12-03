@@ -1,5 +1,5 @@
 ﻿import assert from 'node:assert/strict';
-import { popupAllowed, sanitizeRules } from '../src/popup-rules.js';
+import { popupAllowed, sanitizeRules, toMinutes } from '../src/popup-rules.js';
 
 // 2026-10-16 is a Friday, 2026-10-17 a Saturday, 2026-10-18 a Sunday
 const at = (day, h, m = 0) => new Date(`2026-10-${day}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00`);
@@ -46,4 +46,11 @@ assert.equal(clean[0].from, '00:00');
 assert.equal(clean[0].to, '07:30');
 assert.deepEqual(clean[0].cameras, ['21']);
 assert.equal(clean.length, 2);
+// toMinutes: HH:MM up to 24:00, invalid minutes are refused
+assert.equal(toMinutes('07:30'), 450);
+assert.equal(toMinutes('24:00'), 1440);
+assert.equal(toMinutes('10:75'), null);
+assert.equal(toMinutes('24:01'), null);
+assert.equal(toMinutes('7.30'), null);
+
 console.log('popup-rules: all tests passed');

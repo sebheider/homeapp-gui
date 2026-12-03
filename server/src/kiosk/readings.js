@@ -4,6 +4,7 @@
  */
 import { clampNumber } from '../util/number.js';
 
+/** Id prefix of the local kiosk datapoints. */
 export const KIOSK_PREFIX = 'homeapp.kiosk.';
 /** True for the local kiosk datapoints (they never go to ioBroker). */
 export const isKioskId = (id) => typeof id === 'string' && id.startsWith(KIOSK_PREFIX);

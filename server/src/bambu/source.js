@@ -12,6 +12,7 @@ import { LIGHT2_MODELS, firmwareOf, modelFromModules } from './models.js';
 import { CANCELLED_ERROR, bambuState, mergeReport, normalizeBambu } from './state.js';
 import { num } from './values.js';
 
+/** MQTT over TLS port of the printer (LAN mode). */
 export const MQTT_PORT = 8883;
 
 const TEMP_KEEP_MS = 30 * 60000;
@@ -63,10 +64,15 @@ export class BambuSource {
     this.watchdog.unref?.();
   }
 
+  /** MQTT topic prefix of this printer. */
   get topic() {
     return `device/${this.cfg.serial}`;
   }
 
+  /**
+   * Opens the MQTT connection; a closed connection is retried with a growing pause (slowly for a
+   * wrong access code). Clients replaced meanwhile are ignored via the `this.client` check.
+   */
   connect() {
     if (this.closed) return;
     const client = new MqttClient({
@@ -113,6 +119,7 @@ export class BambuSource {
     this.client.publish(`${this.topic}/request`, JSON.stringify(body));
   }
 
+  /** Handles a report of the printer (print state, module versions). */
   onMessage(topic, payload) {
     if (topic !== `${this.topic}/report`) return;
     let msg;
@@ -126,6 +133,7 @@ export class BambuSource {
     if (msg.info?.command === 'get_version' && Array.isArray(msg.info.module)) this.modules = msg.info.module;
   }
 
+  /** Merges a (partial) print report and tracks cancelled prints. */
   applyPrint(p) {
     const before = String(this.report?.gcode_state || '').toUpperCase();
     this.report = mergeReport(this.report, p);
@@ -150,6 +158,7 @@ export class BambuSource {
     else if (quiet > QUIET_PUSHALL_MS) this.send({ pushing: { command: 'pushall' } });
   }
 
+  /** Resolves once a report is available (rejects on connection errors or after `ms`). */
   waitForReport(ms = FIRST_REPORT_MS) {
     if (this.report && this.connected) return Promise.resolve();
     return new Promise((resolve, reject) => {
@@ -168,6 +177,7 @@ export class BambuSource {
     });
   }
 
+  /** Printer model derived from the module list. */
   get model() {
     return modelFromModules(this.modules);
   }
@@ -251,11 +261,13 @@ export class BambuSource {
     return this.camera;
   }
 
+  /** Current camera picture. */
   async snapshot() {
     const f = await this.cam().frame();
     return { body: f.body, type: f.type };
   }
 
+  /** Shared MJPEG stream of the camera. */
   async openStream() {
     return this.cam().openStream();
   }
@@ -287,6 +299,7 @@ export class BambuSource {
     } else throw new Error('Unbekannter Befehl');
   }
 
+  /** User-facing text for an error. */
   describe(err) {
     return bambuMessage(err);
   }
@@ -302,6 +315,7 @@ export class BambuSource {
     }
   }
 
+  /** Ends the connection, the camera and all timers; waiting requests are rejected. */
   close() {
     this.closed = true;
     clearInterval(this.watchdog);

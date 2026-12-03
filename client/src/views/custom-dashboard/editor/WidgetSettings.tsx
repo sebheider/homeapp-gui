@@ -1,3 +1,4 @@
+/** Settings dialog of one widget in the editor of the own start page. */
 import { useStore } from '../../../lib/store';
 import type { Overview } from '../../../lib/overview';
 import { GRID_COLS, MAX_HEIGHT, WIDGETS, WIDGET_PARTS, scalesContent, type GridRect, type Widget, type WidgetOptions } from '../../../lib/widgets';

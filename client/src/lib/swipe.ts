@@ -5,7 +5,7 @@
  * movement itself (form fields, sliders, charts, sideways scrolling strips) or inside an overlay
  * (dialogs, pop-ups) are ignored; `data-no-swipe` excludes further areas.
  */
-import { useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 
 /** Minimum horizontal distance (px) of a swipe. */
 const SWIPE_MIN_PX = 70;
@@ -13,6 +13,13 @@ const SWIPE_MIN_PX = 70;
 const SWIPE_RATIO = 2;
 /** Slower gestures are treated as dragging, not as a swipe (ms). */
 const SWIPE_MAX_MS = 800;
+/** Movement (px) before a gesture is classified as horizontal or vertical. */
+const SLOP_PX = 10;
+/** After a drag, the synthetic click the browser fires on touchend is swallowed for this long (ms). */
+const CLICK_SUPPRESS_MS = 500;
+/** Rubber band at the first / last page: at most this many px, and this fraction of the finger movement. */
+const RUBBER_MAX_PX = 32;
+const RUBBER_FACTOR = 0.18;
 
 /** Direction of a finished gesture: 1 = next page (swipe left), -1 = previous page (swipe right), 0 = none. */
 export function swipeDirection(dx: number, dy: number, ms: number): -1 | 0 | 1 {
@@ -36,24 +43,29 @@ function ignoreTarget(target: EventTarget | null, root: HTMLElement) {
   return false;
 }
 
-/**
- * Calls `onSwipe(1)` / `onSwipe(-1)` for swipes to the left / right inside the element `ref`.
- * `enabled` attaches the listeners (pass true once the element is rendered).
- */
+/** Callbacks of a swipe area. */
 interface SwipeOptions {
+  /** A finished swipe; return false if it did not switch the page (the drag then snaps back via `onCancel`). */
   onSwipe: (dir: 1 | -1) => boolean | void;
+  /** Live horizontal offset while the finger drags the page. */
   onDrag?: (dx: number) => void;
+  /** The drag ended without a page change: animate back to 0. */
   onCancel?: () => void;
+  /** Whether there is a page in that direction (otherwise the drag only gives a small rubber band). */
   canSwipe?: (dir: 1 | -1) => boolean;
 }
 
-/** Native listeners are shared with the gesture regression tests. */
+/**
+ * Attaches the native touch listeners to `root` and returns the function that removes them. `options`
+ * is read on every event, so the callbacks may change without re-attaching. Used by `useSwipe` and
+ * directly by the gesture regression tests.
+ */
 export function attachSwipe(root: HTMLElement, options: () => SwipeOptions) {
   let start: { x: number; y: number; t: number; horizontal: boolean } | null = null;
   let suppressClickUntil = 0;
   const cancel = () => {
     if (start?.horizontal) {
-      suppressClickUntil = Date.now() + 500;
+      suppressClickUntil = Date.now() + CLICK_SUPPRESS_MS;
       options().onCancel?.();
     }
     start = null;
@@ -70,16 +82,18 @@ export function attachSwipe(root: HTMLElement, options: () => SwipeOptions) {
     const dx = e.touches[0].clientX - start.x;
     const dy = e.touches[0].clientY - start.y;
     if (!start.horizontal) {
-      if (Math.max(Math.abs(dx), Math.abs(dy)) < 10) return;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < SLOP_PX) return;
       // Once vertical intent wins, this gesture belongs to the scroll container.
       if (Math.abs(dx) < SWIPE_RATIO * Math.abs(dy)) return cancel();
+      // not yet claimed: give the gesture to the browser without a cancel animation
       if (!e.cancelable) return cancel();
       start.horizontal = true;
     }
+    // the browser already scrolls (non-cancelable move): it owns the gesture
     if (!e.cancelable) return cancel();
     e.preventDefault();
     const allowed = options().canSwipe?.(dx < 0 ? 1 : -1) !== false;
-    options().onDrag?.(allowed ? dx : Math.sign(dx) * Math.min(32, Math.abs(dx) * 0.18));
+    options().onDrag?.(allowed ? dx : Math.sign(dx) * Math.min(RUBBER_MAX_PX, Math.abs(dx) * RUBBER_FACTOR));
   };
   const onEnd = (e: TouchEvent) => {
     if (!start) return;
@@ -89,12 +103,14 @@ export function attachSwipe(root: HTMLElement, options: () => SwipeOptions) {
     const dragged = start.horizontal;
     start = null;
     if (dragged || dir) {
-      suppressClickUntil = Date.now() + 500;
+      suppressClickUntil = Date.now() + CLICK_SUPPRESS_MS;
       if (e.cancelable) e.preventDefault();
     }
     if (dir && options().canSwipe?.(dir) !== false && options().onSwipe(dir) !== false) return;
     options().onCancel?.();
   };
+  // capture phase: swallow the click that follows a swipe before any button inside the page sees it
+  // (`detail === 0` = keyboard activation, never swallowed)
   const onClick = (e: MouseEvent) => {
     if (e.detail !== 0 && Date.now() < suppressClickUntil) {
       e.preventDefault();
@@ -115,9 +131,18 @@ export function attachSwipe(root: HTMLElement, options: () => SwipeOptions) {
   };
 }
 
+/**
+ * Calls `onSwipe(1)` / `onSwipe(-1)` for swipes to the left / right inside the element `ref`.
+ * `enabled` attaches the listeners (pass true once the element is rendered); `feedback` adds the live
+ * drag callbacks. The callbacks may be new functions on every render: they are kept in a ref, so the
+ * listeners are not re-attached.
+ */
 export function useSwipe(ref: RefObject<HTMLElement | null>, onSwipe: SwipeOptions['onSwipe'], enabled = true, feedback: Omit<SwipeOptions, 'onSwipe'> = {}) {
   const options = useRef<SwipeOptions>({ onSwipe, ...feedback });
-  options.current = { onSwipe, ...feedback };
+  // refs must not be written during render; a layout effect runs before the browser can deliver new touches
+  useLayoutEffect(() => {
+    options.current = { onSwipe, ...feedback };
+  });
   useEffect(() => {
     const root = ref.current;
     if (!enabled || !root) return;

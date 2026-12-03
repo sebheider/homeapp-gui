@@ -1,3 +1,4 @@
+/** 3D-print panel of the "Nexus" design, shown while a print runs. */
 import { useStore } from '../../lib/store';
 import { useNow } from '../../lib/hooks';
 import { PrinterWebcam, usePrintOnOverview } from '../../components/Printer';

@@ -4,9 +4,12 @@
  */
 import type { StateEntry } from './types';
 
+/** Kinds of settings slots a module can declare. */
 export type ExtensionSettingType = 'datapoint' | 'text' | 'number' | 'boolean' | 'select';
+/** Plain value of a settings slot (datapoint slots hold the mapped state id as string). */
 export type ExtensionValue = string | number | boolean | null;
 
+/** One settings slot of a module manifest. */
 export interface ExtensionSetting {
   key: string;
   type: ExtensionSettingType;
@@ -23,6 +26,7 @@ export interface ExtensionSetting {
   options?: { value: string; label: string }[];
 }
 
+/** Ready-made card of a module page / widget, rendered by the app itself (no module code runs). */
 export type ExtensionCard =
   | { type: 'value'; label: string; datapoint: string; unit: string; decimals?: number }
   | { type: 'switch'; label: string; datapoint: string }
@@ -30,6 +34,7 @@ export type ExtensionCard =
   | { type: 'button'; label: string; datapoint: string; value: string | number | boolean; confirm: string }
   | { type: 'text'; label: string; text: string };
 
+/** Page or widget of a module: either an own HTML page (`entry`) or `cards`. */
 export interface ExtensionPart {
   /** page: title in the navigation (empty = module name). */
   title?: string;
@@ -77,6 +82,7 @@ const VIEW_PREFIX = 'ext-';
 export const extensionView = (id: string) => `${VIEW_PREFIX}${id}` as `ext-${string}`;
 /** Module id of a page id, null for the built-in pages. */
 export const extensionIdOf = (view: string) => (view.startsWith(VIEW_PREFIX) ? view.slice(VIEW_PREFIX.length) : null);
+/** True for well-formed module page ids (same id rule as the server's manifest check). */
 export const isExtensionView = (view: string): view is `ext-${string}` => /^ext-[a-z][a-z0-9-]*[a-z0-9]$/.test(view);
 
 /** Defaults of the settings slots (shown until the admin saved own values). */
@@ -161,6 +167,7 @@ export function initMessage(
   };
 }
 
+/** Requests a sandboxed module page may send (see client/public/module-sdk.js). */
 export type BridgeRequest =
   | { type: 'ready' }
   | { type: 'resize'; height: number }

@@ -1,3 +1,6 @@
+/*
+ * HUD look ("Kommandozentrale") of the dashboard panels and gauges (components/hud/*); --tone sets the accent colour.
+ */
 /* ------------------------------------------------------------------ overview HUD ("Kommandozentrale") */
 .hud {
   --tone: #22d3ee;

@@ -1,3 +1,4 @@
+/** Device card of numeric and boolean sensors, plus the battery symbol. */
 import { BatteryFull, BatteryLow, BatteryMedium, BatteryWarning } from 'lucide-react';
 import { isOn } from '../../lib/store';
 import type { Device } from '../../lib/types';

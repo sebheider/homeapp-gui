@@ -1,5 +1,6 @@
 /**
- * Text helpers shared by several server modules.
+ * Text helpers shared by several server modules (cleaning user input of the configuration, building
+ * regular expressions from user-provided names).
  */
 
 /** `v` as text without surrounding whitespace and with at most `max` characters (null and undefined give ''). */
