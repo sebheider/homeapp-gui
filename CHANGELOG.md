@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.1.0] – 2026-12-03
 
 - Adapter renamed from `homeapp-gui` to `homeapp` (npm package `iobroker.homeapp`, instance `homeapp.0`, URL `/homeapp/`), matching the project name ioBroker HomeApp. ioBroker installs it as a new adapter; a new instance copies the data of the old `homeapp-gui` instance on its first start. Bookmarks, kiosk URLs, webhooks and the Spotify redirect URI must be changed to `/homeapp/`.
 - Versioning: `npm run release` turns `[Unreleased]` into the new version, sets it in all package files and `io-package.json` (with news), commits and tags it; `npm run check:version` checks that everything matches. The release tooling also builds the ioBroker repository file `homeapp-repository.json`, so Admin can show updates and js-controller can upgrade automatically.
