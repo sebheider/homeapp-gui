@@ -73,7 +73,7 @@ store.on('change', apply);
 store.on('dashboard', (dashboard) => live.broadcast({ t: 'dashboard', dashboard }));
 apply();
 server.listen(PORT, () => {
-  const mode = store.isDemo ? 'Demo' : store.effective.iobroker.mode === 'homeassistant' ? 'Home Assistant' : 'ioBroker';
+  const mode = store.isDemo ? 'Demo' : 'ioBroker';
   console.log(`HomeApp läuft auf ${httpsEnabled() ? 'https' : 'http'}://…:${PORT} (${mode})`);
   if (AUTH_USER || AUTH_PASS) console.log('Zugriffsschutz (Basic Auth) ist aktiv.');
 });

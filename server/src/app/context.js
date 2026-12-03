@@ -13,7 +13,6 @@ import { ConfigStore, DATA_DIR } from '../config.js';
 import { DemoSource } from '../demo.js';
 import { ExtensionRegistry } from '../extensions.js';
 import { History } from '../history.js';
-import { HomeAssistantSource } from '../homeassistant.js';
 import { IoBrokerSource } from '../iobroker.js';
 import { KIOSK_PREFIX, KioskHub, isKioskId } from '../kiosk.js';
 import { MotionHub } from '../motion.js';
@@ -34,7 +33,6 @@ export function createContext() {
   store.setExtensions(extensions);
   for (const item of extensions.list()) if (item.error) console.error(`Externes Modul "${item.id}" ist fehlerhaft: ${item.error}`);
   const iobroker = new IoBrokerSource(); // real ioBroker connection
-  const homeassistant = new HomeAssistantSource();
   const demo = new DemoSource(); // simulated installation for demo mode
   const surveillance = new SurveillanceClient();
   const history = new History(); // minute-resolution time series of numeric states
@@ -45,7 +43,7 @@ export function createContext() {
     () => store.effective,
     (id) => cameraList().find((c) => c.id === String(id))?.name,
   ); // merges motion signals from all sources
-  /** The currently active state source: `iobroker`, `homeassistant` or `demo`. */
+  /** The currently active state source: `iobroker` or `demo`. */
   let source = demo;
   const kiosk = new KioskHub(); // local, read-only datapoints of the wall display agents (homeapp.kiosk.*)
   /** Current value of any datapoint: kiosk sensors are local, everything else comes from the source. */
@@ -85,7 +83,6 @@ export function createContext() {
     store,
     extensions,
     iobroker,
-    homeassistant,
     demo,
     surveillance,
     history,
@@ -134,7 +131,6 @@ export function createContext() {
  */
 export function stopIntegrations(ctx) {
   ctx.history.stop();
-  ctx.homeassistant.stop();
   ctx.iobroker.stop();
   ctx.demo.stop();
   ctx.alerts.stop();

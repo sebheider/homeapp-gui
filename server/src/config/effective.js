@@ -62,8 +62,6 @@ export function maskSecrets(cfg) {
   delete cfg.surveillance.deviceId;
   cfg.iobroker.passwordSet = Boolean(cfg.iobroker.password);
   delete cfg.iobroker.password;
-  cfg.homeassistant.tokenSet = Boolean(cfg.homeassistant.token);
-  delete cfg.homeassistant.token;
   cfg.octoprint.apiKeySet = Boolean(cfg.octoprint.apiKey);
   delete cfg.octoprint.apiKey;
   cfg.bambu.accessCodeSet = Boolean(cfg.bambu.accessCode);

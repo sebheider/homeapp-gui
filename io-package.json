@@ -1,8 +1,11 @@
 {
   "common": {
     "name": "homeapp",
-    "version": "1.1.1",
+    "version": "1.2.0",
     "news": {
+      "1.2.0": {
+        "en": "Removed: Home Assistant as data source. It was a leftover of the HomeApp Generic app; the adapter always uses ioBroker. The connection mode “Live (Home Assistant)”, its settings (homeassistant.*) and the HOMEASSISTANT_* environment variables are gone. A stored Home Assistant connection is removed on start, and the app falls back to the local ioBroker."
+      },
       "1.1.1": {
         "en": "Fix: web 9.7 crashed (handleUpgrade() was called more than once) as soon as a browser opened the HomeApp live connection, because web's own socket server takes every WebSocket upgrade. HomeApp now takes the upgrades of /homeapp/ws before web's socket server sees them.\nFix: inside web, HomeApp connects to ioBroker with the plain WebSocket protocol; web 9.7 refused the former socket.io connection (“No sid found from 127.0.0.1”), so no states arrived."
       },

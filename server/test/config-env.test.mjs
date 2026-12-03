@@ -29,23 +29,35 @@ test('empty variables count as not set', () => {
   assert.equal(envSources().size, 0);
 });
 
-test('Home Assistant token is masked and retained; optional modules survive restart', () => {
+test('optional modules survive restart', () => {
   const store = new ConfigStore();
   const cfg = editor(store);
-  cfg.iobroker.mode = 'homeassistant';
-  cfg.homeassistant.url = 'http://example.test:8123';
-  cfg.homeassistant.token = 'example-secret';
   cfg.modules.printer = false;
   cfg.modules.mower = false;
   store.update(cfg);
-  assert.equal(store.effective.homeassistant.token, 'example-secret');
-  assert.equal(store.publicConfig().homeassistant.token, undefined);
-  assert.equal(store.editableConfig().homeassistant.tokenSet, true);
   const again = new ConfigStore();
   assert.equal(again.effective.modules.printer, false);
   assert.equal(again.editableConfig().modules.mower, false);
-  again.update(editor(again));
-  assert.equal(again.effective.homeassistant.token, 'example-secret');
+});
+
+test('a stored Home Assistant connection falls back to the environment and its settings are removed', () => {
+  fs.writeFileSync(file, JSON.stringify({
+    iobroker: { mode: 'homeassistant' },
+    homeassistant: { url: 'http://example.test:8123', token: 'example-secret', verifySsl: true },
+    userSet: ['iobroker.mode', 'homeassistant.url', 'homeassistant.verifySsl'],
+  }));
+  setEnv({ IOBROKER_MODE: 'iobroker', IOBROKER_HOST: '127.0.0.1' });
+  const store = new ConfigStore();
+  assert.equal(store.effective.iobroker.mode, 'iobroker');
+  assert.equal(store.effective.homeassistant, undefined);
+  const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.equal(saved.homeassistant, undefined);
+  assert.equal(saved.iobroker.mode, 'demo');
+  assert.deepEqual(saved.userSet, []);
+  const cfg = editor(store);
+  cfg.homeassistant = { url: 'http://stale.test', token: 'x' };
+  store.update(cfg);
+  assert.equal(store.raw.homeassistant, undefined);
 });
 
 test('disabled mower module filters devices only from effective configuration', () => {

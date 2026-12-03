@@ -12,10 +12,9 @@ import { isKioskId } from '../kiosk.js';
  *   demoKiosk: import('./demo-kiosk.js').DemoKiosk}} deps
  */
 export function applyConfig(ctx, { live, alertFanout, demoKiosk }) {
-  const { store, iobroker, homeassistant, demo, surveillance, motion, printer, spotify, pushover, alerts, kiosk, waste, ventilation } = ctx;
+  const { store, iobroker, demo, surveillance, motion, printer, spotify, pushover, alerts, kiosk, waste, ventilation } = ctx;
   const cfg = store.effective;
   iobroker.stop();
-  homeassistant.stop();
   demo.stop();
   live.dropPendingStates(); // browsers reload all values after the `config` message below
   motion.prev.clear(); // the new source's first values must not count as "motion started"
@@ -23,10 +22,6 @@ export function applyConfig(ctx, { live, alertFanout, demoKiosk }) {
     ctx.source = demo;
     demo.start({ mower: cfg.modules.mower });
     surveillance.configure(null);
-  } else if (cfg.iobroker.mode === 'homeassistant') {
-    ctx.source = homeassistant;
-    homeassistant.start(cfg.homeassistant);
-    surveillance.configure(cfg.surveillance, store.takeOtp());
   } else {
     ctx.source = iobroker;
     iobroker.start(cfg.iobroker);

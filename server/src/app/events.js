@@ -11,12 +11,12 @@ import { PrintProgressTimer, printerMessage, printerProgressMessage } from '../p
  *   demoKiosk: import('./demo-kiosk.js').DemoKiosk}} deps
  */
 export function wireEvents(ctx, { live, alertFanout, demoKiosk }) {
-  const { store, iobroker, homeassistant, demo, kiosk, surveillance, motion, alerts, waste, ventilation, printer, spotify, pushover } = ctx;
+  const { store, iobroker, demo, kiosk, surveillance, motion, alerts, waste, ventilation, printer, spotify, pushover } = ctx;
   const { broadcast, queueState } = live;
   const { broadcastAlerts } = alertFanout;
   const broadcastStatus = () => broadcast({ t: 'status', status: ctx.statusPayload() });
 
-  /** Connects a state source (ioBroker, Home Assistant or demo) to the push channel and the motion hub. */
+  /** Connects a state source (ioBroker or demo) to the push channel and the motion hub. */
   function wireSource(src) {
     src.on('state', (id, entry) => {
       queueState(id, entry);
@@ -27,7 +27,6 @@ export function wireEvents(ctx, { live, alertFanout, demoKiosk }) {
     src.on('connection', broadcastStatus);
   }
   wireSource(iobroker);
-  wireSource(homeassistant);
   wireSource(demo);
   kiosk.on('state', (id, entry) => {
     queueState(id, entry);

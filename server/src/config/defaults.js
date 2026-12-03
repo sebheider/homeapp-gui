@@ -41,7 +41,6 @@ export const defaults = () => ({
     popupLiveVideo: true, // motion pop-up shows the MJPEG live stream instead of refreshing pictures
   },
   iobroker: { mode: 'demo', host: '', port: 8081, secure: false, protocol: 'ws', user: '', password: '', verifySsl: false },
-  homeassistant: { url: '', token: '', verifySsl: true },
   modules: sanitizeModules(),
   surveillance: {
     enabled: false,

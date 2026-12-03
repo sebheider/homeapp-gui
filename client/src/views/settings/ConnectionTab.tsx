@@ -41,8 +41,6 @@ export function ConnectionTab({ draft, setDraft, webhookToken, envDefaults, rese
   const io = draft.iobroker;
   const ss = draft.surveillance;
   const setIo = sectionSetter(draft, setDraft, 'iobroker');
-  const ha = draft.homeassistant;
-  const setHa = sectionSetter(draft, setDraft, 'homeassistant');
   const setSs = sectionSetter(draft, setDraft, 'surveillance');
   const note = (field: string) => <EnvNote field={field} envDefaults={envDefaults} resetEnv={resetEnv} toggleReset={toggleReset} />;
   const reasonStats = status?.surveillance.reasonStats ?? {};
@@ -56,13 +54,11 @@ export function ConnectionTab({ draft, setDraft, webhookToken, envDefaults, rese
         {status && !status.demo && status.source.error && <p className="text-sm text-rose-400 mb-3">{status.source.error}</p>}
         <div className="grid sm:grid-cols-2 gap-4">
           <Field label={t("Betriebsart")} hint={t("Wähle die Datenquelle für die Geräte.")} note={note('iobroker.mode')}>
-            <select className="field" value={io.mode} onChange={(e) => setIo({ mode: e.target.value as 'demo' | 'socketio' | 'homeassistant' })}>
+            <select className="field" value={io.mode} onChange={(e) => setIo({ mode: e.target.value as 'demo' | 'socketio' })}>
               <option value="demo">{t("Demo (Beispieldaten)")}</option>
               <option value="socketio">{t("Live (ioBroker)")}</option>
-              <option value="homeassistant">{t("Live (Home Assistant)")}</option>
             </select>
           </Field>
-          {io.mode !== 'homeassistant' && <>
           <Field label={t("Protokoll")} hint={t("ws: Admin ab v6 / ws-Adapter. socketio: klassischer web- oder socketio-Adapter.")} note={note('iobroker.protocol')}>
             <select className="field" value={io.protocol ?? 'ws'} onChange={(e) => setIo({ protocol: e.target.value as 'ws' | 'socketio' })}>
               <option value="ws">{t("WebSocket (ws)")}</option>
@@ -76,24 +72,12 @@ export function ConnectionTab({ draft, setDraft, webhookToken, envDefaults, rese
           <Field label={t("Passwort")} hint={io.passwordSet ? t('Gespeichert – leer lassen, um es zu behalten.') : undefined} note={note('iobroker.password')}>
             <SecretInput value={io.password} isSet={io.passwordSet} onChange={(password) => setIo({ password })} />
           </Field>
-          </>}
-          {io.mode === 'homeassistant' && <>
-            <Field label={t("Home-Assistant-Adresse")} hint={t("Vollständige URL, z. B. https://homeassistant.local:8123")} note={note('homeassistant.url')}>
-              <input className="field" value={ha.url} placeholder="http://homeassistant.local:8123" onChange={(e) => setHa({ url: e.target.value })} />
-            </Field>
-            <Field label={t("Langlebiges Zugriffstoken")} hint={ha.tokenSet ? t('Gespeichert – leer lassen, um es zu behalten.') : t('In deinem Home-Assistant-Profil erstellen.')} note={note('homeassistant.token')}>
-              <SecretInput value={ha.token} isSet={ha.tokenSet} onChange={(token) => setHa({ token })} />
-            </Field>
-            <Switch label={t("TLS-Zertifikat prüfen")} checked={ha.verifySsl} onChange={(v) => setHa({ verifySsl: v })} />
-          </>}
         </div>
-        {io.mode !== 'homeassistant' && <>
         <div className="mt-2 grid sm:grid-cols-2 gap-x-8">
           <Switch label={t("HTTPS / WSS verwenden")} checked={io.secure} onChange={(v) => setIo({ secure: v })} />
           <Switch label={t("Zertifikat prüfen (aus bei selbstsigniert)")} checked={Boolean(io.verifySsl)} onChange={(v) => setIo({ verifySsl: v })} />
         </div>
         {status && !status.demo && status.source.connected && <WriteAccessCard />}
-        </>}
       </Card>
 
       <Card title={t("Synology Surveillance Station")} right={<Toggle checked={ss.enabled} onChange={(v) => setSs({ enabled: v })} label={t("Surveillance Station")} />}>
