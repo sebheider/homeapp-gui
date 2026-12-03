@@ -1,4 +1,7 @@
-/* The app passes its colours as --homeapp-* variables (see module-sdk.js); the values here are fallbacks. */
+/*
+ * Styles of the wallbox example module. The app passes its colours as --homeapp-* variables
+ * (see client/public/module-sdk.js); the values here are fallbacks for opening the page on its own.
+ */
 :root {
   color-scheme: dark;
   --fg: var(--homeapp-fg, #eef1fb);
@@ -19,6 +22,7 @@ h1 { margin: 0; font-size: 1.1rem; align-self: flex-start; }
 .gauge svg { display: block; width: 100%; }
 .gauge path { fill: none; stroke-width: 10; stroke-linecap: round; }
 .track { stroke: var(--line); }
+/* 157 = length of the half circle (π · 50), same as ARC in app.js */
 .arc { stroke: var(--accent); stroke-dasharray: 0 157; transition: stroke-dasharray 0.6s ease; }
 .value { position: absolute; inset: auto 0 0; text-align: center; font-size: 2rem; font-weight: 700; }
 .value small { font-size: 0.9rem; color: var(--muted); font-weight: 500; }
@@ -27,6 +31,7 @@ button {
   border: 1px solid var(--line); background: var(--card); color: var(--fg); border-radius: 0.9rem;
   padding: 0.6rem 1.2rem; font: inherit; font-weight: 600; cursor: pointer;
 }
+button:disabled { opacity: 0.6; cursor: progress; } /* while a start/stop request is pending */
 button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .row { display: flex; align-items: center; gap: 0.6rem; width: min(100%, 22rem); }
 .row[hidden] { display: none; }
