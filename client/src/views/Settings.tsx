@@ -28,6 +28,7 @@ import { VentilationTab } from './settings/VentilationTab';
 import { PushoverTab } from './settings/PushoverTab';
 import { ModulesTab } from './settings/ModulesTab';
 import { HelpTab } from './settings/HelpTab';
+import { getLocale, t } from '../lib/i18n';
 
 type Tab = 'modules' | 'connection' | 'devices' | 'rooms' | 'layout' | 'scenes' | 'cameras' | 'printer' | 'spotify' | 'energy' | 'weather' | 'alerts' | 'display' | 'general' | 'kiosk' | 'waste' | 'ventilation' | 'pushover' | 'help';
 
@@ -71,8 +72,8 @@ function useLoginResult() {
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const result = params.get('spotify');
-    if (result === 'connected') toast('Spotify verbunden', 'success');
-    else if (result === 'error') toast(`Spotify: ${params.get('message') || 'Verbindung fehlgeschlagen'}`, 'error');
+    if (result === 'connected') toast(t('Spotify verbunden'), 'success');
+    else if (result === 'error') toast(`Spotify: ${params.get('message') || t('Verbindung fehlgeschlagen')}`, 'error');
     if (params.has('tab') || result) history.replaceState(null, '', `${location.pathname}${location.hash}`);
   }, []);
 }
@@ -81,8 +82,8 @@ type TabInfo = (typeof TABS)[number];
 
 /** Areas whose label, group or description contain the search text. */
 const searchTabs = (query: string) => {
-  const q = query.trim().toLocaleLowerCase('de');
-  return TABS.filter((t) => `${t.label} ${t.group} ${t.description}`.toLocaleLowerCase('de').includes(q));
+  const q = query.trim().toLocaleLowerCase(getLocale());
+  return TABS.filter((tab) => `${t(tab.label)} ${t(tab.group)} ${t(tab.description)}`.toLocaleLowerCase(getLocale()).includes(q));
 };
 
 /** Search field over the settings areas. */
@@ -90,7 +91,7 @@ function TabSearch({ query, setQuery, autoFocus = false }: { query: string; setQ
   return (
     <div className="relative">
       <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
-      <input className="field !pl-9" type="search" placeholder="Bereich finden …" aria-label="Einstellungsbereiche durchsuchen" value={query} onChange={(e) => setQuery(e.target.value)} autoFocus={autoFocus} />
+      <input className="field !pl-9" type="search" placeholder={t('Bereich finden …')} aria-label={t('Einstellungsbereiche durchsuchen')} value={query} onChange={(e) => setQuery(e.target.value)} autoFocus={autoFocus} />
     </div>
   );
 }
@@ -111,31 +112,31 @@ function TabPicker({ active, onPick }: { active: TabInfo; onPick: (tab: Tab) => 
   };
   return (
     <div className="settings-select lg:hidden min-w-0">
-      <button className="settings-picker glass w-full" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={`Einstellungsbereich: ${active.label} – Bereich wechseln`}>
+      <button className="settings-picker glass w-full" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={t('Einstellungsbereich: {label} – Bereich wechseln', { label: t(active.label) })}>
         <span className="icon-bubble on tone-violet"><ActiveIcon size={20} /></span>
         <span className="flex-1 min-w-0 text-left">
-          <span className="block text-xs text-muted">{active.group}</span>
-          <span className="block font-semibold truncate">{active.label}</span>
+          <span className="block text-xs text-muted">{t(active.group)}</span>
+          <span className="block font-semibold truncate">{t(active.label)}</span>
         </span>
-        <span className="hidden sm:inline text-sm text-muted">Bereich wechseln</span>
+        <span className="hidden sm:inline text-sm text-muted">{t('Bereich wechseln')}</span>
         <ChevronDown size={18} className="text-muted shrink-0" />
       </button>
-      <Modal open={open} onClose={() => setOpen(false)} title="Einstellungsbereich" wide>
+      <Modal open={open} onClose={() => setOpen(false)} title={t('Einstellungsbereich')} wide>
         <div className="grid gap-5">
           <TabSearch query={query} setQuery={setQuery} />
           {groupTabs(matches).map(({ group, entries }) => (
             <section key={group}>
-              <h3 className="section-title mb-2">{group}</h3>
+              <h3 className="section-title mb-2">{t(group)}</h3>
               <div className="grid gap-2.5 sm:grid-cols-2">
-                {entries.map((t) => {
-                  const Icon = t.icon;
-                  const current = t.id === active.id;
+                {entries.map((tabItem) => {
+                  const Icon = tabItem.icon;
+                  const current = tabItem.id === active.id;
                   return (
-                    <button key={t.id} className={`settings-tile ${current ? 'on' : ''}`} onClick={() => pick(t.id)} aria-current={current ? 'page' : undefined}>
+                    <button key={tabItem.id} className={`settings-tile ${current ? 'on' : ''}`} onClick={() => pick(tabItem.id)} aria-current={current ? 'page' : undefined}>
                       <span className={`icon-bubble tone-violet ${current ? 'on' : ''}`}><Icon size={20} /></span>
                       <span className="min-w-0">
-                        <span className="block font-semibold">{t.label}</span>
-                        <span className="block text-xs text-muted line-clamp-2">{t.description}</span>
+                        <span className="block font-semibold">{t(tabItem.label)}</span>
+                        <span className="block text-xs text-muted line-clamp-2">{t(tabItem.description)}</span>
                       </span>
                     </button>
                   );
@@ -143,7 +144,7 @@ function TabPicker({ active, onPick }: { active: TabInfo; onPick: (tab: Tab) => 
               </div>
             </section>
           ))}
-          {matches.length === 0 && <p className="text-sm text-muted" role="status">Kein passender Bereich gefunden.</p>}
+          {matches.length === 0 && <p className="text-sm text-muted" role="status">{t('Kein passender Bereich gefunden.')}</p>}
         </div>
       </Modal>
     </div>
@@ -181,7 +182,7 @@ export function SettingsView() {
     });
   const initialLoad = () => {
     setLoadError('');
-    load().catch((e: Error) => setLoadError(e.message || 'Die Konfiguration konnte nicht geladen werden.'));
+    load().catch((e: Error) => setLoadError(e.message || t('Die Konfiguration konnte nicht geladen werden.')));
   };
   useEffect(initialLoad, []);
   useEffect(() => {
@@ -197,7 +198,7 @@ export function SettingsView() {
       <div>
         <PageHeader title="Einstellungen" />
         <Empty icon={<CloudOff size={28} />} title="Einstellungen nicht verfügbar" text={loadError}>
-          <button className="btn primary" onClick={initialLoad}><RotateCw size={15} /> Erneut versuchen</button>
+          <button className="btn primary" onClick={initialLoad}><RotateCw size={15} /> {t('Erneut versuchen')}</button>
         </Empty>
       </div>
     );
@@ -209,7 +210,7 @@ export function SettingsView() {
     setSaving(true);
     try {
       await api.saveConfig(draft, resetEnv);
-      toast('Einstellungen gespeichert', 'success');
+      toast(t('Einstellungen gespeichert'), 'success');
       // reload so that secrets / env-derived values reflect what the server stored
       await load();
     } catch (e) {
@@ -246,32 +247,32 @@ export function SettingsView() {
   return (
     <div>
       <PageHeader title="Einstellungen" subtitle="Dein Zuhause und deine Bedienoberfläche">
-        <button className="btn primary" disabled={!dirty || saving} onClick={save}><Save size={16} /> {saving ? 'Speichert …' : 'Speichern'}</button>
+        <button className="btn primary" disabled={!dirty || saving} onClick={save}><Save size={16} /> {saving ? t('Speichert …') : t('Speichern')}</button>
       </PageHeader>
       <div className="settings-grid grid lg:grid-cols-[15rem_minmax(0,1fr)] gap-5 items-start">
         <TabPicker active={active} onPick={pickTab} />
-        <nav aria-label="Einstellungsbereiche" className="settings-nav glass p-3 hidden lg:block">
+        <nav aria-label={t('Einstellungsbereiche durchsuchen')} className="settings-nav glass p-3 hidden lg:block">
           <div className="mb-4"><TabSearch query={query} setQuery={setQuery} /></div>
           <div className="grid gap-4">
             {groupTabs(matches).map(({ group, entries }) => (
               <div key={group}>
-                <h2 className="text-xs text-muted font-semibold uppercase tracking-wider px-2 mb-1">{group}</h2>
+                <h2 className="text-xs text-muted font-semibold uppercase tracking-wider px-2 mb-1">{t(group)}</h2>
                 <div className="flex flex-col gap-1">
-                  {entries.map((t) => {
-                    const Icon = t.icon;
-                    return <button key={t.id} aria-current={tab === t.id ? 'page' : undefined} aria-controls="settings-content" className={`chip !rounded-xl text-left !justify-start ${tab === t.id ? 'on' : ''}`} onClick={() => setTab(t.id)}><Icon size={15} /> {t.label}</button>;
+                  {entries.map((tabItem) => {
+                    const Icon = tabItem.icon;
+                    return <button key={tabItem.id} aria-current={tab === tabItem.id ? 'page' : undefined} aria-controls="settings-content" className={`chip !rounded-xl text-left !justify-start ${tab === tabItem.id ? 'on' : ''}`} onClick={() => setTab(tabItem.id)}><Icon size={15} /> {t(tabItem.label)}</button>;
                   })}
                 </div>
               </div>
             ))}
           </div>
-          {matches.length === 0 && <p className="text-sm text-muted p-2" role="status">Kein passender Bereich gefunden.</p>}
+          {matches.length === 0 && <p className="text-sm text-muted p-2" role="status">{t('Kein passender Bereich gefunden.')}</p>}
         </nav>
         <section id="settings-content" aria-labelledby="settings-heading" className="min-w-0 max-w-5xl">
           <div className="mb-4">
-            <h2 id="settings-heading" className="text-xl font-semibold">{active.label}</h2>
-            <p className="text-sm text-muted mt-1">{active.description}</p>
-            <p className="text-xs text-muted mt-2">{tab === 'display' ? 'Nur dieses Gerät · Änderungen wirken sofort.' : 'Für alle Geräte · Änderungen mit „Speichern“ übernehmen.'}</p>
+            <h2 id="settings-heading" className="text-xl font-semibold">{t(active.label)}</h2>
+            <p className="text-sm text-muted mt-1">{t(active.description)}</p>
+            <p className="text-xs text-muted mt-2">{tab === 'display' ? t('Nur dieses Gerät · Änderungen wirken sofort.') : t('Für alle Geräte · Änderungen mit „Speichern“ übernehmen.')}</p>
           </div>
           <fieldset disabled={saving} className="min-w-0">
             <Active {...props} />
@@ -280,8 +281,8 @@ export function SettingsView() {
       </div>
       {dirty && (
         <div className="sticky bottom-3 z-20 glass !bg-[var(--bg2)] p-3 mt-4 flex flex-wrap items-center justify-between gap-3" role="status">
-          <span className="text-sm">Ungespeicherte Änderungen für alle Geräte</span>
-          <button className="btn primary" disabled={saving} onClick={save}><Save size={16} /> {saving ? 'Speichert …' : 'Änderungen speichern'}</button>
+          <span className="text-sm">{t('Ungespeicherte Änderungen für alle Geräte')}</span>
+          <button className="btn primary" disabled={saving} onClick={save}><Save size={16} /> {saving ? t('Speichert …') : t('Änderungen speichern')}</button>
         </div>
       )}
     </div>

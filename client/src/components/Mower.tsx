@@ -17,6 +17,7 @@ import {
 import type { Device } from '../lib/types';
 import { toneStyle } from './Hud';
 import { useStaticVisuals } from './ui';
+import { t } from '../lib/i18n';
 
 /** Colours of the map: mowed lanes, start point and charging station (the lines follow the theme, see styles/pages.css). */
 export const MAP_COLORS = { swath: '#34d399', start: '#38bdf8', station: '#facc15' };
@@ -106,11 +107,11 @@ export function MowerCommandButtons({ d, activity, compact = false, only, fill =
         aria-busy={busy === c.key}
         onClick={(e) => {
           e.stopPropagation();
-          send(c.key, c.label);
+          send(c.key, t(c.label));
         }}
       >
         {busy === c.key ? <LoaderCircle size={size} className="anim-spin-fast anim-loader" aria-hidden /> : <CommandIcon size={size} aria-hidden />}
-        <span>{c.label}</span>
+        <span>{t(c.label)}</span>
       </button>
     );
   });

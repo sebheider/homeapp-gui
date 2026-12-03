@@ -12,6 +12,7 @@ import { useNow } from '../lib/hooks';
 import { LawnMower } from '../lib/icons';
 import { clockTime, num, timeAgo } from '../lib/format';
 import { MAINTENANCE_LABELS, areaText, isDocked, mowerStatus, parsePoint, parseTrack } from '../lib/mower';
+import { t } from '../lib/i18n';
 import type { Device } from '../lib/types';
 import { ArcGauge, LiquidGauge, toneStyle } from '../components/Hud';
 import { Empty, Modal, OpenSettingsButton, PageHeader, Panel, Rise, Stagger } from '../components/ui';
@@ -161,20 +162,20 @@ function MaintenanceCard({ d }: { d: Device }) {
       {hasMaintenance && (
         <div className="flex flex-wrap gap-2 mb-4">
           {d.states.refresh && (
-            <button type="button" className="btn" aria-busy={busy === 'refresh'} onClick={() => send('refresh', MAINTENANCE_LABELS.refresh)}>
-              <RefreshCw size={15} className={busy === 'refresh' ? 'anim-spin-fast anim-loader' : ''} /> {MAINTENANCE_LABELS.refresh}
+            <button type="button" className="btn" aria-busy={busy === 'refresh'} onClick={() => send('refresh', t(MAINTENANCE_LABELS.refresh))}>
+              <RefreshCw size={15} className={busy === 'refresh' ? 'anim-spin-fast anim-loader' : ''} /> {t(MAINTENANCE_LABELS.refresh)}
             </button>
           )}
           {d.states.resetMap && (
-            <ConfirmButton icon={<Eraser size={15} />} label={MAINTENANCE_LABELS.resetMap} question="Wirklich zurücksetzen?" busy={busy === 'resetMap'} onConfirm={() => send('resetMap', MAINTENANCE_LABELS.resetMap)} />
+            <ConfirmButton icon={<Eraser size={15} />} label={t(MAINTENANCE_LABELS.resetMap)} question={t('Wirklich zurücksetzen?')} busy={busy === 'resetMap'} onConfirm={() => send('resetMap', t(MAINTENANCE_LABELS.resetMap))} />
           )}
           {d.states.station && (
             <ConfirmButton
               icon={<MapPinOff size={15} />}
-              label={MAINTENANCE_LABELS.station}
+              label={t(MAINTENANCE_LABELS.station)}
               question="Station vergessen?"
               busy={busy === 'station'}
-              onConfirm={() => send('station', MAINTENANCE_LABELS.station, '')}
+              onConfirm={() => send('station', t(MAINTENANCE_LABELS.station), '')}
             />
           )}
         </div>

@@ -9,6 +9,7 @@ import { LoaderCircle, Settings, X } from 'lucide-react';
 import { clamp } from '../lib/format';
 import { useStore } from '../lib/store';
 import { useMedia } from '../lib/hooks';
+import { getLocale, t } from '../lib/i18n';
 
 /**
  * True inside subtrees that should render without continuous animations (e.g. thumbnails / previews);
@@ -25,7 +26,7 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
       type="button"
       role="switch"
       aria-checked={checked}
-      aria-label={label}
+      aria-label={label ? t(label) : undefined}
       className="switch"
       onClick={(e) => {
         e.stopPropagation();
@@ -74,7 +75,7 @@ export function Slider({ value, min = 0, max = 100, step = 1, onCommit, label, t
     <input
       type="range"
       className="slider"
-      aria-label={label}
+      aria-label={label ? t(label) : undefined}
       min={min}
       max={max}
       step={step}
@@ -148,8 +149,8 @@ function ModalLayer({ onClose, title, children, wide, zoom }: { onClose: () => v
       >
         {title && (
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold">{title}</h2>
-            <button type="button" className="btn btn-icon" onClick={onClose} aria-label="Schließen">
+            <h2 className="text-lg font-semibold">{t(title)}</h2>
+            <button type="button" className="btn btn-icon" onClick={onClose} aria-label={t('Schließen')}>
               <X size={18} />
             </button>
           </div>
@@ -165,8 +166,8 @@ export function PageHeader({ title, subtitle, children }: { title: string; subti
   return (
     <div className="page-header flex flex-wrap items-end justify-between gap-3 mb-5">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{title}</h1>
-        {subtitle && <p className="text-muted text-sm mt-1">{subtitle}</p>}
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{t(title)}</h1>
+        {subtitle && <p className="text-muted text-sm mt-1">{typeof subtitle === 'string' ? t(subtitle) : subtitle}</p>}
       </div>
       <div className="flex items-center gap-2 flex-wrap">{children}</div>
     </div>
@@ -178,8 +179,8 @@ export function Empty({ icon, title, text, children }: { icon: ReactNode; title:
   return (
     <div className="glass p-8 sm:p-12 text-center flex flex-col items-center gap-3">
       <div className="icon-bubble anim-float !w-16 !h-16 !rounded-2xl">{icon}</div>
-      <h3 className="text-lg font-semibold">{title}</h3>
-      {text && <p className="text-muted max-w-md text-sm">{text}</p>}
+      <h3 className="text-lg font-semibold">{t(title)}</h3>
+      {text && <p className="text-muted max-w-md text-sm">{t(text)}</p>}
       {children}
     </div>
   );
@@ -188,14 +189,14 @@ export function Empty({ icon, title, text, children }: { icon: ReactNode; title:
 /** Primary button that opens the settings page (used by the empty states of the pages). */
 export function OpenSettingsButton() {
   const setView = useStore((s) => s.setView);
-  return <button type="button" className="btn primary" onClick={() => setView('settings')}><Settings size={15} /> Einstellungen öffnen</button>;
+  return <button type="button" className="btn primary" onClick={() => setView('settings')}><Settings size={15} /> {t('Einstellungen öffnen')}</button>;
 }
 
 /** Placeholder while a page or a part of it is loading. */
 export function Loading({ className = 'h-40' }: { className?: string }) {
   return (
     <div className={`${className} grid place-items-center text-muted`} role="status">
-      <span className="inline-flex items-center gap-2 text-sm"><LoaderCircle size={18} className="anim-spin-fast anim-loader" aria-hidden /> Lädt …</span>
+      <span className="inline-flex items-center gap-2 text-sm"><LoaderCircle size={18} className="anim-spin-fast anim-loader" aria-hidden /> {t('Lädt …')}</span>
     </div>
   );
 }
@@ -206,7 +207,7 @@ export function Panel({ title, right, className = '', children }: { title?: Reac
     <section className={`glass p-4 sm:p-5 ${className}`}>
       {(title || right) && (
         <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
-          {title && <h2 className="section-title">{title}</h2>}
+          {title && <h2 className="section-title">{typeof title === 'string' ? t(title) : title}</h2>}
           {right}
         </div>
       )}
@@ -227,12 +228,12 @@ export function StatTile({
     <div className={`glass tile tone-${tone} p-4 flex items-center gap-3`}>
       <div className="icon-bubble on">{icon}</div>
       <div className="min-w-0">
-        <div className="text-xs text-muted">{label}</div>
+        <div className="text-xs text-muted">{t(label)}</div>
         <div className={`${valueClassName} font-bold leading-tight tabular-nums`}>
           <Ticker value={value} />
           {unit && <span className="text-sm font-medium text-muted ml-1">{unit}</span>}
         </div>
-        {sub && <div className="text-xs text-muted truncate">{sub}</div>}
+        {sub && <div className="text-xs text-muted truncate">{typeof sub === 'string' ? t(sub) : sub}</div>}
       </div>
     </div>
   );
@@ -252,7 +253,7 @@ export function Ticker({ value }: { value: ReactNode }) {
 export function LevelBar({ value, label }: { value: number; label?: string }) {
   const pct = clamp(value, 0, 100);
   return (
-    <div className="level-bar" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}>
+    <div className="level-bar" role="meter" aria-label={label ? t(label) : undefined} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}>
       <i style={{ width: `${pct}%` }} />
     </div>
   );
@@ -329,15 +330,15 @@ export function Dial({
         <div className="absolute inset-0 grid place-items-center pointer-events-none pb-3">
           <div className="text-center leading-none">
             <div className="text-3xl font-bold tabular-nums">
-              {value.toFixed(dec).replace('.', ',')}
+              {new Intl.NumberFormat(getLocale(), { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(value)}
               <span className="text-lg text-muted font-semibold">{unit}</span>
             </div>
-            {sub && <div className="text-xs text-muted mt-1.5">{sub}</div>}
+            {sub && <div className="text-xs text-muted mt-1.5">{typeof sub === 'string' ? t(sub) : sub}</div>}
           </div>
         </div>
         <div className="absolute inset-x-0 bottom-0 flex justify-between px-2">
-          <button type="button" className="btn btn-icon !rounded-full text-xl" onClick={(e) => { e.stopPropagation(); bump(-1); }} aria-label="Weniger">−</button>
-          <button type="button" className="btn btn-icon !rounded-full text-xl" onClick={(e) => { e.stopPropagation(); bump(1); }} aria-label="Mehr">+</button>
+          <button type="button" className="btn btn-icon !rounded-full text-xl" onClick={(e) => { e.stopPropagation(); bump(-1); }} aria-label={t('Weniger')}>−</button>
+          <button type="button" className="btn btn-icon !rounded-full text-xl" onClick={(e) => { e.stopPropagation(); bump(1); }} aria-label={t('Mehr')}>+</button>
         </div>
       </div>
     </div>

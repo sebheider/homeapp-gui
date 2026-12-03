@@ -11,6 +11,7 @@ import type { WasteConfig, WasteData, WasteItem } from '../../lib/types';
 import { Toggle } from '../../components/ui';
 import { WasteBin } from '../../components/Waste';
 import { Card, Field, dimUnless, toggleItem, type TabProps, useBusyAction } from './shared';
+import { getLocale } from '../../lib/i18n';
 
 const DEFAULT_WASTE: WasteConfig = { enabled: false, url: '', remindFrom: '17:00', remindUntil: '10:00', severity: 'warning', hidden: [] };
 
@@ -18,7 +19,7 @@ const DEFAULT_WASTE: WasteConfig = { enabled: false, url: '', remindFrom: '17:00
 function ExpiryNote({ last }: { last: string | null | undefined }) {
   if (!last) return null;
   const left = daysUntil(last, new Date());
-  if (left > 21) return <p className="text-xs text-muted mt-1">Termine bis {new Date(`${last}T12:00`).toLocaleDateString('de-DE')}.</p>;
+  if (left > 21) return <p className="text-xs text-muted mt-1">Termine bis {new Date(`${last}T12:00`).toLocaleDateString(getLocale())}.</p>;
   return (
     <p className="text-xs text-amber-400 mt-1">
       {left < 0 ? 'Der Kalender enthält keine künftigen Termine mehr' : `Der Kalender endet in ${left} Tagen`} – bitte die Adresse für das neue Jahr beim Entsorger abrufen und hier eintragen.
@@ -98,7 +99,7 @@ export function WasteTab({ draft, setDraft }: TabProps) {
           <div>
             <button className="btn !py-1 !text-xs" disabled={busy || !server?.enabled} onClick={refresh}><RotateCw size={13} /> Jetzt neu abrufen</button>
             <span className="text-xs text-muted ml-2">
-              {server?.fetchedAt ? `Zuletzt abgerufen ${new Date(server.fetchedAt).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}; ` : ''}
+              {server?.fetchedAt ? `Zuletzt abgerufen ${new Date(server.fetchedAt).toLocaleString(getLocale(), { dateStyle: 'short', timeStyle: 'short' })}; ` : ''}
               automatisch alle 6 Stunden (gespeicherte Adresse).
             </span>
           </div>

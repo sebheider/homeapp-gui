@@ -5,6 +5,7 @@ import { useDevices, useRooms } from '../lib/selectors';
 import { isSystemGroup, pageGroups, usePageLayout } from '../lib/layout';
 import { DeviceSection } from '../components/DeviceCards';
 import { Empty, OpenSettingsButton, PageHeader } from '../components/ui';
+import { t } from '../lib/i18n';
 
 /** Heat pump, air conditioners, radiator thermostats and temperature / humidity / CO₂ sensors. */
 export function ClimateView() {
@@ -29,7 +30,7 @@ export function ClimateView() {
   const systems = shown.filter((d) => d.type === 'heatpump' || d.type === 'climate').length;
   return (
     <div>
-      <PageHeader title="Klima & Heizung" subtitle={`${thermostats} Thermostate · ${systems} Systeme`} />
+      <PageHeader title="Klima & Heizung" subtitle={t('{thermostats} Thermostate · {systems} Systeme', { thermostats, systems })} />
       {/* groups of heat pumps / air conditioners use the wider grid for their larger cards */}
       <div className="section-flow">
         {groups.map((g) => <DeviceSection key={g.key} icon={<Icon name={g.icon} size={16} />} title={g.title} devices={g.devices} wide={isSystemGroup(g)} />)}

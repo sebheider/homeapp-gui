@@ -64,6 +64,7 @@ All other features (cameras, weather, energy, Spotify, 3D printers, mower, waste
 ## Wall tablet and kiosk
 
 Any device with a browser can serve as a wall display. Kiosk mode, night dimming and screensaver are set under **Settings → Display & controls**. Over HTTPS, HomeApp can be installed as an app (PWA).
+Choose German or English in **Settings → Display & controls → Interface language**. The choice is saved only in the current browser on the current device.
 
 Optionally, the [kiosk agent](../../kiosk-agent/README.md) controls display, presence radar (LD2410), light and CO₂ sensors on a Raspberry Pi.
 

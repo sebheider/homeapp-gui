@@ -9,6 +9,7 @@ import type { AppConfig, Device, PopupSize, Room } from '../../lib/types';
 import { Toggle } from '../../components/ui';
 import { useStore } from '../../lib/store';
 import { useMounted, useTimeouts } from '../hooks';
+import { t } from '../../lib/i18n';
 
 /** Props every settings tab receives. */
 export interface TabProps {
@@ -150,9 +151,9 @@ export function useBusyAction(): [busy: boolean, run: BusyRunner] {
 export function Field({ label, hint, note, children, className = '' }: { label: string; hint?: string; note?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <div className={className}>
-      <label className="lbl">{label}</label>
+      <label className="lbl">{t(label)}</label>
       {children}
-      {hint && <p className="text-[0.7rem] text-muted mt-1">{hint}</p>}
+      {hint && <p className="text-[0.7rem] text-muted mt-1">{t(hint)}</p>}
       {note}
     </div>
   );
@@ -163,7 +164,7 @@ export function Card({ title, children, right }: { title: string; children: Reac
   return (
     <section className="glass p-4 sm:p-5 mb-4">
       <div className="flex items-center justify-between mb-4 gap-3">
-        <h2 className="font-semibold">{title}</h2>
+        <h2 className="font-semibold">{t(title)}</h2>
         {right}
       </div>
       {children}
@@ -174,8 +175,8 @@ export function Card({ title, children, right }: { title: string; children: Reac
 /** Text label with a toggle switch on the right. */
 export const Switch = ({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) => (
   <div className="flex items-center justify-between gap-3 py-1.5">
-    <span className="text-sm">{label}</span>
-    <Toggle checked={checked} onChange={onChange} label={label} />
+    <span className="text-sm">{t(label)}</span>
+    <Toggle checked={checked} onChange={onChange} label={t(label)} />
   </div>
 );
 
@@ -193,17 +194,17 @@ export function SecretInput({ value, isSet, onChange, mono = false, mask = '•�
 
 /** Number input that maps an empty field to undefined. */
 export function NumInput({ value, onChange, placeholder }: { value: number | undefined; onChange: (v: number | undefined) => void; placeholder?: string }) {
-  return <input className="field" type="number" step="any" value={value ?? ''} placeholder={placeholder} onChange={(e) => onChange(e.target.value === '' ? undefined : Number(e.target.value))} />;
+  return <input className="field" type="number" step="any" value={value ?? ''} placeholder={placeholder ? t(placeholder) : undefined} onChange={(e) => onChange(e.target.value === '' ? undefined : Number(e.target.value))} />;
 }
 
 /** Hint shown instead of an empty list. */
 export function EmptyHint({ children }: { children: ReactNode }) {
-  return <div className="glass p-8 text-center text-sm text-muted">{children}</div>;
+  return <div className="glass p-8 text-center text-sm text-muted">{typeof children === 'string' ? t(children) : children}</div>;
 }
 
 /** Small red trash-can button. */
 export function DeleteButton({ onClick, label = 'Löschen' }: { onClick: () => void; label?: string }) {
-  return <button className="btn btn-icon danger" onClick={onClick} aria-label={label}><Trash2 size={15} /></button>;
+  return <button className="btn btn-icon danger" onClick={onClick} aria-label={t(label)}><Trash2 size={15} /></button>;
 }
 
 /* ------------------------------------------------------------ copy helpers */
@@ -212,10 +213,10 @@ export function DeleteButton({ onClick, label = 'Löschen' }: { onClick: () => v
 export function CopyUrl({ label, url }: { label: string; url: string }) {
   return (
     <div className="mt-2">
-      <div className="mb-1">{label}</div>
+      <div className="mb-1">{t(label)}</div>
       <div className="flex items-center gap-2">
         <code className="flex-1 break-all font-mono text-[0.7rem] bg-black/20 rounded-lg px-2 py-1.5 select-all">{url}</code>
-        <button className="btn btn-icon" onClick={() => navigator.clipboard?.writeText(url)} aria-label="Kopieren"><Copy size={14} /></button>
+        <button className="btn btn-icon" onClick={() => navigator.clipboard?.writeText(url)} aria-label={t('Kopieren')}><Copy size={14} /></button>
       </div>
     </div>
   );
@@ -231,8 +232,8 @@ const webhookUrl = (kind: 'motion' | 'people', camera: string, token: string) =>
 export function WebhookUrls({ camera, token }: { camera: string; token: string }) {
   return (
     <>
-      <CopyUrl label="Normale Bewegung" url={webhookUrl('motion', camera, token)} />
-      <CopyUrl label="Erweiterte Erkennung (Person)" url={webhookUrl('people', camera, token)} />
+      <CopyUrl label={t('Normale Bewegung')} url={webhookUrl('motion', camera, token)} />
+      <CopyUrl label={t('Erweiterte Erkennung (Person)')} url={webhookUrl('people', camera, token)} />
     </>
   );
 }
@@ -253,7 +254,7 @@ export function CodeBlock({ text }: { text: string }) {
           later(() => setCopied(false), 2000);
         }}
       >
-        <Copy size={13} /> {copied ? 'Kopiert' : 'Kopieren'}
+        <Copy size={13} /> {copied ? t('Kopiert') : t('Kopieren')}
       </button>
     </div>
   );

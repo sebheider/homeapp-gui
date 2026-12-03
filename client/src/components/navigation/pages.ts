@@ -6,6 +6,7 @@ import { radarAgentIds } from '../../lib/radar';
 import { LawnMower, ICONS } from '../../lib/icons';
 import { extensionPages, type ExtensionManifest } from '../../lib/extensions';
 import type { AppConfig, StateEntry, Status } from '../../lib/types';
+import { t } from '../../lib/i18n';
 
 const NAV_ICONS = { home: LayoutDashboard, weather: CloudSun, rooms: LayoutGrid, lights: Lightbulb, climate: Flame, energy: Zap, cameras: Camera, spotify: Music, printer: Printer3d, mower: LawnMower, radar: Radar };
 /** Accent colour of each page (frame of the page, launcher tiles). */
@@ -27,7 +28,7 @@ export interface NavItem {
  * with an own page follow the built-in pages.
  */
 export const navItems = (config: AppConfig | null, printer: boolean, spotify: boolean, radar: boolean, extensions: readonly ExtensionManifest[] = []): NavItem[] => [
-  ...enabledPages(config?.weather?.enabled !== false, printer, spotify, radar, hasMower(config)).map((page) => ({ ...page, icon: NAV_ICONS[page.id] })),
+  ...enabledPages(config?.weather?.enabled !== false, printer, spotify, radar, hasMower(config)).map((page) => ({ ...page, label: t(page.label), icon: NAV_ICONS[page.id] })),
   ...extensionPages(extensions, config?.extensions).map((page) => ({ ...page, icon: ICONS[page.icon] ?? Puzzle })),
 ];
 

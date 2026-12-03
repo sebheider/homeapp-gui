@@ -7,6 +7,7 @@ import { deviceStateIds, isDeviceOn, switchAllOff, useDevices, useRooms } from '
 import { pageGroups, usePageLayout } from '../lib/layout';
 import { DeviceSection } from '../components/DeviceCards';
 import { Empty, OpenSettingsButton, PageHeader } from '../components/ui';
+import { t } from '../lib/i18n';
 
 /** Every light and switchable plug, with an "only on" filter and an all-off button. */
 export function LightsView() {
@@ -25,11 +26,11 @@ export function LightsView() {
 
   return (
     <div>
-      <PageHeader title="Licht & Steckdosen" subtitle={`${on.length} von ${lights.length} eingeschaltet`}>
+      <PageHeader title="Licht & Steckdosen" subtitle={t('{on} von {total} eingeschaltet', { on: on.length, total: lights.length })}>
         <button className={`chip ${onlyOn ? 'on' : ''}`} onClick={() => setOnlyOn(!onlyOn)}>
-          <Lightbulb size={14} /> Nur eingeschaltete
+          <Lightbulb size={14} /> {t('Nur eingeschaltete')}
         </button>
-        <button className="btn" disabled={!on.length} onClick={() => switchAllOff(on, set)}><Power size={15} /> Alle aus</button>
+        <button className="btn" disabled={!on.length} onClick={() => switchAllOff(on, set)}><Power size={15} /> {t('Alle aus')}</button>
       </PageHeader>
       {shown.length === 0 ? (
         <Empty icon={<Lightbulb size={28} />} title={onlyOn ? 'Alles ist aus' : 'Keine Lichter vorhanden'} text={onlyOn ? 'Aktuell ist kein Licht eingeschaltet.' : 'Füge Lichter in den Einstellungen hinzu.'}>

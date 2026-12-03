@@ -16,6 +16,7 @@ import { POPUP_TITLE, bambuJobLine, duration, fileLabel, finishTime, percent, pr
 import type { PopupPosition, PopupSize, PrinterData, PrinterPopupEvent, PrinterPopupReason, PrinterTemp } from '../lib/types';
 import { POPUP_WIDTH, RefreshingImage, StreamImage } from './Cameras';
 import { HudPanel, toneStyle } from './Hud';
+import { getLocale, t } from '../lib/i18n';
 
 /** True while a print runs and the overview should show it (setting "Auf der Übersicht anzeigen"). */
 export const usePrintOnOverview = () =>
@@ -296,8 +297,8 @@ function PrinterPopupLayer({ popup, position, size }: { popup: PrinterPopupEvent
         <div className={`flex items-center gap-2 ${centered ? 'p-4' : 'p-3'}`}>
           <div className={`icon-bubble on ${centered ? '!w-11 !h-11' : '!w-9 !h-9'}`}><Printer3d size={centered ? 22 : 18} /></div>
           <div className="min-w-0 flex-1">
-            <div className={`font-semibold leading-tight truncate ${centered ? 'text-lg' : ''}`}>{POPUP_TITLE[popup.reason]}</div>
-            <div className="text-xs text-muted truncate">{p?.name ?? '3D-Drucker'} · {new Date(popup.ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</div>
+            <div className={`font-semibold leading-tight truncate ${centered ? 'text-lg' : ''}`}>{t(POPUP_TITLE[popup.reason])}</div>
+            <div className="text-xs text-muted truncate">{p?.name ?? t('3D-Drucker')} · {new Date(popup.ts).toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' })}</div>
           </div>
           <button type="button" className="btn btn-icon" onClick={dismiss} aria-label="Schließen"><X size={centered ? 18 : 16} /></button>
         </div>

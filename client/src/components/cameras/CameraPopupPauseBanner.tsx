@@ -4,6 +4,7 @@ import { BellOff } from 'lucide-react';
 import { useStore } from '../../lib/store';
 import { useNow } from '../../lib/hooks';
 import { CAMERA_POPUP_PAUSE_KEY, loadCameraPopupPause } from '../../lib/cameraPopups';
+import { getLocale } from '../../lib/i18n';
 
 /**
  * Remains above every page until the pause expires or is ended manually. Also keeps the pause in sync
@@ -45,7 +46,7 @@ function ActivePause({ until }: { until: number }) {
       <div className="flex-1 min-w-0" role="status">
         <strong>Kamera-Popups unterdrückt</strong>
         <span className="block text-xs text-muted">
-          In diesem Browser bis {new Date(until).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} · noch {Math.ceil((until - now) / 60000)} Min.
+          In diesem Browser bis {new Date(until).toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' })} · noch {Math.ceil((until - now) / 60000)} Min.
         </span>
       </div>
       <button type="button" className="btn !py-1.5 !px-3 !text-xs" onClick={resume}>Unterdrückung beenden</button>

@@ -1,13 +1,15 @@
-/** Number, power, time and text formatting helpers (German locale). */
+/** Number, power, time and text formatting helpers. */
+import { getLocale, t } from './i18n.ts';
 
 /** Placeholder shown for missing values. */
 export const NO_VALUE = '–';
 
 /** Number formatters by decimal count (creating an `Intl` formatter is expensive, values are formatted on every render). */
-const numberFormats = new Map<number, Intl.NumberFormat>();
+const numberFormats = new Map<string, Intl.NumberFormat>();
 const nf = (d: number) => {
-  let f = numberFormats.get(d);
-  if (!f) numberFormats.set(d, (f = new Intl.NumberFormat('de-DE', { maximumFractionDigits: d, minimumFractionDigits: 0 })));
+  const key = `${getLocale()}:${d}`;
+  let f = numberFormats.get(key);
+  if (!f) numberFormats.set(key, (f = new Intl.NumberFormat(getLocale(), { maximumFractionDigits: d, minimumFractionDigits: 0 })));
   return f;
 };
 
@@ -42,7 +44,7 @@ export const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a
 
 /** Converts a hardware position range to the UI's 0..100 percent and back. */
 export function positionScale(min: number, max: number, invert = false) {
-  if (max <= min) throw new Error('Ungültiger Positionsbereich: Maximum muss größer als Minimum sein.');
+  if (max <= min) throw new Error(t('Ungültiger Positionsbereich: Maximum muss größer als Minimum sein.'));
   return {
     percent: (value: unknown) => {
       const percent = clamp((toNum(value, min) - min) / (max - min) * 100, 0, 100);
@@ -55,27 +57,27 @@ export function positionScale(min: number, max: number, invert = false) {
 /** Number with at least two digits ("07"), e.g. for the digits of a clock. */
 export const pad2 = (n: number) => String(n).padStart(2, '0');
 
-const clockFormat = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit' });
 /** Local wall-clock time "HH:MM" of a timestamp or date. */
-export const clockTime = (t: number | Date) => clockFormat.format(t);
+export const clockTime = (t: number | Date) => new Intl.DateTimeFormat(getLocale(), { hour: '2-digit', minute: '2-digit' }).format(t);
 
 /** Greeting that matches the time of day. */
 export function greeting(d = new Date()) {
   const h = d.getHours();
-  if (h < 5) return 'Gute Nacht';
-  if (h < 11) return 'Guten Morgen';
-  if (h < 17) return 'Guten Tag';
-  if (h < 22) return 'Guten Abend';
-  return 'Gute Nacht';
+  if (h < 5) return t('Gute Nacht');
+  if (h < 11) return t('Guten Morgen');
+  if (h < 17) return t('Guten Tag');
+  if (h < 22) return t('Guten Abend');
+  return t('Gute Nacht');
 }
 
 /** Relative time in seconds / minutes / hours, e.g. "vor 5 min". */
 export const timeAgo = (ts: number) => {
   // never "vor -2 s" when the clocks of server and browser differ slightly
   const s = Math.max(0, Math.round((Date.now() - ts) / 1000));
-  if (s < 60) return `vor ${s} s`;
-  if (s < 3600) return `vor ${Math.round(s / 60)} min`;
-  return `vor ${Math.round(s / 3600)} h`;
+  const relative = new Intl.RelativeTimeFormat(getLocale(), { numeric: 'always', style: 'short' });
+  if (s < 60) return relative.format(-s, 'second');
+  if (s < 3600) return relative.format(-Math.round(s / 60), 'minute');
+  return relative.format(-Math.round(s / 3600), 'hour');
 };
 
 /** Parses "value:Label,value2:Label2" style lists used in the settings editor. */

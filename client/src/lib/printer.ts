@@ -4,6 +4,7 @@
  * "hide until this print ends", stored per browser).
  */
 import type { BambuDetails, PrinterData, PrinterPopupEvent, PrinterPopupReason, PrinterStateKey } from './types';
+import { getLocale, t } from './i18n.ts';
 
 /** German label and accent colour per printer state. */
 export const PRINTER_STATE: Record<PrinterStateKey, { label: string; color: string }> = {
@@ -21,9 +22,10 @@ export const PRINTER_STATE: Record<PrinterStateKey, { label: string; color: stri
 
 /** Label and colour of the printer as a whole: an unreachable printer / OctoPrint wins over the printer state. */
 export function printerStatus(p: Pick<PrinterData, 'connected' | 'error' | 'state'> | null | undefined) {
-  if (!p) return { label: 'Nicht eingerichtet', color: PRINTER_STATE.offline.color };
-  if (!p.connected) return p.error ? { label: 'Nicht erreichbar', color: PRINTER_STATE.error.color } : PRINTER_STATE.connecting;
-  return PRINTER_STATE[p.state] ?? PRINTER_STATE.unknown;
+  if (!p) return { label: t('Nicht eingerichtet'), color: PRINTER_STATE.offline.color };
+  if (!p.connected) return p.error ? { label: t('Nicht erreichbar'), color: PRINTER_STATE.error.color } : { ...PRINTER_STATE.connecting, label: t(PRINTER_STATE.connecting.label) };
+  const state = PRINTER_STATE[p.state] ?? PRINTER_STATE.unknown;
+  return { ...state, label: t(state.label) };
 }
 
 /** Title of the pop-up per reason. */
@@ -45,9 +47,6 @@ export function duration(seconds: number | null | undefined): string {
   return h ? `${h} h ${String(m).padStart(2, '0')} min` : `${m} min`;
 }
 
-const clock = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit' });
-const weekday = new Intl.DateTimeFormat('de-DE', { weekday: 'short' });
-
 /** Expected end of the print: "18:42", "morgen 06:10" or "Mo. 09:00"; null if unknown. */
 export function finishTime(secondsLeft: number | null | undefined, now = Date.now()): string | null {
   if (secondsLeft == null || !Number.isFinite(secondsLeft) || secondsLeft < 0) return null;
@@ -55,10 +54,10 @@ export function finishTime(secondsLeft: number | null | undefined, now = Date.no
   const start = new Date(now);
   start.setHours(0, 0, 0, 0);
   const days = Math.floor((end.getTime() - start.getTime()) / 86400000);
-  const time = clock.format(end);
+  const time = new Intl.DateTimeFormat(getLocale(), { hour: '2-digit', minute: '2-digit' }).format(end);
   if (days <= 0) return time;
-  if (days === 1) return `morgen ${time}`;
-  return `${weekday.format(end)} ${time}`;
+  if (days === 1) return `${t('morgen')} ${time}`;
+  return `${new Intl.DateTimeFormat(getLocale(), { weekday: 'short' }).format(end)} ${time}`;
 }
 
 /** Progress in whole percent (0 … 100), null if unknown. */
@@ -99,14 +98,14 @@ export function bambuJobLine(p: Pick<PrinterData, 'active' | 'bambu' | 'stateTex
 /** WiFi signal (dBm) as text with a rough quality: "-53 dBm (gut)". */
 export function wifiText(dbm: number | null | undefined): string | null {
   if (dbm == null || !Number.isFinite(dbm)) return null;
-  const q = dbm >= -55 ? 'sehr gut' : dbm >= -67 ? 'gut' : dbm >= -75 ? 'mäßig' : 'schwach';
+  const q = t(dbm >= -55 ? 'sehr gut' : dbm >= -67 ? 'gut' : dbm >= -75 ? 'mäßig' : 'schwach');
   return `${dbm} dBm (${q})`;
 }
 
 /** Humidity of an AMS: percent if known, otherwise the level 1 (wet) … 5 (dry) of older firmware. */
 export function amsHumidity(unit: Pick<BambuDetails['ams']['units'][number], 'humidity' | 'humidityLevel'>): string | null {
   if (unit.humidity != null) return `${unit.humidity} %`;
-  if (unit.humidityLevel != null && unit.humidityLevel > 0) return `Stufe ${unit.humidityLevel} von 5`;
+  if (unit.humidityLevel != null && unit.humidityLevel > 0) return t('Stufe {level} von 5', { level: unit.humidityLevel });
   return null;
 }
 
@@ -120,7 +119,7 @@ export function isLightColor(hex: string | null | undefined): boolean {
 
 /** Filament length (mm) as "3,8 m". */
 export const filamentText = (mm: number | null | undefined) =>
-  mm == null ? null : `${new Intl.NumberFormat('de-DE', { maximumFractionDigits: mm >= 10000 ? 0 : 1 }).format(mm / 1000)} m`;
+  mm == null ? null : `${new Intl.NumberFormat(getLocale(), { maximumFractionDigits: mm >= 10000 ? 0 : 1 }).format(mm / 1000)} m`;
 
 /** CSS transform that shows the webcam picture like OctoPrint does (mirrored / rotated by 90° anticlockwise). */
 export function webcamTransform(w: Pick<PrinterData['webcam'], 'flipH' | 'flipV' | 'rotate90'> | null | undefined): string | undefined {
