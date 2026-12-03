@@ -1,11 +1,10 @@
 /** Settings tab "Benachrichtigungen": user-defined alarms and hints based on datapoint values. */
 import { BellPlus, Droplets, DoorOpen, Plus, Thermometer } from 'lucide-react';
-import { useStore } from '../../lib/store';
 import { ALERT_OPS, NUMERIC_OPS, SEVERITY, TARGET_VIEWS } from '../../lib/alerts';
 import { DEVICE_TYPES } from '../../lib/deviceTypes';
 import type { AlertOp, AlertRule, Device, Severity } from '../../lib/types';
 import { StatePicker } from '../../components/Pickers';
-import { Card, DeleteButton, EmptyHint, Field, NumInput, Switch, patchById, uid, type TabProps } from './shared';
+import { Card, DeleteButton, EmptyHint, Field, NumInput, Switch, patchById, uid, type TabProps, useInventory } from './shared';
 
 /** Templates for the most common notifications (the user picks the sensor afterwards). */
 const PRESETS: { label: string; icon: typeof Plus; rule: Partial<AlertRule> }[] = [
@@ -29,10 +28,7 @@ function deviceChoices(devices: Device[], roomName: Map<string, string>) {
 /** List of notification rules with an editor per rule. */
 export function AlertsTab({ draft, setDraft }: TabProps) {
   // demo mode: the sample devices are only in the live config
-  const live = useStore((s) => s.config);
-  const demo = useStore((s) => Boolean(s.status?.demo));
-  const devices = demo && !draft.devices.length ? live?.devices ?? [] : draft.devices;
-  const rooms = demo && !draft.rooms.length ? live?.rooms ?? [] : draft.rooms;
+  const { demo, devices, rooms } = useInventory(draft);
   const roomName = new Map(rooms.map((r) => [r.id, r.name]));
   const choices = deviceChoices(devices, roomName);
   const rules = draft.alerts ?? [];

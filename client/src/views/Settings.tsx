@@ -51,7 +51,11 @@ const TABS: { id: Tab; label: string; group: string; description: string; icon: 
   { id: 'modules', label: 'Module', group: 'System', description: 'Integrierte Module deaktivieren, externe Module installieren, aktivieren und einrichten.', icon: Puzzle, Component: ModulesTab },
   { id: 'connection', label: 'Verbindungen & Zugriff', group: 'System', description: 'Datenquelle und Surveillance Station einrichten.', icon: Network, Component: ConnectionTab },
 ];
+/** Group headings in the order of their first area. */
 const GROUPS = [...new Set(TABS.map((t) => t.group))];
+
+/** The given areas sorted into their groups; groups without a match are left out (used by picker and side nav). */
+const groupTabs = (tabs: TabInfo[]) => GROUPS.map((group) => ({ group, entries: tabs.filter((t) => t.group === group) })).filter((g) => g.entries.length > 0);
 
 /** Area to open from the address (`?tab=spotify`, used when Spotify's login returns). */
 function tabFromAddress(): Tab {
@@ -117,29 +121,26 @@ function TabPicker({ active, onPick }: { active: TabInfo; onPick: (tab: Tab) => 
       <Modal open={open} onClose={() => setOpen(false)} title="Einstellungsbereich" wide>
         <div className="grid gap-5">
           <TabSearch query={query} setQuery={setQuery} />
-          {GROUPS.map((group) => {
-            const entries = matches.filter((t) => t.group === group);
-            return entries.length > 0 && (
-              <section key={group}>
-                <h3 className="section-title mb-2">{group}</h3>
-                <div className="grid gap-2.5 sm:grid-cols-2">
-                  {entries.map((t) => {
-                    const Icon = t.icon;
-                    const current = t.id === active.id;
-                    return (
-                      <button key={t.id} className={`settings-tile ${current ? 'on' : ''}`} onClick={() => pick(t.id)} aria-current={current ? 'page' : undefined}>
-                        <span className={`icon-bubble tone-violet ${current ? 'on' : ''}`}><Icon size={20} /></span>
-                        <span className="min-w-0">
-                          <span className="block font-semibold">{t.label}</span>
-                          <span className="block text-xs text-muted line-clamp-2">{t.description}</span>
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
-            );
-          })}
+          {groupTabs(matches).map(({ group, entries }) => (
+            <section key={group}>
+              <h3 className="section-title mb-2">{group}</h3>
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                {entries.map((t) => {
+                  const Icon = t.icon;
+                  const current = t.id === active.id;
+                  return (
+                    <button key={t.id} className={`settings-tile ${current ? 'on' : ''}`} onClick={() => pick(t.id)} aria-current={current ? 'page' : undefined}>
+                      <span className={`icon-bubble tone-violet ${current ? 'on' : ''}`}><Icon size={20} /></span>
+                      <span className="min-w-0">
+                        <span className="block font-semibold">{t.label}</span>
+                        <span className="block text-xs text-muted line-clamp-2">{t.description}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
           {matches.length === 0 && <p className="text-sm text-muted" role="status">Kein passender Bereich gefunden.</p>}
         </div>
       </Modal>
@@ -250,20 +251,17 @@ export function SettingsView() {
         <nav aria-label="Einstellungsbereiche" className="settings-nav glass p-3 hidden lg:block">
           <div className="mb-4"><TabSearch query={query} setQuery={setQuery} /></div>
           <div className="grid gap-4">
-            {GROUPS.map((group) => {
-              const entries = matches.filter((t) => t.group === group);
-              return entries.length > 0 && (
-                <div key={group}>
-                  <h2 className="text-xs text-muted font-semibold uppercase tracking-wider px-2 mb-1">{group}</h2>
-                  <div className="flex flex-col gap-1">
-                    {entries.map((t) => {
-                      const Icon = t.icon;
-                      return <button key={t.id} aria-current={tab === t.id ? 'page' : undefined} aria-controls="settings-content" className={`chip !rounded-xl text-left !justify-start ${tab === t.id ? 'on' : ''}`} onClick={() => setTab(t.id)}><Icon size={15} /> {t.label}</button>;
-                    })}
-                  </div>
+            {groupTabs(matches).map(({ group, entries }) => (
+              <div key={group}>
+                <h2 className="text-xs text-muted font-semibold uppercase tracking-wider px-2 mb-1">{group}</h2>
+                <div className="flex flex-col gap-1">
+                  {entries.map((t) => {
+                    const Icon = t.icon;
+                    return <button key={t.id} aria-current={tab === t.id ? 'page' : undefined} aria-controls="settings-content" className={`chip !rounded-xl text-left !justify-start ${tab === t.id ? 'on' : ''}`} onClick={() => setTab(t.id)}><Icon size={15} /> {t.label}</button>;
+                  })}
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
           {matches.length === 0 && <p className="text-sm text-muted p-2" role="status">Kein passender Bereich gefunden.</p>}
         </nav>

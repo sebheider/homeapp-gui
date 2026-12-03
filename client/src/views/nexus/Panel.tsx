@@ -5,6 +5,7 @@ import { useStore, type View } from '../../lib/store';
 import { NX } from '../../components/HomeTwin';
 import { toneStyle } from '../../components/Hud';
 
+/** Inline style that sets the panel accent colour `--tc` used by the nexus.css rules. */
 export const tc = (c: string) => ({ '--tc': c }) as CSSProperties;
 
 /** Glass panel with cut corners; `to` makes the header a link to that page. */

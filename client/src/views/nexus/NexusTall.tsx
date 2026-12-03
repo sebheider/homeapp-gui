@@ -1,3 +1,4 @@
+/** Portrait-format (kiosk) layout of the "Nexus" design. */
 import type { ReactNode } from 'react';
 import { useStore } from '../../lib/store';
 import type { WeatherData } from '../../lib/api';

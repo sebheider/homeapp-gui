@@ -5,7 +5,7 @@
 import type { ReactNode } from 'react';
 import { Plus } from 'lucide-react';
 import type { TimeWindow } from '../../lib/types';
-import { DeleteButton, toggleItem } from './shared';
+import { DeleteButton, toggleItem, useRowKeys } from './shared';
 
 /** Weekdays in German order (Monday first) with their JavaScript day numbers. */
 export const WEEKDAYS: { day: number; label: string }[] = [
@@ -17,6 +17,7 @@ export const WEEKDAYS: { day: number; label: string }[] = [
   { day: 6, label: 'Sa' },
   { day: 0, label: 'So' },
 ];
+/** All weekdays (0 = Sunday, as `Date.getDay()`). */
 export const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
 
 /** Toggle chip used for kinds, weekdays and cameras. */
@@ -59,12 +60,17 @@ export function TimeWindowList({ windows, onChange, template, addLabel, empty }:
   addLabel: string;
   empty: string;
 }) {
+  const rows = useRowKeys();
   const update = (i: number, p: Partial<TimeWindow>) => onChange(windows.map((w, j) => (j === i ? { ...w, ...p } : w)));
+  const remove = (i: number) => {
+    rows.removeAt(i);
+    onChange(windows.filter((_, j) => j !== i));
+  };
   return (
     <div className="flex flex-col gap-2">
       {windows.length === 0 && <p className="text-xs text-muted">{empty}</p>}
       {windows.map((w, i) => (
-        <div key={i} className="rounded-2xl border border-line p-3 flex flex-wrap items-start gap-x-6 gap-y-2">
+        <div key={rows.keyAt(i)} className="rounded-2xl border border-line p-3 flex flex-wrap items-start gap-x-6 gap-y-2">
           <div>
             <label className="lbl">Wochentage</label>
             <DayChips days={w.days} onChange={(days) => update(i, { days })} />
@@ -73,7 +79,7 @@ export function TimeWindowList({ windows, onChange, template, addLabel, empty }:
             <label className="lbl">Uhrzeit von – bis</label>
             <TimeRange value={w} onChange={(p) => update(i, p)} />
           </div>
-          <div className="ml-auto self-center"><DeleteButton onClick={() => onChange(windows.filter((_, j) => j !== i))} label="Zeitraum löschen" /></div>
+          <div className="ml-auto self-center"><DeleteButton onClick={() => remove(i)} label="Zeitraum löschen" /></div>
         </div>
       ))}
       <button type="button" className="btn !py-1.5 !text-xs self-start" onClick={() => onChange([...windows, { ...template, days: [...template.days] }])}><Plus size={14} /> {addLabel}</button>

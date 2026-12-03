@@ -1,3 +1,4 @@
+/** Clock widget of the own start page: time, greeting, date and optionally the status chips. */
 import { greeting } from '../../../lib/format';
 import type { Overview } from '../../../lib/overview';
 import type { EnergyValues } from '../../../components/Energy';

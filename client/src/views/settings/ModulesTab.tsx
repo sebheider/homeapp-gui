@@ -233,6 +233,7 @@ const EXAMPLE = JSON.stringify({
   page: { cards: [{ type: 'value', datapoint: 'water', unit: '°C', decimals: 1 }, { type: 'switch', datapoint: 'pump' }] },
 }, null, 2);
 
+/** Tab "Module": switch built-in modules off, install, enable and configure external modules. */
 export function ModulesTab({ draft, setDraft }: TabProps) {
   return (
     <>

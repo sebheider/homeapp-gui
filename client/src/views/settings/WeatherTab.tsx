@@ -6,7 +6,7 @@ import { useStore } from '../../lib/store';
 import { WEATHER_FIELDS } from '../../lib/weatherFields';
 import { StatePicker } from '../../components/Pickers';
 import { Toggle } from '../../components/ui';
-import { Card, Field, NumInput, Switch, dimUnless, sectionSetter, type TabProps } from './shared';
+import { Card, Field, NumInput, Switch, dimUnless, sectionSetter, type TabProps, useBusyAction } from './shared';
 
 /** Location search, coordinates, radar switch and the datapoint mapping of a local weather station. */
 export function WeatherTab({ draft, setDraft }: TabProps) {
@@ -15,37 +15,24 @@ export function WeatherTab({ draft, setDraft }: TabProps) {
   const set = sectionSetter(draft, setDraft, 'weather');
   const [query, setQuery] = useState('');
   const [hits, setHits] = useState<GeoHit[] | null>(null);
-  const [searching, setSearching] = useState(false);
-  const [detecting, setDetecting] = useState(false);
+  const [searching, runSearch] = useBusyAction();
+  const [detecting, runDetect] = useBusyAction();
 
   const search = async () => {
     if (query.trim().length < 2) return;
-    setSearching(true);
-    try {
-      setHits(await api.geocode(query));
-    } catch (e) {
-      toast((e as Error).message, 'error');
-    } finally {
-      setSearching(false);
-    }
+    await runSearch(async () => setHits(await api.geocode(query)));
   };
 
   /** Runs the discovery and takes over only the weather station datapoints. */
-  const detect = async () => {
-    setDetecting(true);
-    try {
+  const detect = () =>
+    runDetect(async () => {
       const found = await api.discover();
       if (!found.weather) toast('Keine Wetterstation in ioBroker erkannt', 'error');
       else {
         set({ states: { ...w.states, ...found.weather.states } });
         toast(`${Object.keys(found.weather.states).length} Datenpunkte der Wetterstation zugeordnet – jetzt speichern`, 'success');
       }
-    } catch (e) {
-      toast((e as Error).message, 'error');
-    } finally {
-      setDetecting(false);
-    }
-  };
+    });
 
   const pickLocation = (h: GeoHit) => {
     set({ name: h.name, latitude: h.latitude, longitude: h.longitude });

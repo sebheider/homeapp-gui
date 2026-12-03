@@ -1,3 +1,4 @@
+/** Dispatcher that renders the content of one widget of the own start page by its type. */
 import { useContext } from 'react';
 import { useStore } from '../../../lib/store';
 import type { Overview } from '../../../lib/overview';

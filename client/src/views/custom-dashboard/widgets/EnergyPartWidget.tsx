@@ -1,3 +1,4 @@
+/** Energy detail widget of the own start page: a single figure or history curve of the energy page. */
 import type { ReactNode } from 'react';
 import { num, power } from '../../../lib/format';
 import { WIDGETS, widgetPart, type Widget } from '../../../lib/widgets';

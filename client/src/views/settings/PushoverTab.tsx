@@ -8,7 +8,7 @@ import { api } from '../../lib/api';
 import { useStore } from '../../lib/store';
 import type { PushEvent, PushPriority, PushoverConfig, PushoverStatus } from '../../lib/types';
 import { Toggle } from '../../components/ui';
-import { Card, Field, Switch, dimUnless, type TabProps } from './shared';
+import { Card, Field, LONG_MASK, SecretInput, Switch, dimUnless, type TabProps, useBusyAction } from './shared';
 
 const ev = (enabled: boolean, priority: PushPriority) => ({ enabled, priority });
 const DEFAULT_PUSHOVER: PushoverConfig = {
@@ -92,29 +92,28 @@ function StatusLine({ status, enabled }: { status: PushoverStatus | null; enable
   );
 }
 
+/** Tab "Pushover": keys of the Pushover account and which events are pushed to the phone. */
 export function PushoverTab({ draft, setDraft }: TabProps) {
   const p: PushoverConfig = { ...DEFAULT_PUSHOVER, ...draft.pushover, events: { ...DEFAULT_PUSHOVER.events, ...draft.pushover?.events } };
   const set = (patch: Partial<PushoverConfig>) => setDraft({ ...draft, pushover: { ...p, ...patch } });
   const setEvent = (key: PushEvent, patch: Partial<PushoverConfig['events'][PushEvent]>) => set({ events: { ...p.events, [key]: { ...p.events[key], ...patch } } });
   const toast = useStore((s) => s.toast);
   const [status, setStatus] = useState<PushoverStatus | null>(null);
-  const [testing, setTesting] = useState(false);
+  const [testing, run] = useBusyAction();
   useEffect(() => {
-    api.pushoverStatus().then(setStatus).catch(() => setStatus(null));
+    let alive = true;
+    api.pushoverStatus().then((s) => alive && setStatus(s)).catch(() => alive && setStatus(null));
+    return () => {
+      alive = false;
+    };
   }, []);
   const hasKeys = Boolean((p.user || p.userSet) && (p.token || p.tokenSet));
 
-  const test = async () => {
-    setTesting(true);
-    try {
+  const test = () =>
+    run(async () => {
       await api.pushoverTest(p);
       toast('Testnachricht gesendet', 'success');
-    } catch (e) {
-      toast((e as Error).message, 'error');
-    } finally {
-      setTesting(false);
-    }
-  };
+    });
 
   return (
     <>
@@ -126,10 +125,10 @@ export function PushoverTab({ draft, setDraft }: TabProps) {
         <div className={`grid sm:grid-cols-2 gap-4 ${dimUnless(p.enabled)}`}>
           {/* the stored keys are never sent to the browser; an empty field keeps them */}
           <Field label="Benutzer- oder Gruppen-Schlüssel" hint={`${p.userSet ? 'Gespeichert – leer lassen, um ihn zu behalten. ' : ''}Steht nach der Anmeldung oben auf pushover.net („Your User Key“).`}>
-            <input className="field font-mono" type="password" autoComplete="new-password" value={p.user ?? ''} placeholder={p.userSet ? '••••••••••••••••' : ''} onChange={(e) => set({ user: e.target.value })} />
+            <SecretInput mono mask={LONG_MASK} value={p.user} isSet={p.userSet} onChange={(user) => set({ user })} />
           </Field>
           <Field label="API-Token der Anwendung" hint={`${p.tokenSet ? 'Gespeichert – leer lassen, um ihn zu behalten. ' : ''}Token der eigenen Pushover-Anwendung.`}>
-            <input className="field font-mono" type="password" autoComplete="new-password" value={p.token ?? ''} placeholder={p.tokenSet ? '••••••••••••••••' : ''} onChange={(e) => set({ token: e.target.value })} />
+            <SecretInput mono mask={LONG_MASK} value={p.token} isSet={p.tokenSet} onChange={(token) => set({ token })} />
           </Field>
           <Field label="Geräte" hint="Gerätenamen aus Pushover, mit Komma getrennt. Leer = alle Geräte.">
             <input className="field" value={p.device} maxLength={100} placeholder="z. B. iphone,ipad" onChange={(e) => set({ device: e.target.value })} />

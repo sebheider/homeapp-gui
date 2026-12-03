@@ -12,7 +12,8 @@ export function CamerasView() {
   const cameras = useStore((s) => s.cameras);
   const motion = useStore((s) => s.motion);
   const open = useStore((s) => s.openCamera);
-  const status = useStore((s) => s.status);
+  // only the error text: the whole status object changes with every connection update
+  const survError = useStore((s) => s.status?.surveillance.error);
   const refreshCameras = useStore((s) => s.refreshCameras);
 
   // always show the current list when the page is opened
@@ -22,7 +23,7 @@ export function CamerasView() {
 
   return (
     <div>
-      <PageHeader title="Kameras" subtitle={status?.surveillance.error ?? `${cameras.length} Kameras · Bewegungen werden automatisch eingeblendet`} />
+      <PageHeader title="Kameras" subtitle={survError ?? `${cameras.length} Kameras · Bewegungen werden automatisch eingeblendet`} />
       {cameras.length === 0 ? (
         <Empty icon={<Camera size={28} />} title="Keine Kameras gefunden" text="Verbinde die Synology Surveillance Station in den Einstellungen, damit deine Kameras hier erscheinen.">
           <OpenSettingsButton />

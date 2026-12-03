@@ -1,3 +1,4 @@
+/** Music panel of the "Nexus" design (Spotify player while something plays). */
 import { useStore } from '../../lib/store';
 import { SpotifyControls, SpotifyCover, SpotifyProgress, SpotifyVolume, useSpotifyOnDashboard, Equalizer } from '../../components/Spotify';
 import { NX } from '../../components/HomeTwin';
