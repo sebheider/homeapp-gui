@@ -1,3 +1,4 @@
+/** Free-text widget of the own start page. */
 import type { Widget } from '../../../lib/widgets';
 import { HudPanel } from '../../../components/Hud';
 import { C } from '../../dashboard/colors';

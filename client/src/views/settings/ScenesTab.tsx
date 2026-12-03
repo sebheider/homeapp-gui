@@ -2,7 +2,7 @@
 import { Plus, Trash2 } from 'lucide-react';
 import type { Scene, SceneAction } from '../../lib/types';
 import { IconPicker, StatePicker } from '../../components/Pickers';
-import { Card, DeleteButton, EmptyHint, Field, patchById, uid, type TabProps } from './shared';
+import { Card, DeleteButton, EmptyHint, Field, patchById, uid, type TabProps, useRowKeys } from './shared';
 
 /** Interprets the text of a value field: "true" / "false", numbers, otherwise the text itself. */
 const parseActionValue = (t: string): SceneAction['value'] =>
@@ -12,6 +12,11 @@ const parseActionValue = (t: string): SceneAction['value'] =>
 export function ScenesTab({ draft, setDraft }: TabProps) {
   const update = (id: string, p: Partial<Scene>) => setDraft({ ...draft, scenes: patchById(draft.scenes, id, p) });
   /** Changes one action of a scene. */
+  const rows = useRowKeys();
+  const removeAction = (s: Scene, i: number) => {
+    rows.removeAt(i, s.id);
+    update(s.id, { actions: s.actions.filter((_, j) => j !== i) });
+  };
   const updateAction = (s: Scene, i: number, p: Partial<SceneAction>) => update(s.id, { actions: s.actions.map((x, j) => (j === i ? { ...x, ...p } : x)) });
   const addScene = () => setDraft({ ...draft, scenes: [...draft.scenes, { id: uid('szene', draft.scenes.map((s) => s.id)), name: 'Neue Szene', icon: 'sparkles', actions: [] }] });
   return (
@@ -29,7 +34,7 @@ export function ScenesTab({ draft, setDraft }: TabProps) {
           <h3 className="section-title mb-2">Aktionen</h3>
           <div className="flex flex-col gap-2">
             {s.actions.map((a, i) => (
-              <div key={i} className="flex gap-2 items-start">
+              <div key={rows.keyAt(i, s.id)} className="flex gap-2 items-start">
                 <div className="flex-1"><StatePicker value={a.state} onChange={(state) => updateAction(s, i, { state })} /></div>
                 <input
                   className="field !w-28 font-mono !text-xs"
@@ -37,7 +42,7 @@ export function ScenesTab({ draft, setDraft }: TabProps) {
                   title="Wert: true, false, Zahl oder Text"
                   onChange={(e) => updateAction(s, i, { value: parseActionValue(e.target.value) })}
                 />
-                <button className="btn btn-icon danger" onClick={() => update(s.id, { actions: s.actions.filter((_, j) => j !== i) })} aria-label="Aktion entfernen"><Trash2 size={14} /></button>
+                <button className="btn btn-icon danger" onClick={() => removeAction(s, i)} aria-label="Aktion entfernen"><Trash2 size={14} /></button>
               </div>
             ))}
           </div>

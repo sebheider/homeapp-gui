@@ -120,8 +120,13 @@ export function CustomDashboard({ fill = false }: { fill?: boolean }) {
   };
   const finish = async () => {
     setSaving(true);
-    const ok = await save({ widgets });
-    setSaving(false);
+    // `finally`: the button must not stay locked should the save throw instead of reporting false
+    let ok = false;
+    try {
+      ok = await save({ widgets });
+    } finally {
+      setSaving(false);
+    }
     if (ok) edit(null);
   };
   const configured = settingsOf ? widgets.find((w) => w.id === settingsOf) : undefined;

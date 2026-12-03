@@ -7,6 +7,7 @@ import type { SpotifyDevice } from '../../lib/types';
 import { Toggle } from '../../components/ui';
 import { Card, CopyUrl, Field, NumInput, Switch, dimUnless, sectionSetter, type TabProps } from './shared';
 
+/** Tab "Spotify": connect the account, choose the amplifier and set up the mini-player of the overview. */
 export function SpotifyTab({ draft, setDraft }: TabProps) {
   const sp = draft.spotify;
   const set = sectionSetter(draft, setDraft, 'spotify');

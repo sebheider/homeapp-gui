@@ -1,3 +1,4 @@
+/** Placeholder panel of a widget whose data source is missing. */
 import { WIDGETS, type WidgetType } from '../../../lib/widgets';
 import { HudPanel } from '../../../components/Hud';
 import { C } from '../../dashboard/colors';

@@ -52,6 +52,7 @@ function fallbackHints(a: KioskAgent) {
   ].filter((h): h is string => Boolean(h));
 }
 
+/** One kiosk agent: online state, current readings, what it falls back to without sensors and its errors. */
 function AgentRow({ a }: { a: KioskAgent }) {
   const values = Object.entries(VALUE_LABEL).filter(([k]) => a.values[k] !== undefined).map(([k, f]) => f(a.values[k])).filter(Boolean);
   const fallback = fallbackHints(a);
@@ -71,6 +72,7 @@ function AgentRow({ a }: { a: KioskAgent }) {
   );
 }
 
+/** Tab "Kiosk-Sensoren": the kiosk agents with their live readings and the presence / light / CO₂ settings. */
 export function KioskTab({ draft, setDraft, kioskToken }: TabProps) {
   const k = { ...DEFAULT_KIOSK, ...draft.kiosk };
   const set = (p: Partial<KioskConfig>) => setDraft({ ...draft, kiosk: { ...k, ...p } });

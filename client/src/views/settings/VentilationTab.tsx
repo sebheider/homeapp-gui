@@ -23,6 +23,7 @@ const POINTS: { key: keyof Pick<VentilationRoom, 'humidity' | 'co2' | 'temperatu
   { key: 'window', label: 'Fensterkontakt (optional)' },
 ];
 
+/** Tab "Lüftung": airing recommendation from humidity, CO₂ and outside air – thresholds and rooms. */
 export function VentilationTab({ draft, setDraft }: TabProps) {
   const v = { ...DEFAULT_VENTILATION, ...draft.ventilation };
   const set = (p: Partial<VentilationConfig>) => setDraft({ ...draft, ventilation: { ...v, ...p } });

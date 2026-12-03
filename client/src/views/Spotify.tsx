@@ -15,6 +15,7 @@ import type { SpotifyCollection, SpotifyDevice, SpotifySearchResult, SpotifyStat
 import { DeviceIcon, Equalizer, SPOTIFY_GREEN, SpotifyControls, SpotifyCover, SpotifyProgress, SpotifyVolume } from '../components/Spotify';
 import { toneStyle } from '../components/Hud';
 import { Empty, Loading, OpenSettingsButton, PageHeader, Panel } from '../components/ui';
+import { useTimeouts } from './hooks';
 
 /** Loads data with `fn` whenever one of `deps` changes; `reload` loads again. */
 function useLoad<T>(fn: () => Promise<T>, deps: unknown[], enabled = true) {
@@ -241,8 +242,11 @@ function SearchPanel({ s, onQueued }: { s: SpotifyState; onQueued?: () => void }
   useEffect(() => {
     const query = q.trim();
     if (!query) {
+      // invalidate a search that is still running, so its answer does not refill the cleared list
+      seq.current++;
       setResult(null);
       setError(null);
+      setBusy(false);
       return;
     }
     const n = ++seq.current;
@@ -303,6 +307,8 @@ export function SpotifyView() {
   const trackUri = s?.track?.uri ?? null;
   const queue = useLoad(() => api.spotifyQueue(), [trackUri], ready);
   const recent = useLoad(() => api.spotifyRecent(), [trackUri], ready);
+  // reloading the queue shortly after "add to queue" is cancelled when the page is left
+  const later = useTimeouts();
 
   if (!s?.enabled) {
     return (
@@ -330,7 +336,7 @@ export function SpotifyView() {
   // the kiosk mode, `lg:` media queries would use real pixels):
   //   wide:   player | search, below "Als Nächstes" | "Zuletzt gehört", playlists at the bottom
   //   narrow: player, "Als Nächstes" | "Zuletzt gehört" (one below the other on phones), search, playlists
-  const queued = () => window.setTimeout(queue.reload, 600);
+  const queued = () => later(queue.reload, 600);
   return (
     <div className="@container">
       <PageHeader title="Spotify" subtitle={subtitle || undefined}>

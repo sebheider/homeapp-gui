@@ -1,3 +1,4 @@
+/** "Add widget" catalogue of the editor of the own start page. */
 import { Plus } from 'lucide-react';
 import { MAX_WIDGETS, WIDGETS, WIDGET_PARTS, WIDGET_TYPES, type WidgetOptions, type WidgetPart, type WidgetType } from '../../../lib/widgets';
 import { Modal } from '../../../components/ui';

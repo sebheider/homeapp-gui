@@ -1,3 +1,4 @@
+/** Lights panel of the "Nexus" design. */
 import { useStore } from '../../lib/store';
 import { switchAllOff } from '../../lib/selectors';
 import type { Overview } from '../../lib/overview';

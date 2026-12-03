@@ -2,7 +2,7 @@
 import { useStore } from '../../lib/store';
 import type { EnvDefault } from '../../lib/api';
 import { Toggle } from '../../components/ui';
-import { Card, Field, NumInput, Switch, WebhookUrls, dimUnless, sectionSetter, type TabProps } from './shared';
+import { Card, Field, NumInput, SecretInput, Switch, WebhookUrls, dimUnless, sectionSetter, type TabProps } from './shared';
 import { WriteAccessCard } from './WriteAccessCard';
 
 /**
@@ -73,7 +73,7 @@ export function ConnectionTab({ draft, setDraft, webhookToken, envDefaults, rese
           <Field label="Benutzer (leer = ohne Anmeldung)" note={note('iobroker.user')}><input className="field" autoComplete="off" value={io.user ?? ''} onChange={(e) => setIo({ user: e.target.value })} /></Field>
           {/* the stored password is never sent to the browser; an empty field keeps it */}
           <Field label="Passwort" hint={io.passwordSet ? 'Gespeichert – leer lassen, um es zu behalten.' : undefined} note={note('iobroker.password')}>
-            <input className="field" type="password" autoComplete="new-password" value={io.password ?? ''} placeholder={io.passwordSet ? '••••••••' : ''} onChange={(e) => setIo({ password: e.target.value })} />
+            <SecretInput value={io.password} isSet={io.passwordSet} onChange={(password) => setIo({ password })} />
           </Field>
           </>}
           {io.mode === 'homeassistant' && <>
@@ -81,7 +81,7 @@ export function ConnectionTab({ draft, setDraft, webhookToken, envDefaults, rese
               <input className="field" value={ha.url} placeholder="http://homeassistant.local:8123" onChange={(e) => setHa({ url: e.target.value })} />
             </Field>
             <Field label="Langlebiges Zugriffstoken" hint={ha.tokenSet ? 'Gespeichert – leer lassen, um es zu behalten.' : 'In deinem Home-Assistant-Profil erstellen.'} note={note('homeassistant.token')}>
-              <input className="field" type="password" autoComplete="new-password" value={ha.token ?? ''} placeholder={ha.tokenSet ? '••••••••' : ''} onChange={(e) => setHa({ token: e.target.value })} />
+              <SecretInput value={ha.token} isSet={ha.tokenSet} onChange={(token) => setHa({ token })} />
             </Field>
             <Switch label="TLS-Zertifikat prüfen" checked={ha.verifySsl} onChange={(v) => setHa({ verifySsl: v })} />
           </>}
@@ -102,7 +102,7 @@ export function ConnectionTab({ draft, setDraft, webhookToken, envDefaults, rese
           <Field label="Port" hint="DSM: 5000 (HTTP) oder 5001 (HTTPS)" note={note('surveillance.port')}><NumInput value={ss.port} onChange={(v) => setSs({ port: v ?? 5000 })} /></Field>
           <Field label="Benutzer" hint="Konten mit 2-Faktor-Anmeldung sind möglich (siehe 2-Faktor-Code unten)." note={note('surveillance.account')}><input className="field" autoComplete="off" value={ss.account} onChange={(e) => setSs({ account: e.target.value })} /></Field>
           <Field label="Passwort" hint={ss.passwordSet ? 'Gespeichert – leer lassen, um es zu behalten.' : undefined} note={note('surveillance.password')}>
-            <input className="field" type="password" autoComplete="new-password" value={ss.password ?? ''} placeholder={ss.passwordSet ? '••••••••' : ''} onChange={(e) => setSs({ password: e.target.value })} />
+            <SecretInput value={ss.password} isSet={ss.passwordSet} onChange={(password) => setSs({ password })} />
           </Field>
           <Field label="Ereignis-Abfrage (Sekunden)"><NumInput value={ss.pollSeconds} onChange={(v) => setSs({ pollSeconds: v ?? 5 })} /></Field>
           <Field

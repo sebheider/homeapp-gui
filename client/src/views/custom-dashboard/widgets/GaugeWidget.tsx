@@ -1,3 +1,4 @@
+/** Single-gauge widget of the own start page, built from the gauges of the overview. */
 import type { Overview } from '../../../lib/overview';
 import { widgetPart, type Widget } from '../../../lib/widgets';
 import type { EnergyValues } from '../../../components/Energy';

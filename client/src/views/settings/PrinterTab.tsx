@@ -7,7 +7,7 @@ import { useStore } from '../../lib/store';
 import type { BambuCamera, BambuConfig, PopupPosition, PopupSize, PrinterType } from '../../lib/types';
 import { Toggle } from '../../components/ui';
 import { PrinterWebcam } from '../../components/Printer';
-import { Card, Field, NumInput, POPUP_SIZES, Switch, dimUnless, sectionSetter, type TabProps } from './shared';
+import { Card, Field, LONG_MASK, NumInput, POPUP_SIZES, SecretInput, Switch, dimUnless, sectionSetter, type TabProps } from './shared';
 
 const POSITIONS: { value: PopupPosition; label: string }[] = [
   { value: 'corner', label: 'Klein in der Ecke' },
@@ -26,6 +26,7 @@ const BAMBU_CAMERAS: { value: BambuCamera; label: string }[] = [
 ];
 const BAMBU_DEFAULTS: BambuConfig = { host: '', serial: '', camera: 'auto', streamUrl: '', controls: true };
 
+/** Tab "3D-Drucker": OctoPrint or Bambu Lab connection, webcam and what the app shows while printing. */
 export function PrinterTab({ draft, setDraft }: TabProps) {
   const op = draft.octoprint;
   const set = sectionSetter(draft, setDraft, 'octoprint');
@@ -76,7 +77,7 @@ export function PrinterTab({ draft, setDraft }: TabProps) {
             label="API-Key (Application Key)"
             hint={`${op.apiKeySet ? 'Gespeichert – leer lassen, um ihn zu behalten. ' : ''}In OctoPrint unter Einstellungen → Application Keys für einen Benutzer erzeugen. Benötigt mindestens die Rechte „Status“ und „Webcam“, für Name und Webcam-Adresse zusätzlich „Einstellungen lesen“.`}
           >
-            <input className="field font-mono" type="password" autoComplete="new-password" value={op.apiKey ?? ''} placeholder={op.apiKeySet ? '••••••••••••••••' : ''} onChange={(e) => set({ apiKey: e.target.value })} />
+            <SecretInput mono mask={LONG_MASK} value={op.apiKey} isSet={op.apiKeySet} onChange={(apiKey) => set({ apiKey })} />
           </Field>
           <Field label="Abfrage-Intervall (Sekunden)" hint="Wie oft Zustand, Fortschritt und Temperaturen gelesen werden (2–60).">
             <NumInput value={op.pollSeconds} onChange={(v) => set({ pollSeconds: v ?? 5 })} />
@@ -196,7 +197,7 @@ function BambuFields({ bb, set, enabled }: { bb: BambuConfig; set: (p: Partial<B
         </Field>
         {/* the stored code is never sent to the browser; an empty field keeps it */}
         <Field label="Zugangscode (LAN Access Code)" hint={`${bb.accessCodeSet ? 'Gespeichert – leer lassen, um ihn zu behalten. ' : ''}8-stelliger Code aus den Netzwerk-Einstellungen des Druckers; er ändert sich, wenn der LAN-Modus neu eingeschaltet wird.`}>
-          <input className="field font-mono" type="password" autoComplete="new-password" value={bb.accessCode ?? ''} placeholder={bb.accessCodeSet ? '••••••••' : ''} onChange={(e) => set({ accessCode: e.target.value })} />
+          <SecretInput mono value={bb.accessCode} isSet={bb.accessCodeSet} onChange={(accessCode) => set({ accessCode })} />
         </Field>
       </div>
       <div className="mt-2">

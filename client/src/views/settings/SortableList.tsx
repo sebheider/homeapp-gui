@@ -4,6 +4,7 @@ import { Reorder, useDragControls, useReducedMotion } from 'motion/react';
 import { GripVertical } from 'lucide-react';
 import { moveItem } from '../../lib/reorder';
 
+/** Props of `SortableList`; `itemKey` must be unique and stable, `itemLabel` is announced to screen readers. */
 interface SortableListProps<T> {
   items: T[];
   itemKey: (item: T) => string;
@@ -15,6 +16,10 @@ interface SortableListProps<T> {
   itemClassName?: string;
 }
 
+/**
+ * List that is sorted by dragging a handle (mouse / touch) or with the arrow keys / Home / End on the focused handle.
+ * `children` renders one row and receives the handle to place in it; `onReorder` gets the new order.
+ */
 export function SortableList<T>({ items, itemKey, itemLabel, onReorder, children, label, className, itemClassName }: SortableListProps<T>) {
   const hintId = useId();
   const [announcement, announce] = useState('');
@@ -44,6 +49,7 @@ export function SortableList<T>({ items, itemKey, itemLabel, onReorder, children
   );
 }
 
+/** One row of `SortableList` with its drag handle (arrow keys / Home / End move the row while the handle has focus). */
 function SortableRow({ id, label, index, count, hintId, className, onMove, onDrop, children }: {
   id: string; label: string; index: number; count: number; hintId: string; className?: string;
   onMove: (to: number) => void; onDrop: () => void; children: (handle: ReactNode) => ReactNode;

@@ -10,7 +10,7 @@ import { daysUntil, pickupDay } from '../../lib/waste';
 import type { WasteConfig, WasteData, WasteItem } from '../../lib/types';
 import { Toggle } from '../../components/ui';
 import { WasteBin } from '../../components/Waste';
-import { Card, Field, dimUnless, toggleItem, type TabProps } from './shared';
+import { Card, Field, dimUnless, toggleItem, type TabProps, useBusyAction } from './shared';
 
 const DEFAULT_WASTE: WasteConfig = { enabled: false, url: '', remindFrom: '17:00', remindUntil: '10:00', severity: 'warning', hidden: [] };
 
@@ -26,6 +26,7 @@ function ExpiryNote({ last }: { last: string | null | undefined }) {
   );
 }
 
+/** Tab "Müllabfuhr": subscribe to the pickup calendar (ICS / webcal), check it and set the reminders. */
 export function WasteTab({ draft, setDraft }: TabProps) {
   const w = { ...DEFAULT_WASTE, ...draft.waste };
   const set = (p: Partial<WasteConfig>) => setDraft({ ...draft, waste: { ...w, ...p } });
@@ -33,37 +34,34 @@ export function WasteTab({ draft, setDraft }: TabProps) {
   const live = useStore((s) => s.waste);
   const [preview, setPreview] = useState<WastePreview | null>(null);
   const [server, setServer] = useState<WasteData | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, run] = useBusyAction();
 
-  useEffect(() => { api.waste().then(setServer).catch(() => {}); }, [live?.fetchedAt]);
+  // reload the server's calendar whenever a new one was pushed; a late answer of an older request is dropped
+  useEffect(() => {
+    let alive = true;
+    api.waste().then((d) => alive && setServer(d)).catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [live?.fetchedAt]);
 
-  const test = async () => {
-    setBusy(true);
-    try {
-      const p = await api.wastePreview(w.url);
-      setPreview(p);
-      if (p.url !== w.url) set({ url: p.url });
-      toast(`${p.count} Termine gefunden`, 'success');
-    } catch (e) {
-      setPreview(null);
-      toast((e as Error).message, 'error');
-    } finally {
-      setBusy(false);
-    }
-  };
-  const refresh = async () => {
-    setBusy(true);
-    try {
+  const test = () =>
+    run(
+      async () => {
+        const p = await api.wastePreview(w.url);
+        setPreview(p);
+        if (p.url !== w.url) set({ url: p.url });
+        toast(`${p.count} Termine gefunden`, 'success');
+      },
+      () => setPreview(null),
+    );
+  const refresh = () =>
+    run(async () => {
       const d = await api.wasteRefresh();
       setServer(d);
       if (d.error) toast(d.error, 'error');
       else toast('Abfuhrkalender aktualisiert', 'success');
-    } catch (e) {
-      toast((e as Error).message, 'error');
-    } finally {
-      setBusy(false);
-    }
-  };
+    });
 
   // kinds of waste: from the check of a new address, otherwise from the calendar the server holds
   const kinds: WasteItem[] = preview?.kinds ?? server?.kinds ?? [];

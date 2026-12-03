@@ -1,3 +1,4 @@
+/** Room-climate panel of the "Nexus" design. */
 import { DoorOpen, Flame } from 'lucide-react';
 import { useStore } from '../../lib/store';
 import { clamp, num } from '../../lib/format';

@@ -2,11 +2,10 @@
 import { useState } from 'react';
 import { Eye, EyeOff, RotateCcw } from 'lucide-react';
 import { Icon } from '../../lib/icons';
-import { useStore } from '../../lib/store';
 import { DEVICE_TYPES } from '../../lib/deviceTypes';
 import { DEFAULT_LAYOUT, GROUP_MODE_LABELS, pageGroups } from '../../lib/layout';
 import type { GroupMode, LayoutPage, PageLayout } from '../../lib/types';
-import { Card, EmptyHint, Field, toggleItem, type TabProps } from './shared';
+import { Card, EmptyHint, Field, toggleItem, type TabProps, useInventory } from './shared';
 import { SortableList } from './SortableList';
 
 const PAGES: { id: LayoutPage; label: string }[] = [
@@ -22,10 +21,7 @@ const DEFAULT_LAYOUTS: Record<LayoutPage, PageLayout> = { lights: DEFAULT_LAYOUT
 export function LayoutTab({ draft, setDraft }: TabProps) {
   const [page, setPage] = useState<LayoutPage>('lights');
   // demo mode: the editor holds no devices, the sample installation is only in the live config
-  const live = useStore((s) => s.config);
-  const demo = useStore((s) => Boolean(s.status?.demo));
-  const devices = demo && !draft.devices.length ? live?.devices ?? [] : draft.devices;
-  const rooms = demo && !draft.rooms.length ? live?.rooms ?? [] : draft.rooms;
+  const { devices, rooms } = useInventory(draft);
   const layout: PageLayout = draft.layouts?.[page] ?? DEFAULT_LAYOUT;
   const setLayout = (p: Partial<PageLayout>) => setDraft({ ...draft, layouts: { ...DEFAULT_LAYOUTS, ...draft.layouts, [page]: { ...layout, ...p } } });
   // the editor lists hidden devices too (greyed out), so they can be shown again
