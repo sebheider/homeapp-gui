@@ -509,6 +509,24 @@ class FdWatch(unittest.TestCase):
         self.assertFalse(self.exhausted(lambda p: ['x'] * 1000, resource=unlimited))
 
 
+class Robustness(unittest.TestCase):
+    def test_command_errors_show_decoded_stderr(self):
+        e = k.subprocess.CalledProcessError(1, ['ddcutil'], stderr=b'No monitor detected\n')
+        self.assertEqual(k.describe_error(e), 'No monitor detected')
+        self.assertIn('timed out', k.describe_error(k.subprocess.TimeoutExpired(['xset'], 10, stderr=b'partial')))
+
+    def test_short_scd41_answer_is_a_sensor_error(self):
+        with self.assertRaisesRegex(RuntimeError, 'unvollständig'):
+            k.scd41_words(b'\x02\x58')
+
+    def test_wlr_randr_without_outputs_is_retried(self):
+        display = k.Display({'method': 'wlr-randr'})
+        with mock.patch.object(display, 'wlr_outputs', return_value=[]), mock.patch.object(k, 'log'):
+            with self.assertRaises(RuntimeError):
+                display.set_power(False)
+        self.assertIsNone(display.on)
+
+
 class Config(unittest.TestCase):
     def test_merge_keeps_nested_defaults(self):
         cfg = k.merge(k.DEFAULT_CONFIG, {'ld2410': {'port': '/dev/ttyUSB0'}, 'url': 'http://x'})
