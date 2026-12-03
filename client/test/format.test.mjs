@@ -1,12 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { setLocale } from '../src/lib/i18n.ts';
 import { num, positionScale, timeAgo, toNum } from '../src/lib/format.ts';
 
+setLocale('de');
+
 test('timeAgo never shows negative durations for timestamps slightly in the future', () => {
-  assert.equal(timeAgo(Date.now() + 5000), 'vor 0 s');
-  assert.equal(timeAgo(Date.now() - 30_000), 'vor 30 s');
-  assert.equal(timeAgo(Date.now() - 5 * 60_000), 'vor 5 min');
-  assert.equal(timeAgo(Date.now() - 2 * 3_600_000), 'vor 2 h');
+  const relative = new Intl.RelativeTimeFormat('de', { numeric: 'always', style: 'short' });
+  assert.match(timeAgo(Date.now() + 5000), /^vor 0 /);
+  assert.equal(timeAgo(Date.now() - 30_000), relative.format(-30, 'second'));
+  assert.equal(timeAgo(Date.now() - 5 * 60_000), relative.format(-5, 'minute'));
+  assert.equal(timeAgo(Date.now() - 2 * 3_600_000), relative.format(-2, 'hour'));
 });
 
 test('cached number formatters keep the requested digits apart', () => {

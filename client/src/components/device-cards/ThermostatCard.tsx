@@ -24,9 +24,10 @@ export function ThermostatCard({ d }: { d: Device }) {
         max={max}
         step={step}
         onChange={(x) => set(d.states.target, x)}
-        sub={d.states.current ? `Ist ${temp(v.current)} °C` : 'Soll'}
+        sub={d.states.current ? t('Ist {value} °C', { value: temp(v.current) }) : t('Soll')}
         tone={heating ? HEAT_TONE : '#fb923c'}
       />
     </div>
   );
 }
+import { t } from '../../lib/i18n';

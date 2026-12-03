@@ -17,6 +17,7 @@ import { MowerPanel } from './MowerPanel';
 import { SecurityPanel } from './SecurityPanel';
 import { RoomMatrix } from './RoomMatrix';
 import { ScenePanel } from './ScenePanel';
+import { t } from '../../lib/i18n';
 
 /** Section heading with an optional "more" link and extra controls on the right. */
 function SectionTitle({ children, action, extra }: { children: ReactNode; action?: { label: string; onClick: () => void }; extra?: ReactNode }) {
@@ -27,7 +28,7 @@ function SectionTitle({ children, action, extra }: { children: ReactNode; action
         {extra}
         {action && (
           <button className="text-xs text-muted hover:text-fg inline-flex items-center gap-1 transition-colors" onClick={action.onClick}>
-            {action.label} <ArrowRight size={13} />
+            {t(action.label)} <ArrowRight size={13} />
           </button>
         )}
       </div>
@@ -97,11 +98,11 @@ export function StandardDashboard() {
             action={{ label: 'Alle Lichter', onClick: () => setView('lights') }}
             extra={
               <button className="btn !py-1.5 !text-xs" onClick={() => switchAllOff(o.lightsOn, set)}>
-                <Power size={13} /> Alle aus
+                <Power size={13} /> {t('Alle aus')}
               </button>
             }
           >
-            Eingeschaltet
+            {t('Eingeschaltet')}
           </SectionTitle>
           <div className="grid-cards">
             <DeviceTiles devices={o.lightsOn.slice(0, 8)} />
@@ -111,7 +112,7 @@ export function StandardDashboard() {
 
       {o.devices.length === 0 && (
         <Rise>
-          <Empty icon={<LayoutGrid size={28} />} title="Noch keine Geräte eingerichtet" text="Öffne die Einstellungen und lasse deine ioBroker-Installation automatisch erkennen.">
+          <Empty icon={<LayoutGrid size={28} />} title={t('Noch keine Geräte eingerichtet')} text={t('Öffne die Einstellungen und lasse deine ioBroker-Installation automatisch erkennen.')}>
             <OpenSettingsButton />
           </Empty>
         </Rise>

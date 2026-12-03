@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 /**
  * Einstellungen → Module.
  * - Integrated modules are part of the app: they can only be switched off (their settings are kept).
@@ -28,18 +29,16 @@ const BUILT_IN = [
 /** Integrated modules: fixed part of the app, only switchable. */
 function BuiltInModules({ draft, setDraft }: Pick<TabProps, 'draft' | 'setDraft'>) {
   return (
-    <Card title="Integrierte Module">
-      <p className="text-sm text-muted mb-3">
-        Fester Bestandteil der App. Sie lassen sich nicht entfernen, aber deaktivieren – ihre Einstellungen bleiben erhalten und gelten wieder, sobald das Modul aktiviert wird. Änderungen gelten nach dem Speichern.
-      </p>
+    <Card title={t("Integrierte Module")}>
+      <p className="text-sm text-muted mb-3">{t("Fester Bestandteil der App. Sie lassen sich nicht entfernen, aber deaktivieren – ihre Einstellungen bleiben erhalten und gelten wieder, sobald das Modul aktiviert wird. Änderungen gelten nach dem Speichern.")}</p>
       <div className="divide-y divide-[var(--line)]">
         {BUILT_IN.map(([id, label, text]) => (
           <div key={id} className="flex items-center justify-between gap-3 py-2">
             <div className="min-w-0">
-              <div className="text-sm font-medium">{label}</div>
-              <div className="text-xs text-muted">{text}</div>
+              <div className="text-sm font-medium">{t(label)}</div>
+              <div className="text-xs text-muted">{t(text)}</div>
             </div>
-            <Toggle checked={draft.modules[id]} onChange={(enabled) => setDraft({ ...draft, modules: { ...draft.modules, [id]: enabled } })} label={label} />
+            <Toggle checked={draft.modules[id]} onChange={(enabled) => setDraft({ ...draft, modules: { ...draft.modules, [id]: enabled } })} label={t(label)} />
           </div>
         ))}
       </div>
@@ -50,7 +49,7 @@ function BuiltInModules({ draft, setDraft }: Pick<TabProps, 'draft' | 'setDraft'
 /** Input for one settings slot declared by the module. */
 function SettingField({ setting, value, onChange }: { setting: ExtensionSetting; value: ExtensionValue; onChange: (v: ExtensionValue) => void }) {
   const label = `${setting.label}${setting.required ? ' *' : ''}`;
-  const hint = [setting.description, setting.type === 'datapoint' ? (setting.write ? 'Das Modul darf diesen Datenpunkt lesen und schalten.' : 'Das Modul darf diesen Datenpunkt nur lesen.') : '']
+  const hint = [setting.description, setting.type === 'datapoint' ? (setting.write ? t('Das Modul darf diesen Datenpunkt lesen und schalten.') : t('Das Modul darf diesen Datenpunkt nur lesen.')) : '']
     .filter(Boolean).join(' ');
   switch (setting.type) {
     case 'datapoint':
@@ -85,10 +84,10 @@ function ExtensionItem({ item, draft, setDraft, onRemove }: { item: InstalledExt
         <TriangleAlert size={18} className="text-rose-400 shrink-0 mt-0.5" />
         <div className="flex-1 min-w-0">
           <div className="font-semibold text-sm">{item.id}</div>
-          <p className="text-xs text-rose-300 mt-0.5 break-words">Fehlerhaftes Paket: {item.error}</p>
-          <p className="text-xs text-muted mt-1">Das Modul ist nicht nutzbar. Eine korrigierte Version installieren oder das Modul entfernen.</p>
+          <p className="text-xs text-rose-300 mt-0.5 break-words">{t("Fehlerhaftes Paket:")}{' '}{item.error}</p>
+          <p className="text-xs text-muted mt-1">{t("Das Modul ist nicht nutzbar. Eine korrigierte Version installieren oder das Modul entfernen.")}</p>
         </div>
-        <DeleteButton onClick={onRemove} label={`${item.id} entfernen`} />
+        <DeleteButton onClick={onRemove} label={t('{name} entfernen', { name: item.id })} />
       </div>
     );
   }
@@ -103,18 +102,18 @@ function ExtensionItem({ item, draft, setDraft, onRemove }: { item: InstalledExt
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-baseline gap-x-2">
             <span className="font-semibold">{m.name}</span>
-            <span className="text-xs text-muted">Version {m.version}{m.author ? ` · ${m.author}` : ''}</span>
+            <span className="text-xs text-muted">{t("Version")}{' '}{m.version}{m.author ? ` · ${m.author}` : ''}</span>
           </div>
           {m.description && <p className="text-xs text-muted mt-0.5">{m.description}</p>}
           <div className="flex flex-wrap gap-1.5 mt-2">
-            {m.page && <span className="chip !text-[0.68rem]"><PanelTop size={11} /> Eigene Seite{m.page.entry ? ' (HTML)' : ''}</span>}
-            {m.widget && <span className="chip !text-[0.68rem]"><LayoutDashboard size={11} /> Startseiten-Widget{m.widget.entry ? ' (HTML)' : ''}</span>}
+            {m.page && <span className="chip !text-[0.68rem]"><PanelTop size={11} />{' '}{t("Eigene Seite")}{m.page.entry ? t(' (HTML)') : ''}</span>}
+            {m.widget && <span className="chip !text-[0.68rem]"><LayoutDashboard size={11} />{' '}{t("Startseiten-Widget")}{m.widget.entry ? t(' (HTML)') : ''}</span>}
             {m.homepage && (
-              <a className="chip !text-[0.68rem]" href={m.homepage} target="_blank" rel="noreferrer noopener"><ExternalLink size={11} /> Projektseite</a>
+              <a className="chip !text-[0.68rem]" href={m.homepage} target="_blank" rel="noreferrer noopener"><ExternalLink size={11} />{' '}{t("Projektseite")}</a>
             )}
           </div>
         </div>
-        <Toggle checked={cfg.enabled} onChange={(enabled) => update({ ...cfg, enabled })} label={`${m.name} aktivieren`} />
+        <Toggle checked={cfg.enabled} onChange={(enabled) => update({ ...cfg, enabled })} label={t('{name} aktivieren', { name: m.name })} />
       </div>
       {m.settings.length > 0 && (
         <div className="grid sm:grid-cols-2 gap-3 mt-4">
@@ -124,10 +123,10 @@ function ExtensionItem({ item, draft, setDraft, onRemove }: { item: InstalledExt
         </div>
       )}
       {cfg.enabled && missing.length > 0 && (
-        <p className="text-xs text-amber-400 mt-3">Pflichtfelder fehlen noch: {missing.map((s) => s.label).join(', ')}.</p>
+        <p className="text-xs text-amber-400 mt-3">{t("Pflichtfelder fehlen noch:")}{' '}{missing.map((s) => s.label).join(', ')}.</p>
       )}
       <div className="flex justify-end mt-3">
-        <button className="btn !py-1.5 !text-xs danger" onClick={onRemove}>Entfernen</button>
+        <button className="btn !py-1.5 !text-xs danger" onClick={onRemove}>{t("Entfernen")}</button>
       </div>
     </div>
   );
@@ -154,15 +153,15 @@ function ExternalModules({ draft, setDraft }: Pick<TabProps, 'draft' | 'setDraft
 
   const install = async (file: File | undefined) => {
     if (!file) return;
-    if (file.size > MAX_PACKAGE_MB * 1024 * 1024) return toast(`Das Paket ist größer als ${MAX_PACKAGE_MB} MB`, 'error');
+    if (file.size > MAX_PACKAGE_MB * 1024 * 1024) return toast(t('Das Paket ist größer als {size} MB', { size: MAX_PACKAGE_MB }), 'error');
     setBusy(true);
     try {
       const r = await api.installExtension(file);
-      const what = r.previousVersion ? `aktualisiert (${r.previousVersion} → ${r.manifest.version})` : `${r.manifest.version} installiert`;
-      toast(`${r.manifest.name} ${what}${extensionConfig(r.manifest, draft.extensions).enabled ? '' : ' – jetzt aktivieren und speichern'}`, 'success');
+      const what = r.previousVersion ? t('aktualisiert ({previous} → {version})', { previous: r.previousVersion, version: r.manifest.version }) : t('{version} installiert', { version: r.manifest.version });
+      toast(`${r.manifest.name} ${what}${extensionConfig(r.manifest, draft.extensions).enabled ? '' : t(' – jetzt aktivieren und speichern')}`, 'success');
       await load();
     } catch (e) {
-      toast(`Installation fehlgeschlagen: ${(e as Error).message}`, 'error');
+      toast(t('Installation fehlgeschlagen: {error}', { error: (e as Error).message }), 'error');
     } finally {
       setBusy(false);
       if (input.current) input.current.value = '';
@@ -171,45 +170,40 @@ function ExternalModules({ draft, setDraft }: Pick<TabProps, 'draft' | 'setDraft
 
   const remove = async (item: InstalledExtension) => {
     const name = item.manifest?.name ?? item.id;
-    if (!window.confirm(`Externes Modul „${name}“ mit allen Dateien und Einstellungen entfernen?`)) return;
+    if (!window.confirm(t('Externes Modul „{name}“ mit allen Dateien und Einstellungen entfernen?', { name }))) return;
     try {
       // the server drops the module's stored settings itself; the draft keeps no unsaved change for it
       await api.removeExtension(item.id);
-      toast(`${name} entfernt`, 'success');
+      toast(t('{name} entfernt', { name }), 'success');
       await load();
     } catch (e) {
-      toast(`Entfernen fehlgeschlagen: ${(e as Error).message}`, 'error');
+      toast(t('Entfernen fehlgeschlagen: {error}', { error: (e as Error).message }), 'error');
     }
   };
 
   return (
     <Card
-      title="Externe Module"
+      title={t("Externe Module")}
       right={
         <div className="flex gap-2">
-          <button className="btn btn-icon" onClick={() => load()} aria-label="Liste neu laden" title="Liste neu laden"><RotateCw size={15} /></button>
-          <button className="btn primary" disabled={busy} onClick={() => input.current?.click()}><FileUp size={15} /> {busy ? 'Installiert …' : 'Modul installieren'}</button>
+          <button className="btn btn-icon" onClick={() => load()} aria-label={t("Liste neu laden")} title={t("Liste neu laden")}><RotateCw size={15} /></button>
+          <button className="btn primary" disabled={busy} onClick={() => input.current?.click()}><FileUp size={15} /> {busy ? t('Installiert …') : t('Modul installieren')}</button>
         </div>
       }
     >
       <input ref={input} type="file" accept=".zip,.json,application/zip,application/json" className="hidden" onChange={(e) => install(e.target.files?.[0])} />
-      <p className="text-sm text-muted mb-3">
-        Erweiterungen von Dritten oder eigene Module – z. B. Pool, Wallbox, Bewässerung. Ein Modul ist ein ZIP-Paket (oder eine einzelne <code>module.json</code>) nach dem
-        Modul-Schema Version 1 und bringt eine eigene Seite und/oder ein Startseiten-Widget mit. Installieren und Entfernen wirken sofort; Aktivieren und die Einstellungen gelten nach dem Speichern.{' '}
-        <a className="underline" href={DOCS_URL} target="_blank" rel="noreferrer noopener">Anleitung &amp; Schema</a>
+      <p className="text-sm text-muted mb-3">{t("Erweiterungen von Dritten oder eigene Module – z. B. Pool, Wallbox, Bewässerung. Ein Modul ist ein ZIP-Paket (oder eine einzelne")}{' '}<code>module.json</code>{t(") nach dem Modul-Schema Version 1 und bringt eine eigene Seite und/oder ein Startseiten-Widget mit. Installieren und Entfernen wirken sofort; Aktivieren und die Einstellungen gelten nach dem Speichern.")}{' '}
+        <a className="underline" href={DOCS_URL} target="_blank" rel="noreferrer noopener">{t("Anleitung & Schema")}</a>
       </p>
       <div className="flex items-start gap-2 text-xs rounded-xl px-3 py-2 mb-4 bg-sky-500/10 border border-sky-400/30">
         <ShieldCheck size={14} className="shrink-0 mt-0.5 text-sky-400" />
-        <span>
-          Module laufen abgeschottet: Sie sehen nur die Datenpunkte, die du ihnen hier zuordnest, und schalten nur die, die das Modul ausdrücklich als „schreibend“ anmeldet.
-          Auf den Server, deine Zugangsdaten und die übrigen Einstellungen haben sie keinen Zugriff. Installiere trotzdem nur Module aus vertrauenswürdigen Quellen.
-        </span>
+        <span>{t("Module laufen abgeschottet: Sie sehen nur die Datenpunkte, die du ihnen hier zuordnest, und schalten nur die, die das Modul ausdrücklich als „schreibend“ anmeldet. Auf den Server, deine Zugangsdaten und die übrigen Einstellungen haben sie keinen Zugriff. Installiere trotzdem nur Module aus vertrauenswürdigen Quellen.")}</span>
       </div>
       {error && <p className="text-sm text-rose-400 mb-3">{error}</p>}
-      {list === null && !error && <p className="text-sm text-muted">Lädt …</p>}
+      {list === null && !error && <p className="text-sm text-muted">{t("Lädt …")}</p>}
       {list?.length === 0 && (
         <div className="text-sm text-muted">
-          <p className="mb-2">Noch keine externen Module installiert. Minimales Beispiel einer <code>module.json</code>:</p>
+          <p className="mb-2">{t("Noch keine externen Module installiert. Minimales Beispiel einer")}{' '}<code>module.json</code>:</p>
           <CodeBlock text={EXAMPLE} />
         </div>
       )}

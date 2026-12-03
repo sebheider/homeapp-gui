@@ -17,9 +17,10 @@ import { useScreensaver } from '../lib/displayHooks';
 import { clockTime, num } from '../lib/format';
 import { describeCode, useLocalWeather, useWeatherData } from '../lib/weather';
 import { MiniWeatherIcon } from './WeatherIcon';
+import { getLocale } from '../lib/i18n';
 
 const MINUTE = 60_000;
-const dateFormat = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+const dateFormat = () => new Intl.DateTimeFormat(getLocale(), { weekday: 'long', day: 'numeric', month: 'long' });
 
 /** Current time, refreshed right after every full minute while `on`. */
 function useMinute(on: boolean) {
@@ -69,7 +70,7 @@ function Screensaver({ clock, now, onWake }: { clock: boolean; now: number; onWa
           style={{ left: `${spot.x}%`, top: `${spot.y}%`, transform: 'translate(-50%, -50%)', color: 'rgba(255, 255, 255, 0.42)', lineHeight: 1 }}
         >
           <div style={{ fontSize: 'min(13vw, 13vh, 7rem)', fontWeight: 200, fontVariantNumeric: 'tabular-nums' }}>{clockTime(now)}</div>
-          <div className="mt-3" style={{ fontSize: 'min(3.5vw, 3.5vh, 1.25rem)' }}>{dateFormat.format(now)}</div>
+          <div className="mt-3" style={{ fontSize: 'min(3.5vw, 3.5vh, 1.25rem)' }}>{dateFormat().format(now)}</div>
           <SaverWeather />
         </div>
       )}

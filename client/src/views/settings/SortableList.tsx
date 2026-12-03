@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 /** Handle-only sorting with mouse, touch and a keyboard alternative. */
 import { useId, useState, type ReactNode } from 'react';
 import { Reorder, useDragControls, useReducedMotion } from 'motion/react';
@@ -28,7 +29,7 @@ export function SortableList<T>({ items, itemKey, itemLabel, onReorder, children
   };
   return (
     <>
-      <span id={hintId} className="sr-only">Am Griff ziehen oder mit Pfeil nach oben und unten sortieren. Pos1 und Ende verschieben an den Anfang oder Schluss.</span>
+      <span id={hintId} className="sr-only">{t("Am Griff ziehen oder mit Pfeil nach oben und unten sortieren. Pos1 und Ende verschieben an den Anfang oder Schluss.")}</span>
       <Reorder.Group as="div" axis="y" values={items.map(itemKey)} onReorder={(keys) => {
         const byKey = new Map(items.map((item) => [itemKey(item), item]));
         reorder(keys.map((key) => byKey.get(key)!));
@@ -38,9 +39,9 @@ export function SortableList<T>({ items, itemKey, itemLabel, onReorder, children
             onMove={(to) => {
               const next = moveItem(items, index, to);
               reorder(next);
-              if (next !== items) announce(`${itemLabel(item)}: Position ${to + 1} von ${items.length}`);
+              if (next !== items) announce(t('{name}: Position {position} von {count}', { name: itemLabel(item), position: to + 1, count: items.length }));
             }}
-            onDrop={() => announce(`${itemLabel(item)}: Position ${index + 1} von ${items.length}`)}
+            onDrop={() => announce(t('{name}: Position {position} von {count}', { name: itemLabel(item), position: index + 1, count: items.length }))}
           >{(handle) => children(item, handle)}</SortableRow>
         ))}
       </Reorder.Group>
@@ -58,8 +59,8 @@ function SortableRow({ id, label, index, count, hintId, className, onMove, onDro
   const reduced = useReducedMotion();
   const handle = (
     <button type="button" className="btn !p-2 min-h-11 min-w-11 shrink-0 cursor-grab active:cursor-grabbing touch-none"
-      aria-label={`${label} sortieren, Position ${index + 1} von ${count}`} aria-describedby={hintId}
-      title="Ziehen zum Sortieren · Tastatur: ↑ / ↓" disabled={count < 2}
+      aria-label={t('{name} sortieren, Position {position} von {count}', { name: label, position: index + 1, count })} aria-describedby={hintId}
+      title={t("Ziehen zum Sortieren · Tastatur: ↑ / ↓")} disabled={count < 2}
       onPointerDown={(event) => {
         if (event.button !== 0 || count < 2) return;
         event.currentTarget.focus({ preventScroll: true });

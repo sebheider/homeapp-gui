@@ -1,127 +1,127 @@
-# HomeApp Kiosk-Agent (Raspberry Pi)
+# HomeApp Kiosk Agent (Raspberry Pi)
 
-Kleiner Dienst für den Raspberry Pi eines Wanddisplays. Er
+A small service for a Raspberry Pi used with a wall display. It:
 
-- erkennt mit dem Radar **HLK-LD2410** (auch B/C), ob jemand vor dem Display ist, auch wenn die Person ruhig steht oder sitzt,
-- misst mit dem **BH1750** die Umgebungshelligkeit,
-- misst mit dem **Sensirion SCD41** CO₂, Temperatur und Luftfeuchte,
-- **schaltet das Display aus**, wenn eine einstellbare Zeit niemand da war, und wieder ein, sobald jemand kommt oder den Bildschirm berührt,
-- schaltet und dimmt das Display **ohne Sensoren nach festen Zeiten** (Aus-Zeiten, Dimmzeiten),
-- hält das Display in **„Immer an“-Zeiten** an und **schaltet es bei Kamera-Einblendungen und neuen Benachrichtigungen ein**, außer in **Ruhezeiten** (z. B. nachts),
-- **regelt die Helligkeit** nach dem Umgebungslicht,
-- liefert der **Radar-Seite** von HomeApp ein Live-Bild des LD2410, solange sie offen ist,
-- meldet alle Werte an HomeApp. Dort erscheinen sie als Datenpunkte `homeapp.kiosk.<id>.presence`, `.lux`, `.co2`, `.temperature`, `.humidity` … für Geräte (Sensor-Kacheln), Benachrichtigungen, Verläufe und die Lüftungsempfehlung.
+- detects whether anyone is in front of the display using the **HLK-LD2410** radar (including B/C models), even if they are standing or sitting still,
+- measures ambient light with the **BH1750**,
+- measures CO₂, temperature and humidity with the **Sensirion SCD41**,
+- **turns the display off** after an adjustable period with no one present, and turns it back on when someone arrives or touches the screen,
+- switches and dims the display **on a schedule without sensors** (off periods and dimming periods),
+- keeps the display on during **always-on periods** and **wakes it for camera pop-ups and new notifications**, except during **quiet hours** (for example, at night),
+- **adjusts brightness** according to ambient light,
+- provides a live view of the LD2410 to HomeApp's **Radar** page while it is open,
+- reports all values to HomeApp. They appear as datapoints such as `homeapp.kiosk.<id>.presence`, `.lux`, `.co2`, `.temperature`, `.humidity` … for devices (sensor tiles), notifications, history charts and ventilation advice.
 
-Alle Einstellungen (Ausschaltzeit, Zeitplan und Wecken, Helligkeitskurve, Reichweite, Höhe für die CO₂-Korrektur …) liegen in HomeApp unter **Einstellungen → Kiosk-Sensoren** und gelangen mit jeder Antwort auf eine Meldung zum Agenten. Jeder Sensor ist optional.
+All settings (off delay, schedule and wake-up events, brightness curve, range, altitude for CO₂ correction, etc.) are available in HomeApp under **Settings → Kiosk sensors** and are sent to the agent with every heartbeat response. Every sensor is optional.
 
-## Verkabelung
+## Wiring
 
-| Sensor | Pin am Sensor | Raspberry Pi (Pin) |
+| Sensor | Sensor pin | Raspberry Pi (pin) |
 |---|---|---|
-| LD2410 | VCC (5 V) | 5 V (Pin 2/4) |
-| | GND | GND (Pin 6) |
-| | TX | GPIO15 / RXD (Pin 10) |
-| | RX | GPIO14 / TXD (Pin 8) |
-| | OUT (optional) | z. B. GPIO17 (Pin 11), nur ohne UART nötig |
-| BH1750 | VCC | 3,3 V (Pin 1) |
-| | GND | GND (Pin 9) |
-| | SDA / SCL | GPIO2 SDA (Pin 3) / GPIO3 SCL (Pin 5) |
-| | ADDR | offen oder GND → Adresse 0x23 |
-| SCD41 | VDD | 3,3 V (Pin 17) |
-| | GND | GND (Pin 14) |
-| | SDA / SCL | parallel zum BH1750 (Pin 3 / 5) |
+| LD2410 | VCC (5 V) | 5 V (pin 2/4) |
+| | GND | GND (pin 6) |
+| | TX | GPIO15 / RXD (pin 10) |
+| | RX | GPIO14 / TXD (pin 8) |
+| | OUT (optional) | e.g. GPIO17 (pin 11), only needed without UART |
+| BH1750 | VCC | 3.3 V (pin 1) |
+| | GND | GND (pin 9) |
+| | SDA / SCL | GPIO2 SDA (pin 3) / GPIO3 SCL (pin 5) |
+| | ADDR | open or GND → address 0x23 |
+| SCD41 | VDD | 3.3 V (pin 17) |
+| | GND | GND (pin 14) |
+| | SDA / SCL | in parallel with BH1750 (pins 3 / 5) |
 
-Die UART-Pegel des LD2410 sind 3,3 V und passen direkt zum Pi; nur die Versorgung braucht 5 V.
-Den SCD41 nicht direkt neben den Pi oder das Netzteil setzen, weil die Abwärme die Temperatur verfälscht. Eine Abweichung lässt sich in den Einstellungen per Temperatur-Korrektur ausgleichen.
-Den Radar so ausrichten, dass er auf den Bereich vor dem Display zeigt. Er „sieht“ durch dünne Wände; das lässt sich mit der maximalen Entfernung begrenzen.
+The LD2410 UART uses 3.3 V logic and connects directly to the Pi; only its power supply needs 5 V.
+Do not place the SCD41 right next to the Pi or its power supply, as their heat can skew temperature readings. You can compensate for an offset using the temperature correction in the settings.
+Aim the radar at the area in front of the display. It can detect people through thin walls; limit its maximum range to avoid that.
 
 ## Installation
 
 ```bash
-# Ordner kiosk-agent/ auf den Pi kopieren, z. B.:
-scp -r kiosk-agent pi@wanddisplay:~
-ssh pi@wanddisplay
+# Copy the kiosk-agent/ directory to the Pi, for example:
+scp -r kiosk-agent pi@wall-display:~
+ssh pi@wall-display
 cd kiosk-agent && sudo ./install.sh
 ```
 
-Das Skript erledigt Folgendes:
+The script:
 
-- Es aktiviert I²C und die serielle Schnittstelle und schaltet dabei die Login-Konsole auf UART ab.
-- Es installiert `python3-serial`.
-- Es nimmt den Benutzer in die Gruppen `i2c`, `dialout`, `gpio`, `input` und `video` auf.
-- Es fragt nach der **Melde-Adresse**. Diese steht in HomeApp unter Einstellungen → Kiosk-Sensoren und enthält den geheimen Schlüssel.
-- Es richtet den systemd-Dienst `homeapp-kiosk.service` ein. Der Dienst läuft als dieser Benutzer und startet beim Booten. Fällt er aus, startet systemd ihn nach 5 s neu. Belegt der Agent fast alle erlaubten Dateideskriptoren (ein Leck), beendet er sich selbst, damit systemd ihn neu startet und das Display weiter geschaltet wird.
-- Es startet den Dienst und prüft, dass er läuft. Andernfalls zeigt es die letzten Log-Zeilen und endet mit Fehler.
+- enables I²C and the serial interface, and disables the serial login console on UART,
+- installs `python3-serial`,
+- adds the user to the `i2c`, `dialout`, `gpio`, `input` and `video` groups,
+- prompts for the **reporting URL**. Find it in HomeApp under Settings → Kiosk sensors; it contains the secret key,
+- installs the `homeapp-kiosk.service` systemd service. It runs as the selected user and starts at boot. If it exits, systemd restarts it after 5 seconds. If the agent uses nearly all allowed file descriptors (for example, due to a leak), it exits so systemd can restart it and keep display control working,
+- starts the service and checks that it is running. If not, it prints the latest log lines and exits with an error.
 
-Der Benutzer lässt sich angeben: `sudo ./install.sh kiosk`. Ein erneuter Aufruf aktualisiert Programm und Dienst; `/etc/homeapp-kiosk.json` bleibt erhalten. Zum Entfernen: `sudo ./install.sh --uninstall`. Die Konfiguration bleibt dabei liegen.
+You can specify the user: `sudo ./install.sh kiosk`. Running the installer again updates the program and service; `/etc/homeapp-kiosk.json` is preserved. To uninstall: `sudo ./install.sh --uninstall`. The configuration is left in place.
 
-Wurden I²C oder UART eben erst aktiviert, den Pi einmal neu starten.
+If you have just enabled I²C or UART, restart the Pi once.
 
 ```bash
 systemctl status homeapp-kiosk
-sudo systemctl restart homeapp-kiosk     # nach Änderungen an /etc/homeapp-kiosk.json
-sudo systemctl stop homeapp-kiosk        # vor manuellen Tests: Sensoren nicht parallel öffnen
-python3 /opt/homeapp-kiosk/homeapp_kiosk.py --config /etc/homeapp-kiosk.json --once          # Sensoren lesen
-python3 /opt/homeapp-kiosk/homeapp_kiosk.py --config /etc/homeapp-kiosk.json --test-display  # Display 5 s aus
-sudo systemctl start homeapp-kiosk       # nach den manuellen Tests
+sudo systemctl restart homeapp-kiosk     # after changes to /etc/homeapp-kiosk.json
+sudo systemctl stop homeapp-kiosk        # before manual tests: do not open sensors in parallel
+python3 /opt/homeapp-kiosk/homeapp_kiosk.py --config /etc/homeapp-kiosk.json --once          # read sensors
+python3 /opt/homeapp-kiosk/homeapp_kiosk.py --config /etc/homeapp-kiosk.json --test-display  # turn display off for 5 s
+sudo systemctl start homeapp-kiosk       # after manual tests
 journalctl -u homeapp-kiosk -f
 i2cdetect -y 1          # BH1750 = 23, SCD41 = 62
 ```
 
-`--once` wartet etwa sieben Sekunden, damit der SCD41 seinen ersten Messwert liefern kann (Messintervall fünf Sekunden). Im Dienst gilt ein noch nicht bereiter SCD41 während der ersten 30 Sekunden nicht als Sensorfehler; danach werden fehlende oder veraltete Messwerte als Fehler gemeldet.
+`--once` waits about seven seconds for the SCD41's first reading (its measurement interval is five seconds). When running as a service, an SCD41 that is not ready during the first 30 seconds is not treated as a sensor error; after that, missing or stale readings are reported as errors.
 
-Bleibt beim LD2410 die Meldung „keine Daten“, zuerst ohne parallel laufenden Dienst erneut testen. Danach TX/RX wie oben gekreuzt, gemeinsame Masse, die aktivierte UART-Schnittstelle ohne serielle Login-Konsole sowie `ld2410.port` (Standard `/dev/serial0`) und `ld2410.baudrate` (Standard `256000`) prüfen. „ld2410 bereit“ bestätigt nur das Öffnen der Schnittstelle, noch keinen empfangenen Radar-Frame.
+If the LD2410 reports “no data,” first test again with the service stopped so the sensor is not used in parallel. Then check that TX/RX are crossed as shown above, that the devices share a ground, that UART is enabled without a serial login console, and that `ld2410.port` (default `/dev/serial0`) and `ld2410.baudrate` (default `256000`) are correct. “ld2410 ready” only confirms that the serial port opened; it does not confirm that a radar frame was received.
 
-## Display-Steuerung
+## Display control
 
-`display.method` in `/etc/homeapp-kiosk.json`:
+Set `display.method` in `/etc/homeapp-kiosk.json`:
 
-| Methode | Wofür | Aus/An | Helligkeit |
+| Method | Use | Off/on | Brightness |
 |---|---|---|---|
-| `auto` | wählt das Erste, das passt: eigene Befehle → `backlight` → `wlr-randr` → `xset` → `ddcutil` | | |
-| `backlight` | offizielles Raspberry-Pi-Touchdisplay (DSI) und andere Panels mit `/sys/class/backlight` | ✔ | ✔ |
-| `wlr-randr` | HDMI-Bildschirm unter Raspberry Pi OS Bookworm (Wayland: labwc/Wayfire) | ✔ | – |
-| `xset` | HDMI-Bildschirm mit X11 (ältere Systeme) | ✔ | – |
-| `ddcutil` | HDMI-Monitor mit DDC/CI (`sudo apt install ddcutil`, Benutzer in Gruppe `i2c`) | ✔ | ✔ |
-| `command` | eigene Befehle `on_command`, `off_command`, `brightness_command` (mit `{brightness}` = 0–100) | ✔ | ✔ |
-| `none` | nur messen und melden | – | – |
+| `auto` | Tries the first available option: custom commands → `backlight` → `wlr-randr` → `xset` → `ddcutil` | | |
+| `backlight` | Official Raspberry Pi DSI touchscreen and other panels with `/sys/class/backlight` | ✔ | ✔ |
+| `wlr-randr` | HDMI display on Raspberry Pi OS Bookworm (Wayland: labwc/Wayfire) | ✔ | – |
+| `xset` | HDMI display with X11 (older systems) | ✔ | – |
+| `ddcutil` | HDMI monitor with DDC/CI (`sudo apt install ddcutil`; add the user to the `i2c` group) | ✔ | ✔ |
+| `command` | Custom `on_command`, `off_command`, `brightness_command` commands (`{brightness}` = 0–100) | ✔ | ✔ |
+| `none` | Measure and report only | – | – |
 
-## Zeitplan und Wecken
+## Schedule and wake-up
 
-In HomeApp unter *Einstellungen → Kiosk-Sensoren → Zeitplan und Wecken* (wirkt nur, wenn das Display bei Abwesenheit ausgeht):
+In HomeApp, go to *Settings → Kiosk sensors → Schedule and wake-up* (this only applies when the display turns off when no one is present):
 
-- **Immer an:** In diesen Zeiträumen bleibt das Display auch ohne Präsenz an.
-- **Wecken:** Kamera-Einblendungen (nur, wenn die Einblendung laut *Kameras & Einblendungen* erscheint) und neue Benachrichtigungen, optional erst ab Warnung oder Alarm, schalten das Display ein. Ohne Präsenz geht es nach der eingestellten Zeit (Standard 120 s) wieder aus.
-- **Ruhezeiten:** In diesen Zeiträumen (Standard 22–6 Uhr) wecken Einblendungen und Benachrichtigungen das Display nicht. Präsenz und Berührung wirken weiterhin, „Immer an“ hat Vorrang.
+- **Always on:** The display stays on during these periods, even when no one is present.
+- **Wake-up:** Camera pop-ups (only when enabled under *Cameras & pop-ups*) and new notifications turn the display on. You can optionally wake it only for warnings or alarms. If no one is present, it turns off again after the configured delay (120 seconds by default).
+- **Quiet hours:** During these periods (10 pm–6 am by default), pop-ups and notifications do not wake the display. Presence and touch still work; **Always on** takes precedence.
 
-**Ohne Sensoren** (*Feste Zeiten ohne Sensoren*):
+**Without sensors** (*Fixed schedule without sensors*):
 
-- **Aus-Zeiten:** Liefert kein Präsenzradar Werte (nicht angeschlossen, abgeschaltet mit `"ld2410": {"enabled": false}` oder ausgefallen) oder ist das Ausschalten bei Abwesenheit aus, geht das Display in diesen Zeiträumen aus. Beim Beginn einer Aus-Zeit und nach einer Berührung bleibt es noch die Ausschaltzeit lang an. „Immer an“ und das Wecken wirken wie mit Radar.
-- **Dimmzeiten:** Liefert kein Lichtsensor Werte oder ist die automatische Helligkeit aus, gilt in diesen Zeiträumen die gedimmte, sonst die helle Helligkeit (beide in den Einstellungen wählbar, ab Agent 1.2.0; ältere Agenten nutzen minimale und maximale Helligkeit). Das geht nur mit Methoden, die die Helligkeit einstellen können (`backlight`, `ddcutil`, `command` mit `brightness_command`). Sonst hilft die Nachtabdunkelung der App unter *Anzeige*.
+- **Off periods:** If the presence radar provides no readings (not connected, disabled with `"ld2410": {"enabled": false}`, or failed), or if turning off when no one is present is disabled, the display turns off during these periods. It stays on for the off delay at the start of an off period and after a touch. **Always on** and wake-up events work as they do with radar.
+- **Dimming periods:** If the light sensor provides no readings or automatic brightness is disabled, the display uses the dimmed brightness during these periods and the bright brightness at other times (both can be set in the settings; available from agent 1.2.0; older agents use minimum and maximum brightness). This requires a method that can set brightness (`backlight`, `ddcutil`, or `command` with `brightness_command`). Otherwise, use the app's night dimming under *Display*.
 
-Alle Zeiten gelten in der **Ortszeit des Pi** (`timedatectl` zeigt sie, `sudo raspi-config` → Localisation stellt sie ein). Ein Zeitraum darf über Mitternacht gehen; „von = bis“ bedeutet ganztägig.
+All times use the Pi's **local time** (`timedatectl` shows it; set it with `sudo raspi-config` → Localisation). A period can cross midnight; “from = to” means all day.
 
-Der Agent hält dazu eine Verbindung zu `GET /api/kiosk/events?token=…` (Server-Sent Events) offen und erfährt Weck-Ereignisse so sofort. Bricht sie ab (z. B. weil ein Reverse Proxy puffert), kommt das letzte Ereignis mit der nächsten Meldung, also spätestens nach dem Meldeintervall. Bei nginx sollte `proxy_buffering off;` für diesen Pfad gesetzt sein; HomeApp sendet zusätzlich `X-Accel-Buffering: no`.
+The agent keeps a connection open to `GET /api/kiosk/events?token=…` (Server-Sent Events) to receive wake-up events immediately. If the connection drops (for example, because a reverse proxy buffers responses), the most recent event arrives with the next heartbeat, at the latest after the heartbeat interval. With nginx, set `proxy_buffering off;` for this path; HomeApp also sends `X-Accel-Buffering: no`.
 
-Bei Sensorfehlern bleibt das Display an; das Verhalten ist also fail-safe. Eine Berührung des Bildschirms (oder Maus/Tastatur) weckt es sofort.
+If a sensor fails, the display stays on; this is fail-safe behavior. Touching the screen (or using the mouse/keyboard) wakes it immediately.
 
-Bei der Methode `backlight` ist nur die Beleuchtung aus, der Touchscreen bleibt aktiv. Die erste Berührung kann deshalb schon in der App landen. In der Praxis hat der Radar das Display meist schon eingeschaltet, bevor man den Bildschirm erreicht.
+With the `backlight` method, only the backlight turns off; the touchscreen remains active. The first touch may therefore reach the app. In practice, the radar will usually have already turned the display on before you touch the screen.
 
-Zusätzlich kann HomeApp im Browser auf den Sensor reagieren: Einstellungen → Anzeige & Bedienung → **Präsenz- und Lichtsensor**. Dort lässt sich einstellen, dass Präsenz den Bildschirmschoner weckt, dass der Bildschirmschoner bei Abwesenheit startet und dass das Bild bei Dunkelheit gedimmt wird. Das ist nützlich, wenn der Bildschirm selbst nicht schaltbar ist.
+HomeApp can also respond to the sensor in the browser: go to Settings → Display & controls → **Presence and light sensor**. You can configure presence to wake the screensaver, the screensaver to start when no one is present, and the screen to dim in darkness. This is useful if the display itself cannot be switched off.
 
-## Radar-Seite (Live-Ansicht)
+## Radar page (live view)
 
-Öffnet jemand in HomeApp die Seite **Radar**, fordert der Server über den Ereignis-Stream Live-Bilder an (ersatzweise mit der nächsten Antwort auf eine Meldung). Der Agent (ab 1.3.0) schickt dann etwa viermal pro Sekunde Abstand und Energie beider Ziele an `POST /api/kiosk/radar?token=…`. Die Verbindung bleibt dabei offen, damit nicht jedes Bild einen neuen TLS-Aufbau kostet. Jede Antwort sagt, ob noch jemand zusieht. Schließt der letzte Browser die Seite, hört der Agent sofort auf; ohne Antwort spätestens nach 10 s.
+When someone opens the **Radar** page in HomeApp, the server requests live frames over the event stream (or with the next heartbeat response). Starting with agent 1.3.0, the agent sends the distance and energy of both targets to `POST /api/kiosk/radar?token=…` about four times per second. The connection stays open to avoid a new TLS handshake for every frame. Each response indicates whether anyone is still watching. When the last browser closes the page, the agent stops immediately; if there is no response, it stops within 10 seconds.
 
-Für die Energie je Entfernungstor schaltet der Agent den LD2410 während der Live-Ansicht per UART in den **Engineering-Modus** und danach wieder zurück. Die Präsenzerkennung und das Schalten des Displays laufen dabei unverändert weiter. Mit dem OUT-Pin allein zeigt die Seite nur Präsenz ohne Entfernung.
+To report energy per distance gate, the agent switches the LD2410 to **engineering mode** over UART while the live view is open, then switches it back. Presence detection and display control continue to work as usual. With only the OUT pin connected, the page shows presence but no distance.
 
-Die Tore sind ab Werk 0,75 m breit. Wer den Radar mit dem HLKRadarTool auf 0,2 m umgestellt hat, trägt das in `/etc/homeapp-kiosk.json` ein:
+The gates are 0.75 m wide by default. If you have changed the radar to 0.2 m gates with HLKRadarTool, set this in `/etc/homeapp-kiosk.json`:
 
 ```json
 "ld2410": { "gate_cm": 20 }
 ```
 
-## Entwicklung
+## Development
 
 ```bash
 python3 -m unittest discover -s tests

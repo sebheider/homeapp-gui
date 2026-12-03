@@ -52,7 +52,7 @@ export function ConnectionStatus({ className = 'flex flex-col gap-1.5' }: { clas
   return (
     <div className={className}>
       <StatusDot ok={ws} label="Server" />
-      <StatusDot ok={Boolean(status?.source.connected)} label={status?.demo ? 'Demo-Daten' : sourceMode === 'homeassistant' ? 'Home Assistant' : 'ioBroker'} title={status?.source.error ?? undefined} />
+      <StatusDot ok={Boolean(status?.source.connected)} label={status?.demo ? t('Demo-Daten') : sourceMode === 'homeassistant' ? 'Home Assistant' : 'ioBroker'} title={status?.source.error ?? undefined} />
       {status?.surveillance.enabled && <StatusDot ok={status.surveillance.connected} label="Surveillance" title={status.surveillance.error ?? undefined} />}
       {status?.printer?.enabled && <StatusDot ok={status.printer.connected} label="3D-Drucker" title={status.printer.error ?? undefined} />}
       {status?.spotify?.enabled && <StatusDot ok={status.spotify.connected} label="Spotify" title={status.spotify.error ?? undefined} />}
@@ -80,13 +80,13 @@ export function ThemeButton({ className = '', label = false }: { className?: str
   const theme = useStore((s) => s.theme);
   const setTheme = useStore((s) => s.setTheme);
   return (
-    <button type="button" className={`btn ${label ? '' : 'btn-icon'} ${className}`} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={label ? undefined : 'Farbschema wechseln'}>
+    <button type="button" className={`btn ${label ? '' : 'btn-icon'} ${className}`} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={label ? undefined : t('Farbschema wechseln')}>
       <AnimatePresence mode="wait" initial={false}>
         <motion.span key={theme} className="grid" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.2 }}>
           {theme === 'dark' ? <Moon size={18} /> : <Sun size={18} />}
         </motion.span>
       </AnimatePresence>
-      {label && (theme === 'dark' ? 'Helles Design' : 'Dunkles Design')}
+      {label && (theme === 'dark' ? t('Helles Design') : t('Dunkles Design'))}
     </button>
   );
 }
@@ -95,9 +95,9 @@ export function ThemeButton({ className = '', label = false }: { className?: str
 export function SettingsButton({ highlight = false, label = false, className = '' }: { highlight?: boolean; label?: boolean; className?: string }) {
   const setView = useStore((s) => s.setView);
   return (
-    <button type="button" className={`btn ${label ? '' : 'btn-icon'} ${highlight ? 'primary' : ''} ${className}`} onClick={() => setView('settings')} aria-label={label ? undefined : 'Einstellungen'} aria-current={highlight ? 'page' : undefined}>
+    <button type="button" className={`btn ${label ? '' : 'btn-icon'} ${highlight ? 'primary' : ''} ${className}`} onClick={() => setView('settings')} aria-label={label ? undefined : t('Einstellungen')} aria-current={highlight ? 'page' : undefined}>
       <SettingsIcon size={18} />
-      {label && 'Einstellungen'}
+      {label && t('Einstellungen')}
     </button>
   );
 }
@@ -145,16 +145,16 @@ export function PagePosition({ nav, view, stacked = false }: { nav: NavItem[]; v
   const setView = useStore((s) => s.setView);
   const { label, ordinal, total } = pagePosition(nav, view);
   return (
-    <nav aria-label="Seitenposition" className={`page-position ${stacked ? 'stacked' : ''}`}>
+    <nav aria-label={t('Seitenposition')} className={`page-position ${stacked ? 'stacked' : ''}`}>
       <span aria-live="polite" aria-atomic="true">
-        <strong>{label}</strong> <span className="text-muted">{ordinal === null ? '· außerhalb der Wischfolge' : `· ${ordinal} / ${total}`}</span>
+        <strong>{label}</strong> <span className="text-muted">{ordinal === null ? `· ${t('außerhalb der Wischfolge')}` : `· ${ordinal} / ${total}`}</span>
       </span>
       <ol className="flex items-center">
         {nav.map((page, index) => (
           <li key={page.id}>
             <button type="button"
               onClick={() => setView(page.id)}
-              aria-label={`${page.label}, ${index + 1} von ${total}`}
+              aria-label={t('{page}, {index} von {total}', { page: page.label, index: index + 1, total })}
               title={`${page.label} · ${index + 1} / ${total}`}
               aria-current={page.id === view ? 'page' : undefined}
             ><span /></button>
@@ -175,3 +175,4 @@ export function useEscapeToClose(open: boolean) {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 }
+import { t } from '../../lib/i18n';

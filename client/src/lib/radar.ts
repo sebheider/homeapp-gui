@@ -4,6 +4,7 @@
  * distance gate (engineering mode) as a ring band.
  */
 import type { RadarFrame, StateEntry } from './types';
+import { getLocale } from './i18n.ts';
 
 /** Half the opening angle of the LD2410 in degrees. */
 export const FOV = 60;
@@ -85,8 +86,8 @@ export function sectorPath(cx: number, cy: number, R: number, r0: number, r1: nu
 
 const formats = new Map<string, Intl.NumberFormat>();
 const format = (min: number, max: number) => {
-  const key = `${min}-${max}`;
-  if (!formats.has(key)) formats.set(key, new Intl.NumberFormat('de-DE', { minimumFractionDigits: min, maximumFractionDigits: max }));
+  const key = `${getLocale()}-${min}-${max}`;
+  if (!formats.has(key)) formats.set(key, new Intl.NumberFormat(getLocale(), { minimumFractionDigits: min, maximumFractionDigits: max }));
   return formats.get(key)!;
 };
 /** Distance for labels, e.g. "1,35 m" (`digits` decimals). */

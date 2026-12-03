@@ -1,9 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { setLocale } from '../src/lib/i18n.ts';
 import {
   PRINTER_POPUP_HIDDEN_KEY, PRINTER_STATE, amsHumidity, bambuJobLine, duration, fileLabel, filamentText, finishTime, loadHiddenPrinterJob, percent, printerStatus, saveHiddenPrinterJob,
   isLightColor, shouldShowPrinterPopup, sourceName, webcamTransform, wifiText,
 } from '../src/lib/printer.ts';
+
+setLocale('de');
 
 function storage(t) {
   const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');

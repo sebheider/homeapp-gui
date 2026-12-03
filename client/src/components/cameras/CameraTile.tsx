@@ -30,10 +30,11 @@ export function CameraTile({ cam, onOpen }: { cam: CameraInfo; onOpen: () => voi
         </div>
         {motionEvt && style && (
           <div className="absolute bottom-2 left-2 chip on anim-ring" style={{ ['--tone' as string]: style.color }}>
-            <KindIcon kind={motionEvt.kind} size={13} /> {MOTION_LABEL[motionEvt.kind]} {timeAgo(motionEvt.ts)}
+            <KindIcon kind={motionEvt.kind} size={13} /> {t(MOTION_LABEL[motionEvt.kind])} {timeAgo(motionEvt.ts)}
           </div>
         )}
       </div>
     </motion.button>
   );
 }
+import { t } from '../../lib/i18n';

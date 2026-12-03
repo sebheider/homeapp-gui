@@ -24,6 +24,7 @@ import { GRID_COLS, MAX_WIDGETS, WIDGET_PARTS, addWidget, gridRows, normalizeDas
 import { useEnergy } from '../components/Energy';
 import { HudScale } from '../components/Hud';
 import { Empty } from '../components/ui';
+import { t } from '../lib/i18n';
 import { widgetLabel } from './custom-dashboard/shared';
 import { WidgetView } from './custom-dashboard/widgets/WidgetView';
 import { AddDialog } from './custom-dashboard/editor/AddDialog';
@@ -68,7 +69,7 @@ export function CustomDashboard({ fill = false }: { fill?: boolean }) {
   const drag = useRef<Drag | null>(null);
 
   const update = (next: Widget[]) => edit(next);
-  const describe = (w: Widget) => `${widgetLabel(w)}: Spalte ${w.x + 1}, Zeile ${w.y + 1}, ${w.w} × ${w.h}`;
+  const describe = (w: Widget) => t('{label}: Spalte {x}, Zeile {y}, {w} × {h}', { label: widgetLabel(w), x: w.x + 1, y: w.y + 1, w: w.w, h: w.h });
 
   const startDrag = (e: PointerEvent<HTMLButtonElement>, w: Widget, kind: Drag['kind']) => {
     const grid = gridRef.current;
@@ -133,10 +134,10 @@ export function CustomDashboard({ fill = false }: { fill?: boolean }) {
 
   if (!editing && !widgets.length) {
     return (
-      <Empty icon={<LayoutDashboard size={28} />} title="Deine eigene Startseite" text="Stelle dir die Übersicht aus Widgets zusammen – Uhr, Wetter, Messinstrumente, Energie, Kameras, Räume, Szenen, Geräte und Notizen – und ordne sie frei im Raster an.">
+      <Empty icon={<LayoutDashboard size={28} />} title={t('Deine eigene Startseite')} text={t('Stelle dir die Übersicht aus Widgets zusammen – Uhr, Wetter, Messinstrumente, Energie, Kameras, Räume, Szenen, Geräte und Notizen – und ordne sie frei im Raster an.')}>
         <div className="flex flex-wrap justify-center gap-2">
-          <button className="btn primary" onClick={() => edit([])}><Plus size={15} /> Leer beginnen</button>
-          <button className="btn" onClick={() => edit(templateWidgets())}><LayoutTemplate size={15} /> Mit Vorlage beginnen</button>
+          <button className="btn primary" onClick={() => edit([])}><Plus size={15} /> {t('Leer beginnen')}</button>
+          <button className="btn" onClick={() => edit(templateWidgets())}><LayoutTemplate size={15} /> {t('Mit Vorlage beginnen')}</button>
         </div>
       </Empty>
     );
@@ -154,21 +155,21 @@ export function CustomDashboard({ fill = false }: { fill?: boolean }) {
       {editing ? (
         <div className="glass cdash-toolbar sticky top-0 z-20 mb-4 p-3 flex flex-wrap items-center gap-2" data-no-swipe>
           <div className="flex-1 min-w-[12rem]">
-            <div className="font-semibold text-sm">Startseite bearbeiten</div>
+            <div className="font-semibold text-sm">{t('Startseite bearbeiten')}</div>
             <p className="text-[0.7rem] text-muted">
-              {wide ? 'Am Griff verschieben, an der Ecke unten rechts die Größe ändern. ⚙ für Einstellungen.' : 'Position und Größe über ⚙ – oder auf einem größeren Bildschirm per Ziehen.'}
-              {fill && wide && ' Im Kioskmodus teilen sich die Zeilen die Bildschirmhöhe.'}
+              {t(wide ? 'Am Griff verschieben, an der Ecke unten rechts die Größe ändern. ⚙ für Einstellungen.' : 'Position und Größe über ⚙ – oder auf einem größeren Bildschirm per Ziehen.')}
+              {fill && wide && ` ${t('Im Kioskmodus teilen sich die Zeilen die Bildschirmhöhe.')}`}
             </p>
           </div>
-          <button className="btn" onClick={() => setAdding(true)}><Plus size={15} /> Widget</button>
-          {!widgets.length && <button className="btn" onClick={() => update(templateWidgets())}><LayoutTemplate size={15} /> Vorlage</button>}
-          <button className="btn" onClick={() => edit(null)}><X size={15} /> Abbrechen</button>
-          <button className="btn primary" onClick={finish} disabled={saving}><Save size={15} /> Speichern</button>
+          <button className="btn" onClick={() => setAdding(true)}><Plus size={15} /> {t('Widget')}</button>
+          {!widgets.length && <button className="btn" onClick={() => update(templateWidgets())}><LayoutTemplate size={15} /> {t('Vorlage')}</button>}
+          <button className="btn" onClick={() => edit(null)}><X size={15} /> {t('Abbrechen')}</button>
+          <button className="btn primary" onClick={finish} disabled={saving}><Save size={15} /> {t('Speichern')}</button>
         </div>
       ) : (
         !fill && (
           <div className="flex justify-end mb-3">
-            <button className="btn !py-1.5 !text-xs" onClick={() => edit(saved)}><Pencil size={13} /> Bearbeiten</button>
+            <button className="btn !py-1.5 !text-xs" onClick={() => edit(saved)}><Pencil size={13} /> {t('Bearbeiten')}</button>
           </div>
         )
       )}
@@ -210,7 +211,7 @@ export function CustomDashboard({ fill = false }: { fill?: boolean }) {
           ))}
         </div>
         {editing && !widgets.length && (
-          <p className="text-sm text-muted text-center mt-4">Noch leer – füge über „Widget“ das erste Widget hinzu oder beginne mit der Vorlage.</p>
+          <p className="text-sm text-muted text-center mt-4">{t('Noch leer – füge über „Widget“ das erste Widget hinzu oder beginne mit der Vorlage.')}</p>
         )}
       </div>
 

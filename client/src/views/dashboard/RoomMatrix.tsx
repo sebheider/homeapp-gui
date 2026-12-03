@@ -6,6 +6,7 @@ import { clamp, num } from '../../lib/format';
 import type { RoomSummary } from '../../lib/overview';
 import { HudPanel, toneStyle } from '../../components/Hud';
 import { C } from './colors';
+import { t } from '../../lib/i18n';
 
 /** Compact room card: temperature with scale, humidity / CO₂, heating, lamps as dots, open windows. */
 export function RoomPod({ r, compact = false }: { r: RoomSummary; compact?: boolean }) {
@@ -15,7 +16,7 @@ export function RoomPod({ r, compact = false }: { r: RoomSummary; compact?: bool
   const active = Boolean(r.open.length || r.heating || lightsOn);
   // position on a 14 … 28 °C scale
   const pos = r.temp == null ? null : clamp((r.temp - 14) / 14, 0, 1);
-  const lampTitle = `${lightsOn} von ${r.lights.length} Lichtern an`;
+  const lampTitle = t('{on} von {total} Lichtern an', { on: lightsOn, total: r.lights.length });
   const lampDots = r.lights.length > 0 && (
     <span className="flex gap-1 shrink-0" title={lampTitle}>
       {r.lights.map((on, i) => (
@@ -46,10 +47,10 @@ export function RoomPod({ r, compact = false }: { r: RoomSummary; compact?: bool
           // rooms without a thermometer show their lights or the number of devices instead
           <>
             <span className={`${compact ? 'text-xl' : 'text-2xl'} font-bold tabular-nums`}>{r.lights.length ? `${lightsOn}/${r.lights.length}` : r.deviceCount}</span>
-            <span className="text-xs text-muted">{r.lights.length ? 'Lichter an' : r.deviceCount === 1 ? 'Gerät' : 'Geräte'}</span>
+            <span className="text-xs text-muted">{r.lights.length ? t('Lichter an') : t(r.deviceCount === 1 ? 'Gerät' : 'Geräte')}</span>
           </>
         )}
-        {r.target != null && <span className="text-[0.7rem] text-muted ml-auto">Soll {num(r.target, 1)}°</span>}
+        {r.target != null && <span className="text-[0.7rem] text-muted ml-auto">{t('Soll {value}°', { value: num(r.target, 1) })}</span>}
       </div>
       {pos != null && (
         <div className="relative h-1.5 mt-1.5 rounded-full" style={{ background: 'linear-gradient(90deg, #38bdf855, #fbbf2455, #fb718555)' }}>
@@ -75,7 +76,7 @@ export function RoomPod({ r, compact = false }: { r: RoomSummary; compact?: bool
 export function RoomMatrix({ rooms, strip = false, columns }: { rooms: RoomSummary[]; strip?: boolean; columns?: number }) {
   const cols = columns ? Math.min(columns, rooms.length) : 0;
   return (
-    <HudPanel title="Räume im Blick" color={C.violet} right={`${rooms.length} Räume`} className="min-w-0">
+    <HudPanel title={t('Räume im Blick')} color={C.violet} right={t('{count} Räume', { count: rooms.length })} className="min-w-0">
       {strip && cols ? (
         <div className="grid grid-flow-col gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory" style={{ gridAutoColumns: `calc((100% - ${cols - 1} * 0.75rem) / ${cols})` }}>
           {rooms.map((r) => <div key={r.room.id} className="snap-start min-w-0"><RoomPod r={r} compact /></div>)}

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_DISPLAY, dashboardDesign, effectsLevel, inTimeWindow, kioskScale, launcherColumns, loadDisplay, navShell, kioskZoom, menuMode, menuModeSettings, nextMenuMode, saveDisplay, screenHint, screensaverSpot } from '../src/lib/display.ts';
+import { getLocale, setLocale } from '../src/lib/i18n.ts';
 
 test('the screensaver is off by default and runs at night with a clock', () => {
   assert.equal(DEFAULT_DISPLAY.screensaver, false);
@@ -109,10 +110,18 @@ test('stored kiosk zoom values are 0 (automatic) or between 1 and 2', () => {
 });
 
 test('the screen hint explains a kiosk browser that zooms by its pixel ratio', () => {
-  assert.equal(screenHint({ w: 1200, h: 1980, dpr: 1, kioskFits: true }), null);
-  assert.match(screenHint({ w: 600, h: 990, dpr: 2, kioskFits: false }), /Zoom von 50 %/);
-  assert.match(screenHint({ w: 800, h: 1320, dpr: 1.5, kioskFits: false }) ?? '', /./);
-  assert.match(screenHint({ w: 390, h: 844, dpr: 1, kioskFits: false }), /kleiner als/);
+  const originalLocale = getLocale();
+  try {
+    assert.equal(screenHint({ w: 1200, h: 1980, dpr: 1, kioskFits: true }), null);
+    setLocale('de');
+    assert.match(screenHint({ w: 600, h: 990, dpr: 2, kioskFits: false }), /Zoom von 50 %/);
+    assert.match(screenHint({ w: 390, h: 844, dpr: 1, kioskFits: false }), /kleiner als/);
+    setLocale('en');
+    assert.match(screenHint({ w: 600, h: 990, dpr: 2, kioskFits: false }), /Set browser zoom to 50%/);
+    assert.match(screenHint({ w: 800, h: 1320, dpr: 1.5, kioskFits: false }) ?? '', /./);
+  } finally {
+    setLocale(originalLocale);
+  }
 });
 
 test('the navigation shell follows screen size and orientation', () => {

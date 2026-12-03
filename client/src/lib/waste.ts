@@ -2,8 +2,7 @@
  * Helpers for the waste collection calendar (data from the server, see server waste.js).
  */
 import type { WasteDay } from './types';
-
-const WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+import { getLocale, t } from './i18n.ts';
 
 /** 'YYYY-MM-DD' -> local midnight. */
 const parseDay = (date: string) => {
@@ -20,12 +19,14 @@ export function daysUntil(date: string, now = new Date()): number {
 /** "Heute", "Morgen", "Übermorgen", "Do" (within a week) or "Do, 12.11.". */
 export function pickupDay(date: string, now = new Date()): string {
   const n = daysUntil(date, now);
-  if (n === 0) return 'Heute';
-  if (n === 1) return 'Morgen';
-  if (n === 2) return 'Übermorgen';
+  if (n === 0) return t('Heute');
+  if (n === 1) return t('Morgen');
+  if (n === 2) return t('Übermorgen');
   const d = parseDay(date);
-  const wd = WEEKDAYS[d.getDay()];
-  return n > 0 && n < 7 ? wd : `${wd}, ${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.`;
+  return d.toLocaleDateString(getLocale(), n > 0 && n < 7
+    ? { weekday: 'short' }
+    : { weekday: 'short', day: '2-digit', month: '2-digit' })
+    .replace(/(\p{L})\.(?=,|$)/u, '$1');
 }
 
 /** Next pickup that is not over yet (today counts until `untilHour`), or null. */
@@ -38,5 +39,5 @@ export function nextPickup(days: WasteDay[], now = new Date(), untilHour = 12): 
 
 /** Text of a chip: "Morgen: Biotonne, Restmülltonne". */
 export function pickupText(day: WasteDay, now = new Date()): string {
-  return `${pickupDay(day.date, now)}: ${day.items.map((i) => i.label).join(', ')}`;
+  return t('{day}: {items}', { day: pickupDay(day.date, now), items: day.items.map((i) => i.label).join(', ') });
 }

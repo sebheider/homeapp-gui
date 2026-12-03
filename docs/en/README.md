@@ -64,6 +64,7 @@ All other features (cameras, weather, energy, Spotify, 3D printers, mower, waste
 ## Wall tablet and kiosk
 
 Any device with a browser can serve as a wall display. Kiosk mode, night dimming and screensaver are set under **Settings → Display & controls**. Over HTTPS, HomeApp can be installed as an app (PWA).
+Choose German or English in **Settings → Display & controls → Interface language**. The choice is saved only in the current browser on the current device.
 
 Optionally, the [kiosk agent](../../kiosk-agent/README.md) controls display, presence radar (LD2410), light and CO₂ sensors on a Raspberry Pi.
 
@@ -83,7 +84,7 @@ Settings, history and installed modules are stored in the instance data folder (
 | --- | --- |
 | Page not found (404) | Is the right web instance selected and running? The state `homeapp-gui.0.info.extension` shows whether HomeApp has been loaded. |
 | No messages in the HomeApp log | HomeApp runs inside the web process – its messages appear in the log of the web instance. |
-| “Frontend nicht gebaut” in the log | The installation was interrupted. Reinstall the adapter or run `npm run build` in the adapter folder. |
+| “Frontend nicht gebaut” (“frontend not built”) in the log | The installation was interrupted. Reinstall the adapter or run `npm run build` in the adapter folder. |
 | No live values | Check user, password and permissions under **Settings → Connections & access**. |
 | Installation fails on a Raspberry Pi | Building the interface needs a lot of memory; increase swap and install again. |
 
