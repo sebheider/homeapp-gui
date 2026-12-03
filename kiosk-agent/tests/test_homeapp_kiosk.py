@@ -22,7 +22,7 @@ def ld_frame(state, mov_d=0, mov_e=0, still_d=0, still_e=0, det_d=0, kind=0x02):
 
 class Crc(unittest.TestCase):
     def test_datasheet_example(self):
-        self.assertEqual(k.sensirion_crc(b'\xbe\xef'), 0x92)  # Beispiel aus dem SCD4x-Datenblatt
+        self.assertEqual(k.sensirion_crc(b'\xbe\xef'), 0x92)  # example from the SCD4x datasheet
 
     def test_scd41_words_and_conversion(self):
         words = [600, 0x6667, 0x5EB9]
@@ -211,13 +211,13 @@ class Windows(unittest.TestCase):
     def test_same_semantics_as_the_server(self):
         work = {'days': [1, 2, 3, 4, 5], 'from': '06:30', 'to': '08:00'}
         self.assertTrue(k.in_window(work, at(0, 6, 30)))
-        self.assertFalse(k.in_window(work, at(0, 8, 0)))  # Bis-Zeit gilt nicht mehr
+        self.assertFalse(k.in_window(work, at(0, 8, 0)))  # the end time itself is no longer inside the window
         self.assertFalse(k.in_window(work, at(6, 7)))  # Sonntag
         night = {'days': [5], 'from': '22:00', 'to': '06:00'}  # Freitagnacht
         self.assertTrue(k.in_window(night, at(4, 23)))
-        self.assertTrue(k.in_window(night, at(5, 5, 59)))  # Samstagmorgen gehört zum Freitag
+        self.assertTrue(k.in_window(night, at(5, 5, 59)))  # Saturday morning belongs to Friday's overnight window
         self.assertFalse(k.in_window(night, at(0, 5)))
-        self.assertTrue(k.in_window({'days': [], 'from': '00:00', 'to': '00:00'}, at(3, 12)))  # ganztägig, alle Tage
+        self.assertTrue(k.in_window({'days': [], 'from': '00:00', 'to': '00:00'}, at(3, 12)))  # all day, every day
         self.assertEqual(k.to_minutes('24:00'), 1440)
         self.assertIsNone(k.to_minutes('25:00'))
         self.assertFalse(k.in_any_window(None, at(0, 1)))
@@ -263,7 +263,7 @@ class Schedule(unittest.TestCase):
         self.assertTrue(timer.screen_on(None, s))
         clock[0] = at(0, 23)
         t[0] += 59
-        self.assertTrue(timer.screen_on(None, s))  # Übergang: noch screenOffSeconds an
+        self.assertTrue(timer.screen_on(None, s))  # transition: still on for screenOffSeconds
         t[0] += 2
         self.assertFalse(timer.screen_on(None, s))
         timer.touched()
@@ -274,7 +274,7 @@ class Schedule(unittest.TestCase):
         self.assertTrue(timer.screen_on(None, s))
         t[0] += 31
         self.assertFalse(timer.screen_on(None, s))
-        # gilt auch mit Radar, wenn die Präsenz-Abschaltung aus ist
+        # also applies with a radar when presence-based switch-off is disabled
         self.assertFalse(timer.screen_on(True, dict(s, screenOff=False)))
         clock[0] = at(1, 6)
         self.assertTrue(timer.screen_on(None, s))
@@ -283,15 +283,15 @@ class Schedule(unittest.TestCase):
         s = dict(k.DEFAULT_SETTINGS, minBrightness=20, maxBrightness=90, dimTimes=[{'days': [], 'from': '21:00', 'to': '07:00'}])
         self.assertEqual(k.scheduled_brightness(s, at(0, 12)), 90)
         self.assertEqual(k.scheduled_brightness(s, at(0, 22)), 20)
-        self.assertEqual(k.scheduled_brightness(dict(s, minBrightness=95), at(0, 22)), 90)  # vertauscht
+        self.assertEqual(k.scheduled_brightness(dict(s, minBrightness=95), at(0, 22)), 90)  # swapped (min above max)
         self.assertEqual(k.scheduled_brightness(k.DEFAULT_SETTINGS, at(0, 22)), 100)
-        # eigene Werte für gedimmt / hell (ab Server 1.29)
+        # separate values for dimmed / bright (server 1.29 and later)
         own = dict(s, dimBrightness=5, fullBrightness=60)
         self.assertEqual(k.scheduled_brightness(own, at(0, 12)), 60)
         self.assertEqual(k.scheduled_brightness(own, at(0, 22)), 5)
 
     def test_agent_wakes_once_per_event_and_not_in_quiet_hours(self):
-        agent = k.Agent.__new__(k.Agent)  # ohne Hardware
+        agent = k.Agent.__new__(k.Agent)  # without hardware
         t = [0.0]
         clock = [at(0, 12)]
         agent.settings = dict(k.DEFAULT_SETTINGS, wakeSeconds=100)
@@ -301,13 +301,13 @@ class Schedule(unittest.TestCase):
         agent.wake_seen = k.collections.deque(maxlen=50)
         agent.on_wake({'id': 'a', 'reason': 'camera'}, 30)
         self.assertEqual(agent.timer.wake_until, 70)  # Restzeit
-        agent.on_wake({'id': 'b', 'reason': 'alert', 'severity': 'info'}, 150)  # schon abgelaufen
+        agent.on_wake({'id': 'b', 'reason': 'alert', 'severity': 'info'}, 150)  # already expired
         self.assertEqual(agent.timer.wake_until, 70)
         clock[0] = at(0, 23)
         agent.on_wake({'id': 'c', 'reason': 'camera'}, 0)  # Ruhezeit
         self.assertEqual(agent.timer.wake_until, 70)
         clock[0] = at(0, 12)
-        agent.on_wake({'id': 'c', 'reason': 'camera'}, 0)  # schon gesehen (Stream und Meldung)
+        agent.on_wake({'id': 'c', 'reason': 'camera'}, 0)  # already seen (stream and notification)
         self.assertEqual(agent.timer.wake_until, 70)
 
 
@@ -323,7 +323,7 @@ class Events(unittest.TestCase):
         self.assertEqual(list(k.parse_sse(lines)), ['{"id": "a"}', 'x\ny'])
 
 
-# Engineering-Frame aus dem LD2410-Protokoll (V1.02): Bewegung 30 cm, ruhend 0 cm, Tore 0 … 8, Licht und OUT
+# Engineering frame from the LD2410 protocol (V1.02): moving 30 cm, stationary 0 cm, gates 0 … 8, light and OUT
 ENGINEERING_FRAME = bytes.fromhex(
     'f4f3f2f1 2300 01aa 03 1e00 3c 0000 39 0000 08 08 3c22050303040306 05 0000391013060608 04 0305 5500 f8f7f6f5'.replace(' ', ''))
 
@@ -357,7 +357,7 @@ class LiveRadar(unittest.TestCase):
         json.dumps(p)
 
     def agent(self, radar):
-        agent = k.Agent.__new__(k.Agent)  # ohne Hardware
+        agent = k.Agent.__new__(k.Agent)  # without hardware
         agent.config = {'id': 'flur', 'ld2410': {'enabled': True, 'gate_cm': 20}}
         agent.settings = dict(k.DEFAULT_SETTINGS)
         agent.sensors = {'ld2410': radar} if radar else {}
@@ -455,7 +455,7 @@ class SensorRetry(unittest.TestCase):
             return self.opened
 
         def fake_write(fd, data):
-            raise OSError(121, 'Remote I/O error')  # Sensor antwortet nicht
+            raise OSError(121, 'Remote I/O error')  # sensor does not respond
 
         self.fcntl = types.SimpleNamespace(ioctl=lambda fd, request, arg: None)
         patches = (
@@ -470,12 +470,12 @@ class SensorRetry(unittest.TestCase):
             self.addCleanup(p.stop)
 
     def test_missing_sensors_do_not_leak_descriptors(self):
-        agent = k.Agent.__new__(k.Agent)  # ohne Hardware
+        agent = k.Agent.__new__(k.Agent)  # without hardware
         agent.config = {'bh1750': {'enabled': True}, 'scd41': {'enabled': True}}
         agent.settings = dict(k.DEFAULT_SETTINGS)
         agent.sensors, agent.sensor_errors, agent.retry_at = {}, {}, {}
         for _ in range(5):
-            agent.retry_at.clear()  # wie nach je einer Minute
+            agent.retry_at.clear()  # as if one minute had passed each time
             self.assertIsNone(agent.sensor('bh1750'))
             self.assertIsNone(agent.sensor('scd41'))
         self.assertEqual(self.opened, 10)
@@ -504,7 +504,7 @@ class FdWatch(unittest.TestCase):
 
     def test_never_triggers_without_linux(self):
         self.assertFalse(self.exhausted(mock.Mock(side_effect=FileNotFoundError(2, 'kein /proc'))))
-        self.assertFalse(self.exhausted(lambda p: ['x'] * 1000, resource=None))  # kein Modul resource (Windows)
+        self.assertFalse(self.exhausted(lambda p: ['x'] * 1000, resource=None))  # no resource module (Windows)
         unlimited = types.SimpleNamespace(RLIMIT_NOFILE=7, RLIM_INFINITY=-1, getrlimit=lambda r: (-1, -1))
         self.assertFalse(self.exhausted(lambda p: ['x'] * 1000, resource=unlimited))
 

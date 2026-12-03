@@ -21,11 +21,21 @@ export function pkcePair() {
   return { verifier, challenge };
 }
 
-/** Redirect URI of HomeApp for the address the browser uses (`https://192.168.1.5:8095`); null if invalid. */
-export function redirectUriFor(origin) {
+/**
+ * Redirect URI of HomeApp for the address the browser uses (`https://192.168.1.5:8095`); null if invalid.
+ *
+ * @param {string} origin origin reported by the browser (only scheme, host and port are used)
+ * @param {string} [basePath] mount prefix of the app (`/homeapp-gui` inside ioBroker, empty standalone). It must
+ *   match the URI the settings page shows for registration in the Spotify dashboard (client `spotifyRedirectUri`),
+ *   otherwise Spotify rejects the login with "INVALID_CLIENT: Invalid redirect URI".
+ * @returns {string|null}
+ */
+export function redirectUriFor(origin, basePath = '') {
+  // only a plain path prefix is accepted; anything else would let the redirect point somewhere unexpected
+  const base = /^(\/[\w.-]+)*$/.test(String(basePath)) ? String(basePath) : '';
   try {
     const u = new URL(String(origin));
-    return u.protocol === 'https:' || u.protocol === 'http:' ? `${u.origin}/api/spotify/callback` : null;
+    return u.protocol === 'https:' || u.protocol === 'http:' ? `${u.origin}${base}/api/spotify/callback` : null;
   } catch {
     return null;
   }

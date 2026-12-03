@@ -4,6 +4,10 @@
 import { SEARCH_LIMIT, SpotifyError, spotifyMessage } from './api.js';
 import { ALL_ALLOWED } from './normalize.js';
 
+// Cover URLs are relative on purpose: the frontend always runs at the app's base path (hash routing), so they
+// resolve below the mount prefix inside ioBroker (/homeapp-gui/api/...) as well as at the root standalone.
+const DEMO_COVER = (n) => `api/spotify/demo-cover/${n}`;
+
 /** Simulated catalogue (invented titles) for the demo mode. */
 const DEMO_TRACKS = [
   ['Neon Horizon', 'Lumen Drive', 'Night Circuits', 214000],
@@ -24,8 +28,8 @@ const DEMO_TRACKS = [
   artists: artist,
   album,
   albumUri: `spotify:album:demo${album.replace(/\W/g, '')}`,
-  image: `/api/spotify/demo-cover/${i}`,
-  imageSmall: `/api/spotify/demo-cover/${i}`,
+  image: DEMO_COVER(i),
+  imageSmall: DEMO_COVER(i),
   duration,
 }));
 
@@ -34,7 +38,7 @@ const DEMO_PLAYLISTS = [
   { name: 'Fokus am Schreibtisch', tracks: [0, 3, 8, 4, 7] },
   { name: 'Sonntagsfrühstück', tracks: [2, 6, 9, 1] },
   { name: 'Party im Wohnzimmer', tracks: [4, 7, 0, 8, 3] },
-].map((p, i) => ({ id: `demo-pl${i}`, uri: `spotify:playlist:demopl${i}`, kind: 'playlist', name: p.name, subtitle: 'Demo', image: `/api/spotify/demo-cover/${10 + i}`, total: p.tracks.length, tracks: p.tracks }));
+].map((p, i) => ({ id: `demo-pl${i}`, uri: `spotify:playlist:demopl${i}`, kind: 'playlist', name: p.name, subtitle: 'Demo', image: DEMO_COVER(10 + i), total: p.tracks.length, tracks: p.tracks }));
 
 const DEMO_DEVICES = [
   { id: 'demo-amp', name: 'Verstärker Wohnzimmer', type: 'AVR', supportsVolume: true },

@@ -350,7 +350,7 @@ export function registerApiRoutes(app, {
   const backToSettings = (req, res, params) => res.redirect(`${req.baseUrl}/?${new URLSearchParams({ tab: 'spotify', ...params })}#settings`);
   app.get('/api/spotify/login', (req, res) => {
     try {
-      res.redirect(spotify.startLogin(store.effective.spotify.clientId, req.query.origin));
+      res.redirect(spotify.startLogin(store.effective.spotify.clientId, req.query.origin, Date.now(), req.baseUrl));
     } catch (err) {
       backToSettings(req, res, { spotify: 'error', message: err.message });
     }

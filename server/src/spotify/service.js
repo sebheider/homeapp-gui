@@ -251,12 +251,18 @@ export class SpotifyService extends EventEmitter {
     return this.require().recent();
   }
 
-  /** Starts a login: remembers verifier and redirect URI, returns the address of Spotify's consent page. */
-  startLogin(clientId, origin, now = Date.now()) {
+  /**
+   * Starts a login: remembers verifier and redirect URI, returns the address of Spotify's consent page.
+   * @param {string} clientId client id of the user's Spotify app
+   * @param {string} origin browser origin the callback has to return to
+   * @param {number} [now] current time (for tests)
+   * @param {string} [basePath] mount prefix of the app (see redirectUriFor)
+   */
+  startLogin(clientId, origin, now = Date.now(), basePath = '') {
     for (const [k, v] of this.logins) if (now - v.ts > LOGIN_TTL_MS) this.logins.delete(k);
     const id = trimText(clientId, 100);
     if (!id) throw new SpotifyError(400, 'Zuerst die Client-ID eintragen und speichern.');
-    const redirectUri = redirectUriFor(origin);
+    const redirectUri = redirectUriFor(origin, basePath);
     if (!redirectUri) throw new SpotifyError(400, 'Ungültige Adresse der App.');
     const state = crypto.randomBytes(16).toString('hex');
     const { verifier, challenge } = pkcePair();

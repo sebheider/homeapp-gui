@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+- Fix: the app is now mounted below `/homeapp-gui` inside ioBroker.web. Before, it was mounted at the root, so API calls under `/homeapp-gui/api/…` got the SPA page and its fallback answered unrelated web paths.
+- Security: web's public (pre-login) routes now reach only the token-protected endpoints (camera webhook, kiosk agent report/events/radar, health check). The wall-display list `GET /api/kiosk` again requires the web login.
+- Fix: the Spotify login redirect URI includes the base path, matching the URI shown in the settings. Demo covers also load under the base path.
+- Server robustness: config saves are written to disk before they take effect, history drops stale series, state writes time out after 10 s, a WebSocket error no longer crashes the server, timer and request races in Synology, waste, ventilation, Bambu camera and Spotify are fixed, and ICS recurrence edge cases are handled.
+- Client robustness: no duplicate live connection, safe reconnect after a server restart, no rollback of newer optimistic values, timers and pending requests are cleaned up on unmount, the service worker caches only valid same-origin responses, and list keys are stable.
+- Kiosk agent: clearer errors, a hardened sensor, display and touch handling, and an atomic config write in `install.sh`.
+- Refactoring: shared helpers for settings forms and integration shutdown, plus extensive English code documentation throughout.
+
 ## [1.0.0] – 2026-12-03
 
 - First standalone ioBroker.web extension release.
