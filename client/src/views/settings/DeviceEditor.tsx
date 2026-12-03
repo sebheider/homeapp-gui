@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 /** Dialog for creating / editing a device: name, type, room, icon, type specific options and datapoints. */
 import { useState } from 'react';
 import { Download, LoaderCircle } from 'lucide-react';
@@ -20,7 +21,7 @@ function OptionInput({ field, value, onChange }: { field: OptionField; value: un
       {field.kind === 'text' && <input className="field" value={text ?? ''} onChange={(e) => onChange(e.target.value || undefined)} />}
       {field.kind === 'select' && (
         <select className="field" value={text ?? ''} onChange={(e) => onChange(e.target.value || undefined)}>
-          {field.choices!.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+          {field.choices!.map((c) => <option key={c.value} value={c.value}>{t(c.label)}</option>)}
         </select>
       )}
       {field.kind === 'list' && (
@@ -52,21 +53,20 @@ function NavimowFill({ d, onFill }: { d: Device; onFill: (m: Device) => void }) 
     try {
       const mowers = (await api.discover()).devices.filter((x) => x.type === 'mower');
       const match = mowers.find((m) => m.states.state === d.states.state);
-      if (!mowers.length) toast('Kein Mähroboter des navimow-Adapters gefunden', 'error');
+      if (!mowers.length) toast(t('Kein Mähroboter des navimow-Adapters gefunden'), 'error');
       else if (match || mowers.length === 1) onFill(match ?? mowers[0]);
       else setChoices(mowers);
     } catch (err) {
-      toast(`Erkennung fehlgeschlagen: ${(err as Error).message}`, 'error');
+      toast(t('Erkennung fehlgeschlagen: {error}', { error: (err as Error).message }), 'error');
     } finally {
       setBusy(false);
     }
   };
   return (
-    <Field label="ioBroker-Adapter navimow" hint="Trägt alle Datenpunkte des Mähers automatisch ein (Karte: im Adapter „mapEnabled“ einschalten).">
+    <Field label={t("ioBroker-Adapter navimow")} hint={t("Trägt alle Datenpunkte des Mähers automatisch ein (Karte: im Adapter „mapEnabled“ einschalten).")}>
       <div className="flex flex-wrap gap-2">
         <button type="button" className="btn" onClick={run} disabled={busy}>
-          {busy ? <LoaderCircle size={15} className="anim-spin-fast anim-loader" /> : <Download size={15} />} Aus navimow übernehmen
-        </button>
+          {busy ? <LoaderCircle size={15} className="anim-spin-fast anim-loader" /> : <Download size={15} />}{' '}{t("Aus navimow übernehmen")}</button>
         {choices.map((m) => (
           <button key={m.id} type="button" className="chip" onClick={() => { onFill(m); setChoices([]); }}>{m.name}</button>
         ))}
@@ -85,47 +85,45 @@ export function DeviceEditor({ device, rooms, onSave, onClose }: { device: Devic
   const setOpt = (key: string, v: unknown) => setD((x) => ({ ...x, options: { ...x.options, [key]: v } }));
   const fillMower = (m: Device) => {
     setD((x) => ({ ...x, name: x.name.trim() ? x.name : m.name, states: { ...m.states } }));
-    toast(`${Object.keys(m.states).length} Datenpunkte von „${m.name}“ eingetragen`, 'success');
+    toast(t('{count} Datenpunkte von „{name}“ eingetragen', { count: Object.keys(m.states).length, name: m.name }), 'success');
   };
 
   return (
-    <Modal open onClose={onClose} title={device.name ? `Gerät bearbeiten` : 'Neues Gerät'} wide>
+    <Modal open onClose={onClose} title={device.name ? t('Gerät bearbeiten') : t('Neues Gerät')} wide>
       <div className="grid md:grid-cols-2 gap-x-6 gap-y-4">
         <div className="flex flex-col gap-4">
-          <Field label="Name"><input className="field" value={d.name} onChange={(e) => setD({ ...d, name: e.target.value })} /></Field>
-          <Field label="Typ">
+          <Field label={t("Name")}><input className="field" value={d.name} onChange={(e) => setD({ ...d, name: e.target.value })} /></Field>
+          <Field label={t("Typ")}>
             {/* a new type uses different datapoints and options, so both are cleared */}
             <select className="field" value={d.type} onChange={(e) => setD({ ...d, type: e.target.value as DeviceType, states: {}, options: {} })}>
-              {Object.entries(DEVICE_TYPES).map(([k, t]) => <option key={k} value={k}>{t.label}</option>)}
+              {Object.entries(DEVICE_TYPES).map(([k, type]) => <option key={k} value={k}>{t(type.label)}</option>)}
             </select>
           </Field>
-          <Field label="Raum">
+          <Field label={t("Raum")}>
             <select className="field" value={d.room} onChange={(e) => setD({ ...d, room: e.target.value })}>
               {rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
             </select>
           </Field>
-          <Field label="Symbol (optional)"><IconPicker value={d.icon} onChange={(icon) => setD({ ...d, icon })} /></Field>
+          <Field label={t("Symbol (optional)")}><IconPicker value={d.icon} onChange={(icon) => setD({ ...d, icon })} /></Field>
           {info.options.map((o) => <OptionInput key={`${d.type}:${o.key}`} field={o} value={d.options[o.key]} onChange={(v) => setOpt(o.key, v)} />)}
           {d.type === 'mower' && <NavimowFill d={d} onFill={fillMower} />}
         </div>
         <div className="flex flex-col gap-3">
-          <h3 className="section-title">Datenpunkte</h3>
+          <h3 className="section-title">{t("Datenpunkte")}</h3>
           {info.fields.map((f) => (
-            <Field key={f.key} label={`${f.label}${f.required ? ' *' : ''}`} hint={f.hint}>
+            <Field key={f.key} label={`${t(f.label)}${f.required ? ' *' : ''}`} hint={f.hint ? t(f.hint) : undefined}>
               <StatePicker value={d.states[f.key] ?? ''} onChange={(id) => setState(f.key, id)} />
             </Field>
           ))}
         </div>
       </div>
       <div className="flex justify-end gap-2 mt-6">
-        <button className="btn" onClick={onClose}>Abbrechen</button>
+        <button className="btn" onClick={onClose}>{t("Abbrechen")}</button>
         <button
           className="btn primary"
           disabled={!d.name.trim() || !d.room || missing.length > 0}
           onClick={() => onSave({ ...d, states: Object.fromEntries(Object.entries(d.states).filter(([, v]) => v)) })}
-        >
-          Übernehmen
-        </button>
+        >{t("Übernehmen")}</button>
       </div>
     </Modal>
   );

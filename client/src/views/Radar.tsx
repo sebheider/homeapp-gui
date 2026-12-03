@@ -15,6 +15,7 @@ import type { KioskAgent, RadarFrame, RadarTarget } from '../lib/types';
 import { Empty, OpenSettingsButton, PageHeader, Panel, useStaticVisuals } from '../components/ui';
 import { toneStyle } from '../components/Hud';
 import { KioskSensorReadings, useKioskAgents } from '../components/KioskSensors';
+import { t } from '../lib/i18n';
 
 /** Colours of the two kinds of target (radar, facts and gate bars) and of the presence limit. */
 const MOVING = '#34d399';
@@ -56,10 +57,13 @@ const targetText = (t: RadarTarget | null) => (t ? meters(t.distance) : '–');
 
 /** Short description of the picture for screen readers. */
 function describe(f: RadarFrame) {
-  if (f.mode === 'none') return 'Radar: keine Daten';
-  const parts = [f.moving && `Bewegung in ${meters(f.moving.distance)}`, f.still && `ruhende Person in ${meters(f.still.distance)}`].filter(Boolean);
-  if (parts.length) return `Radar: ${parts.join(', ')}`;
-  return f.presence ? 'Radar: Präsenz erkannt' : 'Radar: niemand da';
+  if (f.mode === 'none') return t('Radar: keine Daten');
+  const parts = [
+    f.moving && t('Bewegung in {distance}', { distance: meters(f.moving.distance) }),
+    f.still && t('ruhende Person in {distance}', { distance: meters(f.still.distance) }),
+  ].filter(Boolean);
+  if (parts.length) return t('Radar: {details}', { details: parts.join(', ') });
+  return f.presence ? t('Radar: Präsenz erkannt') : t('Radar: niemand da');
 }
 
 /** Arc of one target at its distance across the field of view, thicker with more energy; dimmed beyond the presence limit. */
@@ -104,7 +108,7 @@ function RadarScope({ frame, sample, limit }: { frame: RadarFrame; sample?: Rada
   if (frame.still) targets.push({ key: 'still', target: frame.still, color: STILL, side: 1 });
   if (frame.moving) targets.push({ key: 'moving', target: frame.moving, color: MOVING, side: -1 });
   const hasTargets = targets.length > 0;
-  const message = frame.mode === 'none' ? 'Keine Daten' : hasTargets ? null : frame.presence ? 'Präsenz erkannt' : frame.presence === false ? 'Niemand da' : null;
+  const message = frame.mode === 'none' ? t('Keine Daten') : hasTargets ? null : frame.presence ? t('Präsenz erkannt') : frame.presence === false ? t('Niemand da') : null;
   const wedge = sectorPath(CX, CY, R, 0, 1);
 
   return (
@@ -156,7 +160,7 @@ function RadarScope({ frame, sample, limit }: { frame: RadarFrame; sample?: Rada
           <path d={arcPath(CX, CY, R, rel(limit))} fill="none" stroke={LIMIT} strokeWidth={0.8} strokeDasharray="3 2" />
           {(() => {
             const [x, y] = polar(CX, CY, R, rel(limit), -FOV);
-            return <text x={x - 2.5} y={y + 2} textAnchor="end" fontSize={5.5} fill={LIMIT}>Grenze</text>;
+            return <text x={x - 2.5} y={y + 2} textAnchor="end" fontSize={5.5} fill={LIMIT}>{t('Grenze')}</text>;
           })()}
         </g>
       )}
@@ -206,7 +210,7 @@ function Dot({ color, children }: { color?: string; children: ReactNode }) {
 function EnergyBar({ value, color }: { value: number | null; color: string }) {
   if (value === null) return null;
   return (
-    <div className="h-1 mt-1 rounded-full bg-[var(--track)] overflow-hidden" role="meter" aria-label="Energie" aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}>
+    <div className="h-1 mt-1 rounded-full bg-[var(--track)] overflow-hidden" role="meter" aria-label={t('Energie')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}>
       <div className="radar-bar h-full rounded-full" style={{ width: `${value}%`, background: color }} />
     </div>
   );
@@ -225,8 +229,8 @@ function RadarFacts({ frame, screen, limit }: { frame: RadarFrame; screen: unkno
     <dl className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-1 gap-x-4 gap-y-3">
       {rows.map((r) => (
         <div key={r.key} className="min-w-0">
-          <dt className="text-[0.65rem] uppercase tracking-wider text-muted"><Dot color={r.color}>{r.label}</Dot></dt>
-          <dd className="font-semibold tabular-nums truncate">{r.value}</dd>
+          <dt className="text-[0.65rem] uppercase tracking-wider text-muted"><Dot color={r.color}>{t(r.label)}</Dot></dt>
+          <dd className="font-semibold tabular-nums truncate">{t(r.value)}</dd>
           {r.energy !== undefined && <EnergyBar value={r.energy} color={r.color ?? MOVING} />}
         </div>
       ))}
@@ -240,8 +244,8 @@ function GateBars({ gates, gateCm, limit }: { gates: NonNullable<RadarFrame['gat
   return (
     <div className="mt-5">
       <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
-        <h3 className="section-title">Energie je Entfernungstor ({meters(gateCm)})</h3>
-        <span className="flex gap-3 text-xs text-muted"><Dot color={MOVING}>Bewegung</Dot><Dot color={STILL}>Ruhend</Dot></span>
+        <h3 className="section-title">{t('Energie je Entfernungstor ({distance})', { distance: meters(gateCm) })}</h3>
+        <span className="flex gap-3 text-xs text-muted"><Dot color={MOVING}>{t('Bewegung')}</Dot><Dot color={STILL}>{t('Ruhend')}</Dot></span>
       </div>
       <div className="flex gap-1.5 h-24">
         {Array.from({ length: count }, (_, i) => (
@@ -263,11 +267,11 @@ function RadarStatus({ live, online, canLive }: { live: boolean; online: boolean
   if (live) {
     return (
       <span className="chip on !cursor-default" style={toneStyle(MOVING)}>
-        <i className="w-1.5 h-1.5 rounded-full bg-white anim-breathe" /> Live
+        <i className="w-1.5 h-1.5 rounded-full bg-white anim-breathe" /> {t('Live')}
       </span>
     );
   }
-  return <span className="chip !cursor-default">{!online ? 'Offline' : canLive ? 'Verbinde …' : 'Meldungen'}</span>;
+  return <span className="chip !cursor-default">{t(!online ? 'Offline' : canLive ? 'Verbinde …' : 'Meldungen')}</span>;
 }
 
 /** Radar of one wall display: live frames while they arrive, otherwise the regular reports. */
@@ -281,9 +285,11 @@ function RadarCard({ id, agent, limit, unavailable }: { id: string; agent?: Kios
   const online = agent?.online ?? report.online !== false;
   const canLive = agent?.features?.includes('radar') ?? false;
   let hint: string | null = null;
-  if (!online) hint = `Agent nicht erreichbar${agent ? ` (zuletzt ${timeAgo(agent.lastSeen)})` : ''}: Es gelten die letzten gemeldeten Werte.`;
-  else if (agent && !canLive) hint = `Die Live-Ansicht braucht Kiosk-Agent 1.3.0 oder neuer (installiert: ${agent.version || 'unbekannt'}). Bis dahin zeigt das Radar die regelmäßigen Meldungen ohne Energiewerte.`;
-  else if (frame.mode === 'pin') hint = 'Nur der OUT-Pin ist angeschlossen: Präsenz ohne Entfernung. Für das Radar TX/RX an die UART des Pi anschließen.';
+  if (!online) hint = agent
+    ? t('Agent nicht erreichbar (zuletzt {time}): Es gelten die letzten gemeldeten Werte.', { time: timeAgo(agent.lastSeen) })
+    : t('Agent nicht erreichbar. Es gelten die letzten gemeldeten Werte.');
+  else if (agent && !canLive) hint = t('Die Live-Ansicht braucht Kiosk-Agent 1.3.0 oder neuer (installiert: {version}). Bis dahin zeigt das Radar die regelmäßigen Meldungen ohne Energiewerte.', { version: agent.version || t('unbekannt') });
+  else if (frame.mode === 'pin') hint = t('Nur der OUT-Pin ist angeschlossen: Präsenz ohne Entfernung. Für das Radar TX/RX an die UART des Pi anschließen.');
 
   return (
     <Panel title={agent?.name ?? id} right={<RadarStatus live={live} online={online} canLive={canLive} />}>
@@ -308,10 +314,10 @@ export function RadarView() {
 
   return (
     <div>
-      <PageHeader title="Radar" subtitle="Präsenzradar LD2410 an den Wanddisplays" />
+      <PageHeader title={t('Radar')} subtitle={t('Präsenzradar LD2410 an den Wanddisplays')} />
       {error && <p role="status" className="text-sm text-amber-400 mb-4">{error}</p>}
       {ids.length === 0 ? (
-        <Empty icon={<RadarIcon size={28} />} title="Kein Präsenzradar gemeldet" text="Sobald ein Kiosk-Agent mit LD2410 Werte meldet, erscheint sein Radar hier.">
+        <Empty icon={<RadarIcon size={28} />} title={t('Kein Präsenzradar gemeldet')} text={t('Sobald ein Kiosk-Agent mit LD2410 Werte meldet, erscheint sein Radar hier.')}>
           <OpenSettingsButton />
         </Empty>
       ) : (
@@ -320,10 +326,7 @@ export function RadarView() {
             {ids.map((id) => <RadarCard key={id} id={id} agent={agents.find((a) => a.id === id)} limit={limit} unavailable={Boolean(error)} />)}
           </div>
           <p className="text-xs text-muted mt-4 max-w-3xl">
-            Der LD2410 misst, wie weit ein Ziel entfernt ist, aber nicht, in welcher Richtung. Ziele erscheinen deshalb als Bogen über
-            seinen Sichtbereich (±{FOV}°): <Dot color={MOVING}>Bewegung</Dot> und <Dot color={STILL}>ruhende Person</Dot> (Atmung, kleine
-            Bewegungen); je dicker der Bogen, desto stärker das Signal. Die Ringe zeigen die Energie je Entfernungstor. Hinter der
-            Grenze aus den Kiosk-Einstellungen zählt ein Ziel nicht als Anwesenheit.
+            {t('Der LD2410 misst, wie weit ein Ziel entfernt ist, aber nicht, in welcher Richtung. Ziele erscheinen deshalb als Bogen über seinen Sichtbereich (±{field}°): Bewegung und ruhende Person (Atmung, kleine Bewegungen); je dicker der Bogen, desto stärker das Signal. Die Ringe zeigen die Energie je Entfernungstor. Hinter der Grenze aus den Kiosk-Einstellungen zählt ein Ziel nicht als Anwesenheit.', { field: FOV })}
           </p>
         </>
       )}

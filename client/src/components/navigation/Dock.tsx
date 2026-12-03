@@ -18,7 +18,7 @@ export function TopBar({ nav, view }: { nav: NavItem[]; view: View }) {
   return (
     <header className="top-bar">
       <div className="flex items-center gap-2">
-        <button type="button" className="btn btn-icon" onClick={() => setMenuOpen(true)} aria-label="Menü öffnen" title="Menü öffnen">
+        <button type="button" className="btn btn-icon" onClick={() => setMenuOpen(true)} aria-label={t('Menü öffnen')} title={t('Menü öffnen')}>
           <Menu size={20} />
         </button>
       </div>
@@ -38,7 +38,7 @@ export function Dock({ nav, view }: { nav: NavItem[]; view: View }) {
   const small = useStore((s) => s.display.menuCompact);
   const variant = small ? 'dock-small' : 'dock';
   return (
-    <nav className="dock" style={{ ...barStyle(55), gridTemplateColumns: `repeat(${nav.length}, minmax(0, 1fr))` }} aria-label="Seiten">
+    <nav className="dock" style={{ ...barStyle(55), gridTemplateColumns: `repeat(${nav.length}, minmax(0, 1fr))` }} aria-label={t('Seiten')}>
       {nav.map((n) => <NavButton key={n.id} item={n} active={view === n.id} onClick={() => setView(n.id)} variant={variant} />)}
     </nav>
   );
@@ -76,7 +76,7 @@ export function Launcher({ nav, view, appName }: { nav: NavItem[]; view: View; a
             ref={sheetRef}
             role="dialog"
             aria-modal="true"
-            aria-label="Menü"
+            aria-label={t('Menü')}
             tabIndex={-1}
             className="launcher"
             style={barStyle(88)}
@@ -96,12 +96,12 @@ export function Launcher({ nav, view, appName }: { nav: NavItem[]; view: View; a
                 <div className="text-lg font-bold leading-tight truncate">{appName}</div>
                 <Clock className="text-sm text-muted" />
               </div>
-              <button type="button" className="btn btn-icon" onClick={close} aria-label="Menü schließen">
+              <button type="button" className="btn btn-icon" onClick={close} aria-label={t('Menü schließen')}>
                 <X size={20} />
               </button>
             </div>
 
-            <nav aria-label="Seiten" className="launcher-grid" style={{ gridTemplateColumns: `repeat(var(--cols), minmax(0, 1fr))`, "--cols": launcherColumns(nav.length) } as CSSProperties}>
+            <nav aria-label={t('Seiten')} className="launcher-grid" style={{ gridTemplateColumns: `repeat(var(--cols), minmax(0, 1fr))`, "--cols": launcherColumns(nav.length) } as CSSProperties}>
               {nav.map((n) => {
                 const Icon = n.icon;
                 const active = view === n.id;
@@ -120,10 +120,10 @@ export function Launcher({ nav, view, appName }: { nav: NavItem[]; view: View; a
             </div>
 
             <div className="flex flex-col gap-2">
-              <span className="section-title">Menüleiste unten</span>
-              <div className="segmented" role="radiogroup" aria-label="Menüleiste unten">
+              <span className="section-title">{t('Menüleiste unten')}</span>
+              <div className="segmented" role="radiogroup" aria-label={t('Menüleiste unten')}>
                 {MENU_MODES.map((m) => (
-                  <button type="button" key={m.mode} role="radio" aria-checked={mode === m.mode} onClick={() => setDisplay(menuModeSettings(m.mode))}>{m.label}</button>
+                  <button type="button" key={m.mode} role="radio" aria-checked={mode === m.mode} onClick={() => setDisplay(menuModeSettings(m.mode))}>{t(m.label)}</button>
                 ))}
               </div>
             </div>
@@ -138,3 +138,4 @@ export function Launcher({ nav, view, appName }: { nav: NavItem[]; view: View; a
     </AnimatePresence>
   );
 }
+import { t } from '../../lib/i18n';

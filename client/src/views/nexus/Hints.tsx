@@ -11,6 +11,7 @@ import { IDLE_W, type EnergyValues } from '../../components/Energy';
 import { useNotifications } from '../../components/Notifications';
 import { NX } from '../../components/HomeTwin';
 import { tc, Panel } from './Panel';
+import { t } from '../../lib/i18n';
 
 interface Hint {
   key: string;
@@ -42,18 +43,18 @@ function useHints(o: Overview, energy: EnergyValues, max: number): Hint[] {
   const noted = new Set(visible.map((a) => a.room).filter(Boolean));
   const tip = (h: Hint) => hints.length < max && hints.push(h);
   if (energy.enabled && energy.grid < -800) {
-    tip({ key: 'pv', color: NX.amber, icon: <Sun size={17} />, title: `Solarüberschuss ${powerText(-energy.grid)}`, text: 'Guter Zeitpunkt für Waschmaschine, Spülmaschine oder Wallbox.', onClick: () => setView('energy') });
+    tip({ key: 'pv', color: NX.amber, icon: <Sun size={17} />, title: t('Solarüberschuss {power}', { power: powerText(-energy.grid) }), text: t('Guter Zeitpunkt für Waschmaschine, Spülmaschine oder Wallbox.'), onClick: () => setView('energy') });
   }
   for (const r of o.rooms) {
     if (noted.has(r.room.id)) continue;
-    if (r.open.length && r.heating) tip({ key: `heat-${r.room.id}`, color: NX.orange, icon: <Flame size={17} />, title: `${r.room.name}: ${r.open[0].name} offen`, text: 'Die Heizung läuft – herunterregeln spart Energie.', onClick: () => setView('rooms', r.room.id) });
-    else if (r.co2 != null && r.co2 >= co2Max) tip({ key: `co2-${r.room.id}`, color: NX.cyan, icon: <Wind size={17} />, title: `${r.room.name}: CO₂ ${num(r.co2, 0)} ppm`, text: 'Lüften empfohlen – frische Luft hilft der Konzentration.', onClick: () => setView('rooms', r.room.id) });
-    else if (r.humidity != null && r.humidity > 65 && !OUTSIDE.test(r.room.name)) tip({ key: `hum-${r.room.id}`, color: NX.cyan, icon: <Droplets size={17} />, title: `${r.room.name}: Luftfeuchte ${num(r.humidity, 0)} %`, text: 'Lüften beugt Schimmel vor.', onClick: () => setView('rooms', r.room.id) });
+    if (r.open.length && r.heating) tip({ key: `heat-${r.room.id}`, color: NX.orange, icon: <Flame size={17} />, title: t('{room}: {name} offen', { room: r.room.name, name: r.open[0].name }), text: t('Die Heizung läuft – herunterregeln spart Energie.'), onClick: () => setView('rooms', r.room.id) });
+    else if (r.co2 != null && r.co2 >= co2Max) tip({ key: `co2-${r.room.id}`, color: NX.cyan, icon: <Wind size={17} />, title: t('{room}: CO₂ {value} ppm', { room: r.room.name, value: num(r.co2, 0) }), text: t('Lüften empfohlen – frische Luft hilft der Konzentration.'), onClick: () => setView('rooms', r.room.id) });
+    else if (r.humidity != null && r.humidity > 65 && !OUTSIDE.test(r.room.name)) tip({ key: `hum-${r.room.id}`, color: NX.cyan, icon: <Droplets size={17} />, title: t('{room}: Luftfeuchte {value} %', { room: r.room.name, value: num(r.humidity, 0) }), text: t('Lüften beugt Schimmel vor.'), onClick: () => setView('rooms', r.room.id) });
   }
   if (energy.enabled && energy.soc != null && energy.soc < 15 && energy.battery > IDLE_W) {
-    tip({ key: 'soc', color: NX.amber, icon: <BatteryLow size={17} />, title: `Batterie bei ${num(energy.soc, 0)} %`, text: 'Der Speicher ist fast leer – gleich kommt der Strom aus dem Netz.', onClick: () => setView('energy') });
+    tip({ key: 'soc', color: NX.amber, icon: <BatteryLow size={17} />, title: t('Batterie bei {value} %', { value: num(energy.soc, 0) }), text: t('Der Speicher ist fast leer – gleich kommt der Strom aus dem Netz.'), onClick: () => setView('energy') });
   }
-  if (!hints.length) hints.push({ key: 'ok', color: NX.green, icon: <CircleCheck size={17} />, title: 'Alles im grünen Bereich', text: 'Keine Meldungen – alle Systeme laufen.' });
+  if (!hints.length) hints.push({ key: 'ok', color: NX.green, icon: <CircleCheck size={17} />, title: t('Alles im grünen Bereich'), text: t('Keine Meldungen – alle Systeme laufen.') });
   return hints;
 }
 
@@ -62,7 +63,7 @@ export function Hints({ o, energy, max }: { o: Overview; energy: EnergyValues; m
   const hints = useHints(o, energy, max);
   const count = useNotifications().visible.length;
   return (
-    <Panel title="Hinweise" right={count ? `${count} AKTIV` : 'KEINE'} color={count ? NX.amber : NX.cyan}>
+    <Panel title={t('Hinweise')} right={count ? t('{count} AKTIV', { count }) : t('KEINE')} color={count ? NX.amber : NX.cyan}>
       {hints.map((h) => {
         const body = (
           <>

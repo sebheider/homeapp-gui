@@ -10,6 +10,7 @@ import { HudPanel } from '../../../components/Hud';
 import { C } from '../../dashboard/colors';
 import { str, ids } from '../shared';
 import { WidgetNote } from './WidgetNote';
+import { t } from '../../../lib/i18n';
 
 /** Light and switch tiles in the chosen size; with `small` the small tiles come first in their own denser grid. */
 function DeviceGrid({ devices, small }: { devices: Device[]; small: boolean }) {
@@ -30,14 +31,14 @@ export function LightsWidget({ o, small }: { o: Overview; small: boolean }) {
   const set = useStore((s) => s.set);
   return (
     <HudPanel
-      title="Eingeschaltet"
+      title={t('Eingeschaltet')}
       color={C.amber}
-      right={o.lightsOn.length > 0 && <button className="btn !py-1 !text-xs" onClick={() => switchAllOff(o.lightsOn, set)}><Power size={12} /> Alle aus</button>}
+      right={o.lightsOn.length > 0 && <button className="btn !py-1 !text-xs" onClick={() => switchAllOff(o.lightsOn, set)}><Power size={12} /> {t('Alle aus')}</button>}
     >
       {o.lightsOn.length ? (
         <DeviceGrid devices={o.lightsOn} small={small} />
       ) : (
-        <p className="text-sm text-muted">{o.lights.length ? 'Alle Lichter sind aus.' : 'Keine Lichter eingerichtet.'}</p>
+        <p className="text-sm text-muted">{o.lights.length ? t('Alle Lichter sind aus.') : t('Keine Lichter eingerichtet.')}</p>
       )}
     </HudPanel>
   );
@@ -47,8 +48,8 @@ export function LightsWidget({ o, small }: { o: Overview; small: boolean }) {
 export function DevicesWidget({ o, w }: { o: Overview; w: Widget }) {
   const byId = new Map(o.devices.map((d) => [d.id, d]));
   const devices = ids(w.options.devices).map((id) => byId.get(id)).filter((d) => d != null);
-  const title = str(w.options.title) || 'Geräte';
-  if (!devices.length) return <WidgetNote type="devices" title={title} text="Noch keine Geräte gewählt (⚙ beim Bearbeiten)." />;
+  const title = str(w.options.title) || t('Geräte');
+  if (!devices.length) return <WidgetNote type="devices" title={title} text={t('Noch keine Geräte gewählt (⚙ beim Bearbeiten).')} />;
   return (
     <HudPanel title={title} color={C.violet}>
       <DeviceGrid devices={devices} small={Boolean(w.options.compact)} />

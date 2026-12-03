@@ -20,6 +20,7 @@ import { isView, viewFromHash, type Theme } from './store/views';
 import type { Store } from './store/types';
 import { DISMISSED_KEY, loadDismissed } from './store/alerts';
 import { ensureConnected } from './store/connection';
+import { t } from './i18n.ts';
 
 export { viewFromHash } from './store/views';
 export type { BuiltinView, View, Theme } from './store/views';
@@ -154,14 +155,14 @@ export const useStore = create<Store>((set, get) => ({
         else delete states[id];
         return { states };
       });
-      get().toast(`Befehl fehlgeschlagen: ${errorText(err)}`, 'error');
+      get().toast(t('Befehl fehlgeschlagen: {error}', { error: errorText(err) }), 'error');
     });
   },
 
   async runScene(id, name) {
     try {
       const r = await api.runScene(id);
-      get().toast(r.ok ? `Szene „${name}“ aktiviert` : `Szene „${name}“ teilweise ausgeführt`, r.ok ? 'success' : 'error');
+      get().toast(r.ok ? t('Szene „{name}“ aktiviert', { name }) : t('Szene „{name}“ teilweise ausgeführt', { name }), r.ok ? 'success' : 'error');
     } catch (err) {
       get().toast(errorText(err), 'error');
     }
@@ -175,7 +176,7 @@ export const useStore = create<Store>((set, get) => ({
     const until = Date.now() + minutes * 60000;
     saveCameraPopupPause(until);
     set({ cameraPopupsSuppressedUntil: until, popup: null, popupOverride: null });
-    get().toast('Kamera-Popups vorübergehend unterdrückt', 'success');
+    get().toast(t('Kamera-Popups vorübergehend unterdrückt'), 'success');
   },
 
   resumeCameraPopups() {
@@ -211,7 +212,7 @@ export const useStore = create<Store>((set, get) => ({
     saveHiddenPrinterJob(jobId);
     set({ printerPopupHiddenJob: jobId });
     get().dismissPrinterPopup();
-    get().toast('Drucker-Popups bis zum Ende dieses Drucks ausgeblendet', 'success');
+    get().toast(t('Drucker-Popups bis zum Ende dieses Drucks ausgeblendet'), 'success');
   },
 
   async spotifyCommand(cmd) {
@@ -250,7 +251,7 @@ export const useStore = create<Store>((set, get) => ({
       if (id) await api.ackAlert(id);
       else await api.ackAllAlerts();
     } catch (err) {
-      get().toast(`Quittieren fehlgeschlagen: ${errorText(err)}`, 'error');
+      get().toast(t('Quittieren fehlgeschlagen: {error}', { error: errorText(err) }), 'error');
     }
   },
 
@@ -275,10 +276,10 @@ export const useStore = create<Store>((set, get) => ({
       const r = await api.saveDashboard(dashboard);
       const config = get().config;
       if (config) set({ config: { ...config, customDashboard: r.dashboard } });
-      get().toast('Startseite gespeichert', 'success');
+      get().toast(t('Startseite gespeichert'), 'success');
       return true;
     } catch (err) {
-      get().toast(`Speichern fehlgeschlagen: ${errorText(err)}`, 'error');
+      get().toast(t('Speichern fehlgeschlagen: {error}', { error: errorText(err) }), 'error');
       return false;
     }
   },

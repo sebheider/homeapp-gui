@@ -42,7 +42,7 @@ const SRC_COLOR = { local: '#34d399', web: '#38bdf8' } as const;
 /** Coloured dot that marks where a value comes from. */
 export function SrcDot({ src }: { src: Src }) {
   if (!src) return null;
-  return <i className="inline-block w-1.5 h-1.5 rounded-full align-middle" style={{ background: SRC_COLOR[src] }} title={src === 'local' ? 'Lokale Wetterstation' : 'Internet (Open-Meteo)'} />;
+  return <i className="inline-block w-1.5 h-1.5 rounded-full align-middle" style={{ background: SRC_COLOR[src] }} title={src === 'local' ? t('Lokale Wetterstation') : 'Internet (Open-Meteo)'} />;
 }
 
 /** Heading of a weather card with icon and optional element on the right. */
@@ -67,3 +67,4 @@ export function BarColumn({ value, fraction, color, label, title, opacity = 1 }:
     </div>
   );
 }
+import { t } from '../../lib/i18n';

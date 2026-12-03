@@ -167,8 +167,8 @@ export function EnergyFlow({ e, bold = false }: { e: EnergyValues; bold?: boolea
 
   // the nodes are HTML elements on top of the SVG, positioned in percent of the box
   const pct = (p: readonly number[]) => ({ x: (p[0] / W) * 100, y: (p[1] / H) * 100 });
-  const batLabel = e.battery > IDLE_W ? 'Entlädt' : e.battery < -IDLE_W ? 'Lädt' : 'Bereit';
-  const gridLabel = e.grid > IDLE_W ? 'Netzbezug' : e.grid < -IDLE_W ? 'Einspeisung' : 'Netz';
+  const batLabel = e.battery > IDLE_W ? t('Entlädt') : e.battery < -IDLE_W ? t('Lädt') : t('Bereit');
+  const gridLabel = e.grid > IDLE_W ? t('Netzbezug') : e.grid < -IDLE_W ? t('Einspeisung') : t('Netz');
 
   return (
     <div className={`flow-box relative w-full max-w-xl mx-auto ${bold ? 'flow-bold' : ''}`} style={{ aspectRatio: `${W} / ${H}` }}>
@@ -184,9 +184,9 @@ export function EnergyFlow({ e, bold = false }: { e: EnergyValues; bold?: boolea
           );
         })}
       </svg>
-      <Node {...pct(pos.pv)} icon={<Sun size={34} className={e.pv > IDLE_W ? 'anim-spin' : ''} style={e.pv > IDLE_W ? { animationDuration: '14s' } : undefined} />} label="Solar" watts={e.pv} color="#facc15" active={e.pv > IDLE_W} sub={e.dailyYield !== null ? `heute ${num(e.dailyYield, 1)} kWh` : undefined} caption="right" />
+      <Node {...pct(pos.pv)} icon={<Sun size={34} className={e.pv > IDLE_W ? 'anim-spin' : ''} style={e.pv > IDLE_W ? { animationDuration: '14s' } : undefined} />} label="Solar" watts={e.pv} color="#facc15" active={e.pv > IDLE_W} sub={e.dailyYield !== null ? t('heute {yield} kWh', { yield: num(e.dailyYield, 1) }) : undefined} caption="right" />
       {e.hasGrid && <Node {...pct(pos.grid)} icon={<PlugZap size={30} />} label={gridLabel} watts={e.grid} color={e.grid < 0 ? '#38bdf8' : '#94a3b8'} active={Math.abs(e.grid) > IDLE_W} />}
-      <Node {...pct(pos.home)} icon={<House size={38} />} label="Haus" watts={e.home} color="#a78bfa" active big caption={wb ? 'left' : 'below'} />
+      <Node {...pct(pos.home)} icon={<House size={38} />} label={t('Haus')} watts={e.home} color="#a78bfa" active big caption={wb ? 'left' : 'below'} />
       {e.hasBattery && (
         <Node {...pct(pos.bat)} icon={<BatteryCharging size={30} className={e.battery < -IDLE_W ? 'anim-bob' : ''} />} label={batLabel} watts={e.battery} color="#34d399" active={Math.abs(e.battery) > IDLE_W} sub={e.soc !== null ? `${Math.round(e.soc)} %` : undefined} />
       )}
@@ -208,3 +208,4 @@ export function BatteryBar({ soc, charging }: { soc: number; charging: boolean }
     </div>
   );
 }
+import { t } from '../lib/i18n';

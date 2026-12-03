@@ -196,8 +196,8 @@ export function SettingsView() {
     if (!loadError) return <Loading />;
     return (
       <div>
-        <PageHeader title="Einstellungen" />
-        <Empty icon={<CloudOff size={28} />} title="Einstellungen nicht verfügbar" text={loadError}>
+        <PageHeader title={t('Einstellungen')} />
+        <Empty icon={<CloudOff size={28} />} title={t('Einstellungen nicht verfügbar')} text={t(loadError)}>
           <button className="btn primary" onClick={initialLoad}><RotateCw size={15} /> {t('Erneut versuchen')}</button>
         </Empty>
       </div>
@@ -246,7 +246,7 @@ export function SettingsView() {
   };
   return (
     <div>
-      <PageHeader title="Einstellungen" subtitle="Dein Zuhause und deine Bedienoberfläche">
+      <PageHeader title={t('Einstellungen')} subtitle={t('Dein Zuhause und deine Bedienoberfläche')}>
         <button className="btn primary" disabled={!dirty || saving} onClick={save}><Save size={16} /> {saving ? t('Speichert …') : t('Speichern')}</button>
       </PageHeader>
       <div className="settings-grid grid lg:grid-cols-[15rem_minmax(0,1fr)] gap-5 items-start">

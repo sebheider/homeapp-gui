@@ -36,7 +36,7 @@ export function LightCard({ d }: { d: Device }) {
           icon="light"
           on={on}
           glow={on ? glowLevel(hasDim ? bri : null) : undefined}
-          sub={on && hasDim ? `${bri} %` : on ? 'An' : 'Aus'}
+          sub={on && hasDim ? `${bri} %` : on ? t('An') : t('Aus')}
           right={<Toggle checked={on} onChange={toggle} label={d.name} />}
         />
       </div>
@@ -44,7 +44,7 @@ export function LightCard({ d }: { d: Device }) {
         <div className={`transition-all duration-300 ${on ? 'opacity-100' : 'opacity-40'}`}>
           <Slider
             value={bri}
-            label="Helligkeit"
+            label={t('Helligkeit')}
             onCommit={(p) => {
               set(d.states.brightness, scale(p));
               // dimming up a light that is off also switches it on
@@ -58,7 +58,7 @@ export function LightCard({ d }: { d: Device }) {
           {SWATCHES.map((c) => (
             <button type="button"
               key={c}
-              aria-label={`Farbe ${c}`}
+              aria-label={t('Farbe {color}', { color: c })}
               onClick={() => set(d.states.color, c)}
               className="color-swatch w-7 h-7 rounded-full border-2 transition-transform hover:scale-110"
               style={{ background: c, borderColor: color?.toLowerCase() === c ? '#fff' : 'transparent' }}
@@ -69,3 +69,4 @@ export function LightCard({ d }: { d: Device }) {
     </div>
   );
 }
+import { t } from '../../lib/i18n';

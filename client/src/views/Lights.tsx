@@ -33,12 +33,12 @@ export function LightsView() {
         <button className="btn" disabled={!on.length} onClick={() => switchAllOff(on, set)}><Power size={15} /> {t('Alle aus')}</button>
       </PageHeader>
       {shown.length === 0 ? (
-        <Empty icon={<Lightbulb size={28} />} title={onlyOn ? 'Alles ist aus' : 'Keine Lichter vorhanden'} text={onlyOn ? 'Aktuell ist kein Licht eingeschaltet.' : 'Füge Lichter in den Einstellungen hinzu.'}>
+        <Empty icon={<Lightbulb size={28} />} title={t(onlyOn ? 'Alles ist aus' : 'Keine Lichter vorhanden')} text={t(onlyOn ? 'Aktuell ist kein Licht eingeschaltet.' : 'Füge Lichter in den Einstellungen hinzu.')}>
           {!onlyOn && <OpenSettingsButton />}
         </Empty>
       ) : (
         <div className="section-flow">
-          {shown.map((g) => <DeviceSection key={g.key} icon={<Icon name={g.icon} size={16} />} title={g.title} devices={g.devices} />)}
+          {shown.map((g) => <DeviceSection key={g.key} icon={<Icon name={g.icon} size={16} />} title={t(g.title)} devices={g.devices} />)}
         </div>
       )}
     </div>

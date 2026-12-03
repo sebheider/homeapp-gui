@@ -69,7 +69,7 @@ export const fileLabel = (name: string | null | undefined) =>
   String(name ?? '').replace(/(\.gcode)?\.3mf$/i, '').replace(/\.(gcode|gco|g|bgcode)$/i, '');
 
 /** Name of the connection kind for texts ("OctoPrint nicht erreichbar" / "Drucker nicht erreichbar"). */
-export const sourceName = (p: Pick<PrinterData, 'kind'> | null | undefined) => (p?.kind === 'bambu' ? 'Drucker' : 'OctoPrint');
+export const sourceName = (p: Pick<PrinterData, 'kind'> | null | undefined) => t(p?.kind === 'bambu' ? 'Drucker' : 'OctoPrint');
 
 /** German label and colour of a Bambu HMS message by severity. */
 export const HMS_SEVERITY: Record<BambuDetails['hms'][number]['severity'], { label: string; color: string }> = {
@@ -91,7 +91,7 @@ export function bambuJobLine(p: Pick<PrinterData, 'active' | 'bambu' | 'stateTex
   const b = p?.bambu;
   if (!b || !p?.active) return null;
   const stage = b.stage && b.stage !== p.stateText ? b.stage : null;
-  const parts = [b.layer && b.layer.total > 0 ? `Schicht ${b.layer.current} / ${b.layer.total}` : null, stage];
+  const parts = [b.layer && b.layer.total > 0 ? t('Schicht {current} / {total}', { current: b.layer.current, total: b.layer.total }) : null, stage];
   return parts.filter(Boolean).join(' · ') || null;
 }
 

@@ -34,7 +34,7 @@ export function ClimateCard({ d }: { d: Device }) {
         on={on}
         glow={on ? 0.7 : undefined}
         iconClass={on ? runningIconClass(activeMode?.icon || 'snowflake') : ''}
-        sub={on ? `${activeMode?.label ?? 'An'}${current !== null ? ` · Ist ${current} °C` : ''}` : current !== null ? `Aus · Raum ${current} °C` : 'Aus'}
+        sub={on ? `${activeMode?.label ?? t('An')}${current !== null ? ` · ${t('Ist {value} °C', { value: current })}` : ''}` : current !== null ? t('Aus · Raum {value} °C', { value: current }) : t('Aus')}
         right={<Toggle checked={on} onChange={(x) => set(d.states.power, x)} label={d.name} />}
       />
       {targetKey && (
@@ -51,3 +51,4 @@ export function ClimateCard({ d }: { d: Device }) {
     </div>
   );
 }
+import { t } from '../../lib/i18n';

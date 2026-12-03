@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 /** Settings tab "Szenen": scenes and the datapoint values they write. */
 import { Plus, Trash2 } from 'lucide-react';
 import type { Scene, SceneAction } from '../../lib/types';
@@ -22,16 +23,16 @@ export function ScenesTab({ draft, setDraft }: TabProps) {
   return (
     <>
       <div className="flex justify-end mb-4">
-        <button className="btn primary" onClick={addScene}><Plus size={16} /> Szene</button>
+        <button className="btn primary" onClick={addScene}><Plus size={16} />{' '}{t("Szene")}</button>
       </div>
-      {draft.scenes.length === 0 && <EmptyHint>Szenen setzen mehrere Datenpunkte mit einem Tipp, z. B. „Filmabend“ oder „Alles aus“.</EmptyHint>}
+      {draft.scenes.length === 0 && <EmptyHint>{t("Szenen setzen mehrere Datenpunkte mit einem Tipp, z. B. „Filmabend“ oder „Alles aus“.")}</EmptyHint>}
       {draft.scenes.map((s) => (
-        <Card key={s.id} title={s.name || 'Szene'} right={<DeleteButton onClick={() => setDraft({ ...draft, scenes: draft.scenes.filter((x) => x.id !== s.id) })} />}>
+        <Card key={s.id} title={s.name || t('Szene')} right={<DeleteButton onClick={() => setDraft({ ...draft, scenes: draft.scenes.filter((x) => x.id !== s.id) })} />}>
           <div className="grid sm:grid-cols-2 gap-4 mb-4">
-            <Field label="Name"><input className="field" value={s.name} onChange={(e) => update(s.id, { name: e.target.value })} /></Field>
-            <Field label="Symbol"><IconPicker value={s.icon} onChange={(icon) => update(s.id, { icon })} /></Field>
+            <Field label={t("Name")}><input className="field" value={s.name} onChange={(e) => update(s.id, { name: e.target.value })} /></Field>
+            <Field label={t("Symbol")}><IconPicker value={s.icon} onChange={(icon) => update(s.id, { icon })} /></Field>
           </div>
-          <h3 className="section-title mb-2">Aktionen</h3>
+          <h3 className="section-title mb-2">{t("Aktionen")}</h3>
           <div className="flex flex-col gap-2">
             {s.actions.map((a, i) => (
               <div key={rows.keyAt(i, s.id)} className="flex gap-2 items-start">
@@ -39,14 +40,14 @@ export function ScenesTab({ draft, setDraft }: TabProps) {
                 <input
                   className="field !w-28 font-mono !text-xs"
                   value={String(a.value)}
-                  title="Wert: true, false, Zahl oder Text"
+                  title={t("Wert: true, false, Zahl oder Text")}
                   onChange={(e) => updateAction(s, i, { value: parseActionValue(e.target.value) })}
                 />
-                <button className="btn btn-icon danger" onClick={() => removeAction(s, i)} aria-label="Aktion entfernen"><Trash2 size={14} /></button>
+                <button className="btn btn-icon danger" onClick={() => removeAction(s, i)} aria-label={t("Aktion entfernen")}><Trash2 size={14} /></button>
               </div>
             ))}
           </div>
-          <button className="btn mt-3" onClick={() => update(s.id, { actions: [...s.actions, { state: '', value: true }] })}><Plus size={15} /> Aktion</button>
+          <button className="btn mt-3" onClick={() => update(s.id, { actions: [...s.actions, { state: '', value: true }] })}><Plus size={15} />{' '}{t("Aktion")}</button>
         </Card>
       ))}
     </>

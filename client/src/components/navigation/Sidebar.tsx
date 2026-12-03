@@ -31,7 +31,7 @@ export function Sidebar({ nav, view, appName, overlay = false }: { nav: NavItem[
     setMenuOpen(false);
   };
   const PinIcon = overlay ? Pin : next === 'small' ? PanelLeftClose : PanelLeftDashed;
-  const pinLabel = overlay ? 'Menü anheften' : next === 'small' ? 'Menü verkleinern' : 'Menü ausblenden';
+  const pinLabel = overlay ? t('Menü anheften') : next === 'small' ? t('Menü verkleinern') : t('Menü ausblenden');
   return (
     <aside
       className={pick({
@@ -48,7 +48,7 @@ export function Sidebar({ nav, view, appName, overlay = false }: { nav: NavItem[
           <Clock className="text-sm text-muted" />
         </div>
         {overlay && (
-          <button type="button" className="btn btn-icon" onClick={() => setMenuOpen(false)} aria-label="Menü schließen">
+          <button type="button" className="btn btn-icon" onClick={() => setMenuOpen(false)} aria-label={t('Menü schließen')}>
             <X size={18} />
           </button>
         )}
@@ -90,7 +90,7 @@ export function MenuHandle() {
   const setMenuOpen = useStore((s) => s.setMenuOpen);
   return (
     <div className="fixed left-3 top-3 z-30 flex flex-col gap-2">
-      <button type="button" className="btn btn-icon shadow-lg" onClick={() => setMenuOpen(true)} aria-label="Menü öffnen" title="Menü öffnen">
+      <button type="button" className="btn btn-icon shadow-lg" onClick={() => setMenuOpen(true)} aria-label={t('Menü öffnen')} title={t('Menü öffnen')}>
         <Menu size={20} />
       </button>
       <NotificationBell />
@@ -116,3 +116,4 @@ export function MenuOverlay({ nav, view, appName }: { nav: NavItem[]; view: View
     </AnimatePresence>
   );
 }
+import { t } from '../../lib/i18n';

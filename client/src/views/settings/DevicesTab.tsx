@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 /** Settings tab "Geräte": filterable device list with editor and automatic discovery. */
 import { useState } from 'react';
 import { Pencil, Plus, ScanSearch } from 'lucide-react';
@@ -34,23 +35,22 @@ export function DevicesTab({ draft, setDraft }: TabProps) {
   return (
     <>
       <div className="flex flex-wrap gap-2 mb-4">
-        <input className="field !w-auto flex-1 min-w-40" placeholder="Geräte filtern …" value={q} onChange={(e) => setQ(e.target.value)} />
-        <button className="btn" disabled={!connected} title={connected ? '' : 'Benötigt eine Live-Verbindung zur Datenquelle'} onClick={() => setDiscovering(true)}><ScanSearch size={16} /> Automatisch erkennen</button>
-        <button className="btn primary" disabled={draft.rooms.length === 0} title={draft.rooms.length === 0 ? 'Lege zuerst einen Raum an' : ''} onClick={addDevice}>
-          <Plus size={16} /> Gerät
-        </button>
+        <input className="field !w-auto flex-1 min-w-40" placeholder={t("Geräte filtern …")} value={q} onChange={(e) => setQ(e.target.value)} />
+        <button className="btn" disabled={!connected} title={connected ? '' : t('Benötigt eine Live-Verbindung zur Datenquelle')} onClick={() => setDiscovering(true)}><ScanSearch size={16} />{' '}{t("Automatisch erkennen")}</button>
+        <button className="btn primary" disabled={draft.rooms.length === 0} title={draft.rooms.length === 0 ? t('Lege zuerst einen Raum an') : ''} onClick={addDevice}>
+          <Plus size={16} />{' '}{t("Gerät")}</button>
       </div>
-      {draft.devices.length === 0 && <EmptyHint>Noch keine Geräte. Nutze „Automatisch erkennen“ oder füge Geräte manuell hinzu.</EmptyHint>}
+      {draft.devices.length === 0 && <EmptyHint>{t("Noch keine Geräte. Nutze „Automatisch erkennen“ oder füge Geräte manuell hinzu.")}</EmptyHint>}
       <div className="glass divide-y divide-[var(--line)]">
         {list.map((d) => (
           <div key={d.id} className="flex items-center gap-3 px-4 py-2.5">
             <div className="icon-bubble !w-9 !h-9"><Icon name={d.icon || DEVICE_TYPES[d.type].icon} size={17} /></div>
             <div className="min-w-0 flex-1">
               <div className="text-sm font-medium truncate">{d.name}</div>
-              <div className="text-xs text-muted truncate">{DEVICE_TYPES[d.type].label} · {roomOf(d.room)?.name ?? d.room}</div>
+              <div className="text-xs text-muted truncate">{t(DEVICE_TYPES[d.type].label)} · {roomOf(d.room)?.name ?? d.room}</div>
             </div>
             {/* the editor works on a copy so that "Abbrechen" discards the changes */}
-            <button className="btn btn-icon" onClick={() => setEditing({ device: structuredClone(d), isNew: false })} aria-label="Bearbeiten"><Pencil size={15} /></button>
+            <button className="btn btn-icon" onClick={() => setEditing({ device: structuredClone(d), isNew: false })} aria-label={t("Bearbeiten")}><Pencil size={15} /></button>
             <DeleteButton onClick={() => setDraft({ ...draft, devices: draft.devices.filter((x) => x.id !== d.id) })} />
           </div>
         ))}

@@ -33,7 +33,7 @@ export function SensorCard({ d }: { d: Device }) {
     const iconClass = !active ? '' : key === 'motion' ? 'anim-bob' : key === 'door' || key === 'window' ? 'anim-swing-open' : alarm ? 'anim-alarm' : key === 'presence' ? 'anim-breathe' : '';
     return (
       <div className={`glass tile tone-${kind.tone} p-4 ${active ? 'active' : ''}`}>
-        <Head d={d} icon={icon} on={active} iconClass={iconClass} bubbleClass={alarm ? 'anim-ring' : ''} sub={(BOOLEAN_SENSOR_LABELS[key] || ['An', 'Aus'])[active ? 0 : 1]} />
+        <Head d={d} icon={icon} on={active} iconClass={iconClass} bubbleClass={alarm ? 'anim-ring' : ''} sub={t((BOOLEAN_SENSOR_LABELS[key] || ['An', 'Aus'])[active ? 0 : 1])} />
       </div>
     );
   }
@@ -66,3 +66,4 @@ function BatteryIcon({ level }: { level: number }) {
   const C = level <= 15 ? BatteryWarning : level <= 40 ? BatteryLow : level <= 75 ? BatteryMedium : BatteryFull;
   return <C size={22} />;
 }
+import { t } from '../../lib/i18n';

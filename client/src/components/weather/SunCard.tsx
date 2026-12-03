@@ -11,7 +11,7 @@ export function SunCard({ web, nowSec }: { web: WeatherData; nowSec: number }) {
   if (!web.daily[0]?.sunrise || !web.daily[0].sunset) return null;
   return (
     <div className="glass tone-energy p-4 sm:p-5 h-full">
-      <CardTitle icon={<Sunrise size={15} />}>Sonne</CardTitle>
+      <CardTitle icon={<Sunrise size={15} />}>{t('Sonne')}</CardTitle>
       <SunContent web={web} nowSec={nowSec} />
     </div>
   );
@@ -34,8 +34,8 @@ export function SunContent({ web, nowSec }: { web: WeatherData; nowSec: number }
   const sun = point(prog);
   const ARC = 'M30 125A120 95 0 0 1 270 125';
   const status = up
-    ? `Noch ${fmtDuration(sunset - nowSec)} Tageslicht`
-    : `Sonnenaufgang in ${fmtDuration((nowSec < sunrise ? sunrise : d1?.sunrise ?? sunrise + 86400) - nowSec)}`;
+    ? t('Noch {duration} Tageslicht', { duration: fmtDuration(sunset - nowSec) })
+    : t('Sonnenaufgang in {duration}', { duration: fmtDuration((nowSec < sunrise ? sunrise : d1?.sunrise ?? sunrise + 86400) - nowSec) });
 
   return (
     <div>
@@ -63,19 +63,20 @@ export function SunContent({ web, nowSec }: { web: WeatherData; nowSec: number }
         <div>
           <Sunrise size={18} className="mx-auto text-amber-300" />
           <div className="font-bold tabular-nums">{fmtTime(sunrise, tz)}</div>
-          <div className="text-[0.7rem] text-muted">Aufgang</div>
+          <div className="text-[0.7rem] text-muted">{t('Aufgang')}</div>
         </div>
         <div>
-          <div className="text-xs text-muted mt-1">Tageslänge</div>
+          <div className="text-xs text-muted mt-1">{t('Tageslänge')}</div>
           <div className="font-semibold tabular-nums text-sm">{fmtDuration(d0.daylight ?? sunset - sunrise)}</div>
         </div>
         <div>
           <Sunset size={18} className="mx-auto text-orange-400" />
           <div className="font-bold tabular-nums">{fmtTime(sunset, tz)}</div>
-          <div className="text-[0.7rem] text-muted">Untergang</div>
+          <div className="text-[0.7rem] text-muted">{t('Untergang')}</div>
         </div>
       </div>
       <p className="text-xs text-muted text-center mt-3">{status}</p>
     </div>
   );
 }
+import { t } from '../../lib/i18n';

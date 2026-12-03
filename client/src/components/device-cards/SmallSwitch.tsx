@@ -32,8 +32,9 @@ export function SmallSwitch({ d }: { d: Device }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold leading-tight line-clamp-2 break-words">{d.name}</span>
-        <span className="block text-[0.7rem] text-muted truncate">{on ? (bri != null ? `${bri} %` : 'An') : 'Aus'}</span>
+        <span className="block text-[0.7rem] text-muted truncate">{on ? (bri != null ? `${bri} %` : t('An')) : t('Aus')}</span>
       </span>
     </button>
   );
 }
+import { t } from '../../lib/i18n';

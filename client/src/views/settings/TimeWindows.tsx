@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 /**
  * Weekly time windows (weekdays + from / to) used by the pop-up rules and the kiosk schedules.
  * Windows may run over midnight; `from` equal to `to` means the whole day.
@@ -27,13 +28,13 @@ export function Chip({ on, onClick, children }: { on: boolean; onClick: () => vo
 
 /** Explanation below the time inputs. */
 const timeWindowHint = (w: { from: string; to: string }) =>
-  w.from === w.to ? 'Ganztägig (von = bis)' : w.from > w.to ? 'Über Mitternacht: der Zeitraum nach 0 Uhr gehört zum Wochentag, an dem er begann' : 'Bis-Zeit gilt nicht mehr';
+  w.from === w.to ? t('Ganztägig (von = bis)') : w.from > w.to ? t('Über Mitternacht: der Zeitraum nach 0 Uhr gehört zum Wochentag, an dem er begann') : t('Bis-Zeit gilt nicht mehr');
 
 /** Weekday chips of one window. */
 export function DayChips({ days, onChange }: { days: number[]; onChange: (days: number[]) => void }) {
   return (
     <div className="flex flex-wrap gap-1.5">
-      {WEEKDAYS.map((w) => <Chip key={w.day} on={days.includes(w.day)} onClick={() => onChange(toggleItem(days, w.day))}>{w.label}</Chip>)}
+      {WEEKDAYS.map((w) => <Chip key={w.day} on={days.includes(w.day)} onClick={() => onChange(toggleItem(days, w.day))}>{t(w.label)}</Chip>)}
     </div>
   );
 }
@@ -43,9 +44,9 @@ export function TimeRange({ value, onChange }: { value: { from: string; to: stri
   return (
     <>
       <div className="flex items-center gap-2">
-        <input className="field !w-32 tabular-nums" type="time" value={value.from} onChange={(e) => onChange({ from: e.target.value || '00:00' })} aria-label="Von" />
+        <input className="field !w-32 tabular-nums" type="time" value={value.from} onChange={(e) => onChange({ from: e.target.value || '00:00' })} aria-label={t("Von")} />
         <span className="text-muted">–</span>
-        <input className="field !w-32 tabular-nums" type="time" value={value.to} onChange={(e) => onChange({ to: e.target.value || '00:00' })} aria-label="Bis" />
+        <input className="field !w-32 tabular-nums" type="time" value={value.to} onChange={(e) => onChange({ to: e.target.value || '00:00' })} aria-label={t("Bis")} />
       </div>
       <p className="text-[0.7rem] text-muted mt-1">{timeWindowHint(value)}</p>
     </>
@@ -72,14 +73,14 @@ export function TimeWindowList({ windows, onChange, template, addLabel, empty }:
       {windows.map((w, i) => (
         <div key={rows.keyAt(i)} className="rounded-2xl border border-line p-3 flex flex-wrap items-start gap-x-6 gap-y-2">
           <div>
-            <label className="lbl">Wochentage</label>
+            <label className="lbl">{t("Wochentage")}</label>
             <DayChips days={w.days} onChange={(days) => update(i, { days })} />
           </div>
           <div>
-            <label className="lbl">Uhrzeit von – bis</label>
+            <label className="lbl">{t("Uhrzeit von – bis")}</label>
             <TimeRange value={w} onChange={(p) => update(i, p)} />
           </div>
-          <div className="ml-auto self-center"><DeleteButton onClick={() => remove(i)} label="Zeitraum löschen" /></div>
+          <div className="ml-auto self-center"><DeleteButton onClick={() => remove(i)} label={t("Zeitraum löschen")} /></div>
         </div>
       ))}
       <button type="button" className="btn !py-1.5 !text-xs self-start" onClick={() => onChange([...windows, { ...template, days: [...template.days] }])}><Plus size={14} /> {addLabel}</button>

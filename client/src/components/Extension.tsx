@@ -45,7 +45,7 @@ function themeColors() {
 /* ------------------------------------------------------------------ cards */
 
 function CardMissing() {
-  return <span className="text-xs text-muted">nicht zugeordnet</span>;
+  return <span className="text-xs text-muted">{t('nicht zugeordnet')}</span>;
 }
 
 /** One ready-made card; datapoints are addressed by the module's setting key. */
@@ -77,7 +77,7 @@ function ExtensionCardView({ card, manifest, cfg }: { card: ExtensionCard; manif
       <div className={`glass tile p-4 flex items-center justify-between gap-3 ${on ? 'active' : ''}`}>
         <div className="min-w-0">
           <div className="text-sm font-semibold truncate">{label}</div>
-          <div className="text-xs text-muted">{id ? (on ? 'an' : 'aus') : <CardMissing />}</div>
+          <div className="text-xs text-muted">{id ? (on ? t('an') : t('aus')) : <CardMissing />}</div>
         </div>
         {id && <Toggle checked={on} onChange={(v) => set(id, v)} label={label} />}
       </div>
@@ -98,7 +98,7 @@ function ExtensionCardView({ card, manifest, cfg }: { card: ExtensionCard; manif
   }
   // button: the slot's name next to it, the card's label on the button
   const title = setting?.label || card.datapoint;
-  const action = card.label || 'Auslösen';
+  const action = card.label || t('Auslösen');
   return (
     <div className="glass tile p-4 flex items-center justify-between gap-3">
       <div className="text-sm font-semibold min-w-0">{title}</div>
@@ -216,8 +216,8 @@ function MissingHint({ manifest, cfg, compact = false }: { manifest: ExtensionMa
     <div className={`flex items-start gap-2 text-xs rounded-xl px-3 py-2 bg-amber-500/10 border border-amber-400/30 ${compact ? 'mb-2' : 'mb-4'}`}>
       <TriangleAlert size={14} className="shrink-0 mt-0.5 text-amber-400" />
       <span>
-        Noch nicht eingerichtet: {missing.map((s) => s.label).join(', ')}.{' '}
-        <button type="button" className="underline" onClick={openModuleSettings}>Einstellungen → Module</button>
+        {t('Noch nicht eingerichtet: {settings}.', { settings: missing.map((s) => s.label).join(', ') })}{' '}
+        <button type="button" className="underline" onClick={openModuleSettings}>{t('Einstellungen → Module')}</button>
       </span>
     </div>
   );
@@ -225,10 +225,10 @@ function MissingHint({ manifest, cfg, compact = false }: { manifest: ExtensionMa
 
 /** Why a module can not be shown (not installed, switched off, no such part), or null. */
 function unavailable(manifest: ExtensionManifest | null, cfg: ExtensionConfig | null, view: 'page' | 'widget') {
-  if (!manifest || !cfg) return 'Dieses externe Modul ist nicht (mehr) installiert.';
-  if (!cfg.enabled) return `Das externe Modul „${manifest.name}“ ist deaktiviert.`;
-  if (view === 'page' && !manifest.page) return `„${manifest.name}“ hat keine eigene Seite, nur ein Widget für die Startseite.`;
-  if (view === 'widget' && !manifest.widget) return `„${manifest.name}“ hat kein Widget, nur eine eigene Seite.`;
+  if (!manifest || !cfg) return t('Dieses externe Modul ist nicht (mehr) installiert.');
+  if (!cfg.enabled) return t('Das externe Modul „{name}“ ist deaktiviert.', { name: manifest.name });
+  if (view === 'page' && !manifest.page) return t('„{name}“ hat keine eigene Seite, nur ein Widget für die Startseite.', { name: manifest.name });
+  if (view === 'widget' && !manifest.widget) return t('„{name}“ hat kein Widget, nur eine eigene Seite.', { name: manifest.name });
   return null;
 }
 
@@ -238,8 +238,8 @@ export function ExtensionPage({ id }: { id: string }) {
   const reason = unavailable(manifest, cfg, 'page');
   if (reason || !manifest || !cfg) {
     return (
-      <Empty icon={<Puzzle size={28} />} title="Modul nicht verfügbar" text={`${reason} Externe Module werden unter Einstellungen → Module installiert und aktiviert.`}>
-        <button type="button" className="btn primary" onClick={openModuleSettings}>Module öffnen</button>
+      <Empty icon={<Puzzle size={28} />} title={t('Modul nicht verfügbar')} text={`${reason} ${t('Externe Module werden unter Einstellungen → Module installiert und aktiviert.')}`}>
+        <button type="button" className="btn primary" onClick={openModuleSettings}>{t('Module öffnen')}</button>
       </Empty>
     );
   }
@@ -255,7 +255,7 @@ export function ExtensionPage({ id }: { id: string }) {
 /** Widget body of an external module on the freely designable start page; `note` renders the hint panel. */
 export function ExtensionWidgetBody({ id, note }: { id: string; note: (text: string) => ReactNode }) {
   const { manifest, cfg } = useExtension(id);
-  const reason = id ? unavailable(manifest, cfg, 'widget') : 'Noch kein Modul gewählt (⚙ beim Bearbeiten).';
+  const reason = id ? unavailable(manifest, cfg, 'widget') : t('Noch kein Modul gewählt (⚙ beim Bearbeiten).');
   if (reason || !manifest || !cfg) return <>{note(reason ?? '')}</>;
   return (
     <>
@@ -264,3 +264,4 @@ export function ExtensionWidgetBody({ id, note }: { id: string; note: (text: str
     </>
   );
 }
+import { t } from '../lib/i18n';

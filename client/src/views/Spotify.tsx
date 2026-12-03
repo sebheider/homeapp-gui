@@ -16,6 +16,7 @@ import { DeviceIcon, Equalizer, SPOTIFY_GREEN, SpotifyControls, SpotifyCover, Sp
 import { toneStyle } from '../components/Hud';
 import { Empty, Loading, OpenSettingsButton, PageHeader, Panel } from '../components/ui';
 import { useTimeouts } from './hooks';
+import { t as translate } from '../lib/i18n';
 
 /** Loads data with `fn` whenever one of `deps` changes; `reload` loads again. */
 function useLoad<T>(fn: () => Promise<T>, deps: unknown[], enabled = true) {
@@ -45,19 +46,19 @@ function DevicePicker({ s }: { s: SpotifyState }) {
       <span className="text-muted hidden sm:inline-flex"><DeviceIcon type={s.device?.type} size={16} /></span>
       <select
         className="field !py-2 !w-auto max-w-[16rem]"
-        aria-label="Wiedergabegerät"
+        aria-label={translate('Wiedergabegerät')}
         value={current}
         onFocus={reload}
         onChange={(e) => e.target.value && cmd({ action: 'transfer', deviceId: e.target.value, play: s.playing || !s.active })}
       >
-        <option value="" disabled>{list.length ? 'Gerät wählen …' : error ? 'Geräte nicht abrufbar' : 'Keine Geräte gefunden'}</option>
+        <option value="" disabled>{list.length ? translate('Gerät wählen …') : error ? translate('Geräte nicht abrufbar') : translate('Keine Geräte gefunden')}</option>
         {list.map((d) => (
           <option key={d.id} value={d.id} disabled={d.restricted}>
-            {d.name}{sameDevice(d.name, preferred) ? ' ★' : ''}{d.restricted ? ' (gesperrt)' : ''}
+            {d.name}{sameDevice(d.name, preferred) ? ' ★' : ''}{d.restricted ? ` (${translate('gesperrt')})` : ''}
           </option>
         ))}
       </select>
-      <button className="btn btn-icon" onClick={reload} aria-label="Geräte neu laden" title="Geräte neu laden"><RotateCw size={15} /></button>
+      <button className="btn btn-icon" onClick={reload} aria-label={translate('Geräte neu laden')} title={translate('Geräte neu laden')}><RotateCw size={15} /></button>
     </div>
   );
 }
@@ -66,11 +67,11 @@ function DevicePicker({ s }: { s: SpotifyState }) {
 function NowPlaying({ s }: { s: SpotifyState }) {
   if (!s.track) {
     return (
-      <Panel title="Wiedergabe">
+      <Panel title={translate('Wiedergabe')}>
         <div className="flex flex-col items-center text-center gap-3 py-6">
           <div className="icon-bubble !w-16 !h-16 !rounded-2xl" style={toneStyle(SPOTIFY_GREEN)}><Music size={28} /></div>
-          <p className="font-semibold">Gerade läuft nichts</p>
-          <p className="text-sm text-muted max-w-sm">Wähle oben ein Gerät und starte eine Playlist, ein Album oder einen Titel aus der Suche.</p>
+          <p className="font-semibold">{translate('Gerade läuft nichts')}</p>
+          <p className="text-sm text-muted max-w-sm">{translate('Wähle oben ein Gerät und starte eine Playlist, ein Album oder einen Titel aus der Suche.')}</p>
         </div>
       </Panel>
     );
@@ -85,7 +86,7 @@ function NowPlaying({ s }: { s: SpotifyState }) {
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-muted">
             <Equalizer playing={s.playing} />
-            {s.playing ? 'Läuft gerade' : 'Pausiert'}
+            {translate(s.playing ? 'Läuft gerade' : 'Pausiert')}
             {s.device && <span className="normal-case tracking-normal inline-flex items-center gap-1 ml-auto"><DeviceIcon type={s.device.type} size={13} /> {s.device.name}</span>}
           </div>
           <h2 className="text-2xl font-bold leading-tight mt-2 break-words">{s.track.name}</h2>
@@ -105,12 +106,12 @@ function TrackRow({ t, current, onPlay, onQueued }: { t: SpotifyTrack; current: 
   const toast = useStore((x) => x.toast);
   const queue = async () => {
     if (!(await cmd({ action: 'queue', uri: t.uri }))) return;
-    toast(`„${t.name}“ kommt als Nächstes`, 'success');
+    toast(translate('„{name}“ kommt als Nächstes', { name: t.name }), 'success');
     onQueued?.();
   };
   return (
     <div className={`group flex items-center gap-3 px-2 py-1.5 rounded-xl hover:bg-[var(--card-hover)] transition-colors ${current ? 'bg-[var(--card-hover)]' : ''}`}>
-      <button className="flex items-center gap-3 min-w-0 flex-1 text-left" onClick={onPlay} aria-label={`${t.name} abspielen`}>
+      <button className="flex items-center gap-3 min-w-0 flex-1 text-left" onClick={onPlay} aria-label={translate('{name} abspielen', { name: t.name })}>
         <span className="relative shrink-0">
           <SpotifyCover track={t} small className="w-10 h-10 rounded-md" />
           <span className="absolute inset-0 grid place-items-center rounded-md bg-black/50 text-white opacity-0 group-hover:opacity-100 transition-opacity"><Play size={16} fill="currentColor" /></span>
@@ -123,8 +124,8 @@ function TrackRow({ t, current, onPlay, onQueued }: { t: SpotifyTrack; current: 
       <span className="text-xs text-muted tabular-nums hidden sm:block">{mmss(t.duration)}</span>
       <button
         className="sp-btn w-8 h-8"
-        aria-label={`${t.name} zur Warteschlange hinzufügen`}
-        title="Zur Warteschlange hinzufügen"
+        aria-label={translate('{name} zur Warteschlange hinzufügen', { name: t.name })}
+        title={translate('Zur Warteschlange hinzufügen')}
         onClick={queue}
       >
         <ListPlus size={17} />
@@ -215,7 +216,7 @@ function PlaylistsPanel({ current }: { current?: string | null }) {
           ) : playlists.data.length ? (
             <CollectionList items={playlists.data} current={current} />
           ) : (
-            <p className="text-sm text-muted">Keine Playlists.</p>
+            <p className="text-sm text-muted">{translate('Keine Playlists.')}</p>
           )}
         </div>
       )}
@@ -261,23 +262,23 @@ function SearchPanel({ s, onQueued }: { s: SpotifyState; onQueued?: () => void }
   }, [q]);
   const items = result?.[tab] ?? [];
   return (
-    <Panel title="Suche">
+    <Panel title={translate('Suche')}>
       <div className="relative">
         <Search size={16} className="absolute left-3 top-3 text-muted pointer-events-none" />
-        <input className="field sp-search !pl-9 !pr-11" type="search" placeholder="Titel, Künstler, Alben oder Playlists" aria-label="Spotify durchsuchen" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input className="field sp-search !pl-9 !pr-11" type="search" placeholder={translate('Titel, Künstler, Alben oder Playlists')} aria-label={translate('Spotify durchsuchen')} value={q} onChange={(e) => setQ(e.target.value)} />
         {/* the wrapper positions the button: `.sp-btn` itself is position: relative */}
         {q && (
           <span className="absolute right-2 top-1/2 -translate-y-1/2">
-            <button className="sp-btn w-8 h-8" onClick={() => setQ('')} aria-label="Suche leeren"><X size={15} /></button>
+            <button className="sp-btn w-8 h-8" onClick={() => setQ('')} aria-label={translate('Suche leeren')}><X size={15} /></button>
           </span>
         )}
       </div>
       {q.trim() && (
         <>
-          <div className="flex flex-wrap gap-2 mt-3" role="tablist" aria-label="Ergebnisart">
-            {TABS.map((t) => (
-              <button key={t.id} role="tab" aria-selected={tab === t.id} className={`chip ${tab === t.id ? 'on' : ''}`} style={toneStyle(SPOTIFY_GREEN)} onClick={() => setTab(t.id)}>
-                {t.label}{result ? ` ${result[t.id].length}` : ''}
+          <div className="flex flex-wrap gap-2 mt-3" role="tablist" aria-label={translate('Ergebnisart')}>
+            {TABS.map((tabItem) => (
+              <button key={tabItem.id} role="tab" aria-selected={tab === tabItem.id} className={`chip ${tab === tabItem.id ? 'on' : ''}`} style={toneStyle(SPOTIFY_GREEN)} onClick={() => setTab(tabItem.id)}>
+                {translate(tabItem.label)}{result ? ` ${result[tabItem.id].length}` : ''}
               </button>
             ))}
           </div>
@@ -287,7 +288,7 @@ function SearchPanel({ s, onQueued }: { s: SpotifyState; onQueued?: () => void }
             ) : !result ? (
               <Loading className="h-24" />
             ) : !items.length ? (
-              <p className="text-sm text-muted">{busy ? 'Sucht …' : 'Nichts gefunden.'}</p>
+              <p className="text-sm text-muted">{translate(busy ? 'Sucht …' : 'Nichts gefunden.')}</p>
             ) : tab === 'tracks' ? (
               <TrackList tracks={result.tracks} current={s.track?.uri} onQueued={onQueued} />
             ) : (
@@ -314,7 +315,7 @@ export function SpotifyView() {
     return (
       <div>
         <PageHeader title="Spotify" />
-        <Empty icon={<Music size={28} />} title="Spotify ist nicht eingerichtet" text="Verbinde dein Spotify-Konto unter Einstellungen → Spotify, dann steuerst du hier die Musik auf deinem Verstärker.">
+        <Empty icon={<Music size={28} />} title={translate('Spotify ist nicht eingerichtet')} text={translate('Verbinde dein Spotify-Konto unter Einstellungen → Spotify, dann steuerst du hier die Musik auf deinem Verstärker.')}>
           <OpenSettingsButton />
         </Empty>
       </div>
@@ -324,14 +325,14 @@ export function SpotifyView() {
     return (
       <div>
         <PageHeader title="Spotify" />
-        <Empty icon={<CloudOff size={28} />} title="Spotify nicht verbunden" text={s.error ?? 'Verbindet …'}>
+        <Empty icon={<CloudOff size={28} />} title={translate('Spotify nicht verbunden')} text={s.error ?? translate('Verbindet …')}>
           <OpenSettingsButton />
         </Empty>
       </div>
     );
   }
 
-  const subtitle = [s.demo ? 'Demo-Player' : s.account ? `Konto: ${s.account}` : null, s.error].filter(Boolean).join(' · ');
+  const subtitle = [s.demo ? translate('Demo-Player') : s.account ? translate('Konto: {account}', { account: s.account }) : null, s.error].filter(Boolean).join(' · ');
   // The layout follows the width of the page itself (container queries measure in the scaled rem of
   // the kiosk mode, `lg:` media queries would use real pixels):
   //   wide:   player | search, below "Als Nächstes" | "Zuletzt gehört", playlists at the bottom
@@ -351,13 +352,13 @@ export function SpotifyView() {
         </div>
         <div className="grid gap-4 items-stretch @2xl:grid-cols-2 @5xl:col-span-2">
           <ScrollPanel
-            title={<span className="inline-flex items-center gap-1.5"><ListMusic size={14} /> Als Nächstes</span>}
-            right={queue.data?.length ? <span className="text-xs text-muted">{queue.data.length} Titel</span> : undefined}
+            title={<span className="inline-flex items-center gap-1.5"><ListMusic size={14} /> {translate('Als Nächstes')}</span>}
+            right={queue.data?.length ? <span className="text-xs text-muted">{translate('{count} Titel', { count: queue.data.length })}</span> : undefined}
           >
-            {queue.error ? <p className="text-sm text-muted">{queue.error}</p> : queue.data?.length ? <TrackList tracks={queue.data} onQueued={queued} /> : <p className="text-sm text-muted">Die Warteschlange ist leer.</p>}
+            {queue.error ? <p className="text-sm text-muted">{queue.error}</p> : queue.data?.length ? <TrackList tracks={queue.data} onQueued={queued} /> : <p className="text-sm text-muted">{translate('Die Warteschlange ist leer.')}</p>}
           </ScrollPanel>
-          <ScrollPanel title={<span className="inline-flex items-center gap-1.5"><History size={14} /> Zuletzt gehört</span>}>
-            {recent.error ? <p className="text-sm text-muted">{recent.error}</p> : recent.data?.length ? <TrackList tracks={recent.data} current={trackUri} onQueued={queued} /> : <p className="text-sm text-muted">Noch nichts.</p>}
+          <ScrollPanel title={<span className="inline-flex items-center gap-1.5"><History size={14} /> {translate('Zuletzt gehört')}</span>}>
+            {recent.error ? <p className="text-sm text-muted">{recent.error}</p> : recent.data?.length ? <TrackList tracks={recent.data} current={trackUri} onQueued={queued} /> : <p className="text-sm text-muted">{translate('Noch nichts.')}</p>}
           </ScrollPanel>
         </div>
         <div className="min-w-0 order-2 @5xl:order-none @5xl:col-span-2">

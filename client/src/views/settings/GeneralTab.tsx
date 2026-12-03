@@ -12,9 +12,9 @@ export function GeneralTab({ draft, setDraft }: TabProps) {
   const set = sectionSetter(draft, setDraft, 'app');
   return (
     <>
-      <Card title="Allgemein">
+      <Card title={t('Allgemein')}>
         <div className="grid sm:grid-cols-2 gap-4">
-          <Field label="Name der App"><input className="field" value={a.name} onChange={(e) => set({ name: e.target.value })} /></Field>
+          <Field label={t('Name der App')}><input className="field" value={a.name} onChange={(e) => set({ name: e.target.value })} /></Field>
         </div>
       </Card>
       <AboutCard />
@@ -29,7 +29,7 @@ function AboutCard() {
   const { available, install } = useInstallPrompt();
   const standalone = isStandalone();
   return (
-    <Card title="Über die App">
+    <Card title={t('Über die App')}>
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-sm">HomeApp <b>{t('Version')} {VERSION}</b></span>
         <button className="btn" onClick={() => showChangelog(true)}><Sparkles size={15} /> {t('Was ist neu?')}</button>

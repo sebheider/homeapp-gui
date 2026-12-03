@@ -10,6 +10,7 @@ import { IDLE_W, type EnergyValues } from '../../components/Energy';
 import { ArcGauge, HudPanel, LiquidGauge, SegmentRing } from '../../components/Hud';
 import type { Device } from '../../lib/types';
 import { C } from './colors';
+import { t } from '../../lib/i18n';
 
 /** Panel of one gauge with an icon before its title; in the compact (kiosk) layout it fills its grid cell and centres the gauge. */
 function GaugeTile({ title, icon, color, onClick, compact, children }: { title: ReactNode; icon?: ReactNode; color: string; onClick: () => void; compact?: boolean; children: ReactNode }) {
@@ -46,15 +47,15 @@ function HeatPumpGauge({ d, compact }: { d: Device; compact?: boolean }) {
   const draw = watts != null && (running || watts > HEATPUMP_IDLE_W) ? (
     <span className="gauge-em"><Zap size={12} className="shrink-0" style={{ color: C.solar }} />{powerText(watts)}</span>
   ) : null;
-  const state = running ? 'läuft' : heatPumpState(d, v, running);
-  const parts: (string | null)[] = cop != null ? [state, flow != null ? `VL ${num(flow, 0)} °C` : null] : ['Vorlauf', state];
+  const state = t(running ? 'läuft' : heatPumpState(d, v, running));
+  const parts: (string | null)[] = cop != null ? [state, flow != null ? t('VL {value} °C', { value: num(flow, 0) }) : null] : [t('Vorlauf'), state];
   const text = parts.filter(Boolean).join(' · ');
   const fan = <Fan size={13} className={running ? 'anim-spin-fast' : ''} />;
   const backdrop = running ? <Fan strokeWidth={1.25} className="anim-spin" style={{ color: C.warm, opacity: 0.28, animationDuration: '1.6s' }} /> : undefined;
   // the draw comes first: a one-line caption (narrow panels) cuts off the end
   const label = <>{draw && <>{draw}<span className="gauge-sep"> · </span></>}{text}</>;
   return (
-    <GaugeTile title="Wärmepumpe" icon={fan} color={C.warm} onClick={() => setView('climate')} compact={compact}>
+    <GaugeTile title={t('Wärmepumpe')} icon={fan} color={C.warm} onClick={() => setView('climate')} compact={compact}>
       {cop != null ? (
         <ArcGauge value={cop} max={6} digits={1} unit="COP" colors={['#f97316', C.solar]} label={label} backdrop={backdrop} />
       ) : (
@@ -78,49 +79,49 @@ export function useGaugeTiles(o: Overview, energy: EnergyValues, compact = false
     tiles.push(
       <GaugeTile
         key="solar"
-        title="Solar"
+        title={t('Solar')}
         icon={<Sun size={13} className={energy.pv > IDLE_W ? 'anim-spin' : ''} style={energy.pv > IDLE_W ? { animationDuration: '14s' } : undefined} />}
         color={C.solar}
         onClick={() => setView('energy')}
         compact={compact}
       >
-        <ArcGauge value={kw} max={max} digits={2} unit="kW" colors={['#fb923c', C.solar]} label={energy.dailyYield != null ? `Heute ${num(energy.dailyYield, 1)} kWh` : `Skala bis ${max} kW`} />
+        <ArcGauge value={kw} max={max} digits={2} unit="kW" colors={['#fb923c', C.solar]} label={energy.dailyYield != null ? t('Heute {value} kWh', { value: num(energy.dailyYield, 1) }) : t('Skala bis {value} kW', { value: max })} />
       </GaugeTile>,
     );
     if (energy.soc != null) {
       const charging = energy.battery < -IDLE_W;
       const discharging = energy.battery > IDLE_W;
       tiles.push(
-        <GaugeTile key="battery" title="Batterie" icon={<BatteryIcon soc={energy.soc} charging={charging} />} color={C.green} onClick={() => setView('energy')} compact={compact}>
-          <LiquidGauge percent={energy.soc} color={C.green} charging={charging} label={charging ? `lädt ${powerText(-energy.battery)}` : discharging ? `liefert ${powerText(energy.battery)}` : 'Ruhezustand'} />
+        <GaugeTile key="battery" title={t('Batterie')} icon={<BatteryIcon soc={energy.soc} charging={charging} />} color={C.green} onClick={() => setView('energy')} compact={compact}>
+          <LiquidGauge percent={energy.soc} color={C.green} charging={charging} label={charging ? t('lädt {power}', { power: powerText(-energy.battery) }) : discharging ? t('liefert {power}', { power: powerText(energy.battery) }) : t('Ruhezustand')} />
         </GaugeTile>,
       );
     }
     // own supply share of the house load, if the installation does not report it itself
     const autarky = energy.autarky ?? (energy.home > 0 ? clamp((1 - Math.max(0, energy.grid) / energy.home) * 100, 0, 100) : 100);
     tiles.push(
-      <GaugeTile key="autarky" title="Autarkie" icon={<Leaf size={13} />} color={C.cyan} onClick={() => setView('energy')} compact={compact}>
+      <GaugeTile key="autarky" title={t('Autarkie')} icon={<Leaf size={13} />} color={C.cyan} onClick={() => setView('energy')} compact={compact}>
         <ArcGauge
           value={autarky}
           max={100}
           unit="%"
           colors={['#6366f1', C.cyan]}
-          label={energy.grid > IDLE_W ? `Netzbezug ${powerText(energy.grid)}` : energy.grid < -IDLE_W ? `Einspeisung ${powerText(-energy.grid)}` : 'Netz ausgeglichen'}
+          label={energy.grid > IDLE_W ? t('Netzbezug {power}', { power: powerText(energy.grid) }) : energy.grid < -IDLE_W ? t('Einspeisung {power}', { power: powerText(-energy.grid) }) : t('Netz ausgeglichen')}
         />
       </GaugeTile>,
     );
   }
   if (o.avgTemp != null) {
     tiles.push(
-      <GaugeTile key="climate" title="Raumklima" icon={<Thermometer size={13} />} color={C.heat} onClick={() => setView('climate')} compact={compact}>
-        <ArcGauge value={o.avgTemp} min={14} max={28} digits={1} unit="°C" colors={['#38bdf8', C.heat]} label={o.avgHumidity != null ? `Ø Luftfeuchte ${num(o.avgHumidity, 0)} %` : `Ø aus ${o.tempCount} Räumen`} />
+      <GaugeTile key="climate" title={t('Raumklima')} icon={<Thermometer size={13} />} color={C.heat} onClick={() => setView('climate')} compact={compact}>
+        <ArcGauge value={o.avgTemp} min={14} max={28} digits={1} unit="°C" colors={['#38bdf8', C.heat]} label={o.avgHumidity != null ? t('Ø Luftfeuchte {value} %', { value: num(o.avgHumidity, 0) }) : t('Ø aus {count} Räumen', { count: o.tempCount })} />
       </GaugeTile>,
     );
   }
   if (o.lights.length) {
     tiles.push(
-      <GaugeTile key="lights" title="Licht" icon={<Lightbulb size={13} />} color={C.amber} onClick={() => setView('lights')} compact={compact}>
-        <SegmentRing on={o.lightsOn.length} total={o.lights.length} color={C.amber} label={o.lightsOn.length ? 'eingeschaltet' : 'alles aus'} />
+      <GaugeTile key="lights" title={t('Licht')} icon={<Lightbulb size={13} />} color={C.amber} onClick={() => setView('lights')} compact={compact}>
+        <SegmentRing on={o.lightsOn.length} total={o.lights.length} color={C.amber} label={t(o.lightsOn.length ? 'eingeschaltet' : 'alles aus')} />
       </GaugeTile>,
     );
   }

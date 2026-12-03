@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 /** Dialog that runs the automatic ioBroker discovery and merges (or replaces) the result into the draft. */
 import { useEffect, useState } from 'react';
 import { Download } from 'lucide-react';
@@ -42,7 +43,7 @@ export function DiscoveryDialog({ draft, setDraft, onClose }: { draft: AppConfig
       // weather datapoints mapped by hand win over discovered ones
       weather: found.weather ? { ...draft.weather, states: { ...found.weather.states, ...draft.weather.states } } : draft.weather,
     });
-    toast('Erkannte Geräte übernommen – jetzt speichern', 'success');
+    toast(t('Erkannte Geräte übernommen – jetzt speichern'), 'success');
     onClose();
   };
 
@@ -50,20 +51,22 @@ export function DiscoveryDialog({ draft, setDraft, onClose }: { draft: AppConfig
   const types = found ? Object.entries(found.devices.reduce<Record<string, number>>((a, d) => ({ ...a, [d.type]: (a[d.type] ?? 0) + 1 }), {})) : [];
 
   return (
-    <Modal open onClose={onClose} title="Automatische Erkennung">
+    <Modal open onClose={onClose} title={t("Automatische Erkennung")}>
       {error && <p className="text-rose-400 text-sm">{error}</p>}
-      {!error && !found && <p className="text-muted text-sm">Durchsuche die Datenquelle … das kann einen Moment dauern.</p>}
+      {!error && !found && <p className="text-muted text-sm">{t("Durchsuche die Datenquelle … das kann einen Moment dauern.")}</p>}
       {found && (
         <div className="flex flex-col gap-4">
-          <p className="text-sm text-muted">Gefunden wurden {found.devices.length} Geräte in {found.rooms.length} Räumen, {found.scenes.length} Szenen{found.energy ? ' und ein Energiesystem' : ''}.</p>
+          <p className="text-sm text-muted">{found.energy
+            ? t('Gefunden wurden {devices} Geräte in {rooms} Räumen, {scenes} Szenen und ein Energiesystem.', { devices: found.devices.length, rooms: found.rooms.length, scenes: found.scenes.length })
+            : t('Gefunden wurden {devices} Geräte in {rooms} Räumen, {scenes} Szenen.', { devices: found.devices.length, rooms: found.rooms.length, scenes: found.scenes.length })}</p>
           <div className="flex flex-wrap gap-2">
-            {types.map(([t, n]) => <span key={t} className="chip">{DEVICE_TYPES[t as DeviceType]?.label ?? t}: {n}</span>)}
+            {types.map(([type, n]) => <span key={type} className="chip">{DEVICE_TYPES[type as DeviceType] ? t(DEVICE_TYPES[type as DeviceType].label) : type}: {n}</span>)}
           </div>
-          <Switch label="Bestehende Konfiguration ersetzen (sonst werden Einträge ergänzt)" checked={replace} onChange={setReplace} />
-          <p className="text-xs text-muted">Die Vorschläge werden erst nach dem Speichern aktiv. Namen und Räume kannst du danach beliebig anpassen.</p>
+          <Switch label={t("Bestehende Konfiguration ersetzen (sonst werden Einträge ergänzt)")} checked={replace} onChange={setReplace} />
+          <p className="text-xs text-muted">{t("Die Vorschläge werden erst nach dem Speichern aktiv. Namen und Räume kannst du danach beliebig anpassen.")}</p>
           <div className="flex justify-end gap-2">
-            <button className="btn" onClick={onClose}>Abbrechen</button>
-            <button className="btn primary" onClick={apply}><Download size={15} /> Übernehmen</button>
+            <button className="btn" onClick={onClose}>{t("Abbrechen")}</button>
+            <button className="btn primary" onClick={apply}><Download size={15} />{' '}{t("Übernehmen")}</button>
           </div>
         </div>
       )}

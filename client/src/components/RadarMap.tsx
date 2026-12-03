@@ -138,36 +138,37 @@ export function RadarMap({ lat, lon, tz, fill = false }: { lat: number; lon: num
         </div>
 
         <div className="absolute top-2 right-2 flex flex-col gap-1.5">
-          <button type="button" className="btn btn-icon backdrop-blur" aria-label="Hineinzoomen" disabled={zoom >= MAX_ZOOM} onClick={() => setZoom(zoom + 1)}><Plus size={15} /></button>
-          <button type="button" className="btn btn-icon backdrop-blur" aria-label="Herauszoomen" disabled={zoom <= MIN_ZOOM} onClick={() => setZoom(zoom - 1)}><Minus size={15} /></button>
+          <button type="button" className="btn btn-icon backdrop-blur" aria-label={t('Hineinzoomen')} disabled={zoom >= MAX_ZOOM} onClick={() => setZoom(zoom + 1)}><Plus size={15} /></button>
+          <button type="button" className="btn btn-icon backdrop-blur" aria-label={t('Herauszoomen')} disabled={zoom <= MIN_ZOOM} onClick={() => setZoom(zoom - 1)}><Minus size={15} /></button>
         </div>
 
         {error && <div className="absolute inset-x-0 bottom-0 bg-rose-500/80 text-white text-xs px-3 py-1.5">{error}</div>}
-        {!error && !radar && <div className="absolute inset-0 grid place-items-center text-xs text-muted">Radar wird geladen …</div>}
-        <div className="absolute bottom-1 left-2 text-[0.6rem] text-white/60 drop-shadow">Radar: RainViewer · Karte: Esri, HERE, Garmin, © OpenStreetMap-Mitwirkende</div>
+        {!error && !radar && <div className="absolute inset-0 grid place-items-center text-xs text-muted">{t('Radar wird geladen …')}</div>}
+        <div className="absolute bottom-1 left-2 text-[0.6rem] text-white/60 drop-shadow">{t('Radar: RainViewer · Karte: Esri, HERE, Garmin, © OpenStreetMap-Mitwirkende')}</div>
       </div>
 
       {frames.length > 0 && (
         <div className="flex items-center gap-3 mt-3">
-          <button type="button" className="btn btn-icon" aria-label={playing ? 'Pause' : 'Abspielen'} onClick={() => setPlaying(!playing)}>{playing ? <Pause size={15} /> : <Play size={15} />}</button>
+          <button type="button" className="btn btn-icon" aria-label={playing ? t('Pause') : t('Abspielen')} onClick={() => setPlaying(!playing)}>{playing ? <Pause size={15} /> : <Play size={15} />}</button>
           <input
             type="range"
             className="flex-1 accent-violet-400"
             min={0}
             max={frames.length - 1}
             value={idx}
-            aria-label="Radarbild wählen"
+            aria-label={t('Radarbild wählen')}
             onChange={(e) => {
               setPlaying(false);
               setIdx(Number(e.target.value));
             }}
           />
           <div className="text-xs tabular-nums text-right w-28">
-            <div className="font-semibold">{fmtTime(frame?.time, tz)} Uhr</div>
-            <div className="text-muted">{ageMin < -2 ? `in ${-ageMin} min` : ageMin <= 2 ? 'aktuell' : `vor ${ageMin} min`}</div>
+            <div className="font-semibold">{t('{time} Uhr', { time: fmtTime(frame?.time, tz) })}</div>
+            <div className="text-muted">{ageMin < -2 ? t('in {count} min', { count: -ageMin }) : ageMin <= 2 ? t('aktuell') : t('vor {count} min', { count: ageMin })}</div>
           </div>
         </div>
       )}
     </div>
   );
 }
+import { t } from '../lib/i18n';

@@ -75,7 +75,7 @@ export function PrintProgressBar({ p, className = '' }: { p: PrinterData; classN
   const color = printerStatus(p).color;
   const value = Math.min(100, Math.max(0, p.progress?.completion ?? 0));
   return (
-    <div className={`h-2 rounded-full bg-[var(--track)] overflow-hidden ${className}`} role="progressbar" aria-label="Druckfortschritt" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value)}>
+    <div className={`h-2 rounded-full bg-[var(--track)] overflow-hidden ${className}`} role="progressbar" aria-label={t('Druckfortschritt')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value)}>
       <div className="h-full rounded-full" style={{ width: `${value}%`, background: color, boxShadow: `0 0 10px ${color}`, transition: 'width 1s linear' }} />
     </div>
   );
@@ -85,9 +85,9 @@ export function PrintProgressBar({ p, className = '' }: { p: PrinterData; classN
 export function PrintFacts({ p, className = '' }: { p: PrinterData; className?: string }) {
   const now = useNow(30000);
   const items = [
-    { key: 'left', icon: <Timer size={12} />, label: 'Restzeit', value: duration(p.progress?.printTimeLeft) },
-    { key: 'end', icon: <Flag size={12} />, label: 'Fertig um', value: finishTime(p.progress?.printTimeLeft, now) ?? '–' },
-    { key: 'time', icon: <Clock3 size={12} />, label: 'Druckzeit', value: duration(p.progress?.printTime) },
+    { key: 'left', icon: <Timer size={12} />, label: t('Restzeit'), value: duration(p.progress?.printTimeLeft) },
+    { key: 'end', icon: <Flag size={12} />, label: t('Fertig um'), value: finishTime(p.progress?.printTimeLeft, now) ?? '–' },
+    { key: 'time', icon: <Clock3 size={12} />, label: t('Druckzeit'), value: duration(p.progress?.printTime) },
   ];
   return (
     <div className={`grid grid-cols-3 gap-2 ${className}`}>
@@ -129,7 +129,7 @@ function JobSummary({ p }: { p: PrinterData }) {
           {pct ?? '–'}
           <span className="text-lg text-muted font-semibold">%</span>
         </span>
-        <span className="text-sm truncate" title={p.job?.file}>{fileLabel(p.job?.file) || 'Druckauftrag'}</span>
+        <span className="text-sm truncate" title={p.job?.file}>{fileLabel(p.job?.file) || t('Druckauftrag')}</span>
       </div>
       <PrintProgressBar p={p} className="mt-3" />
       {extra && <div className="text-xs text-muted mt-1.5 truncate">{extra}</div>}
@@ -163,15 +163,15 @@ export function PrinterPanel({ className = '', webcam = true }: { className?: st
         )}
         <div className="min-w-0">
           {!p.connected ? (
-            <p className="text-sm text-rose-400">{p.error ?? 'Verbindet …'}</p>
+            <p className="text-sm text-rose-400">{p.error ?? t('Verbindet …')}</p>
           ) : p.job ? (
             <>
-              {!p.active && <div className="text-[0.65rem] uppercase tracking-wider text-muted mb-1">Letzter Druck</div>}
+              {!p.active && <div className="text-[0.65rem] uppercase tracking-wider text-muted mb-1">{t('Letzter Druck')}</div>}
               <JobSummary p={p} />
               {p.active && <PrintFacts p={p} className="mt-3" />}
             </>
           ) : (
-            <p className="text-sm text-muted">Kein Druckauftrag</p>
+            <p className="text-sm text-muted">{t('Kein Druckauftrag')}</p>
           )}
           {p.printerError && <p className="text-xs text-rose-400 mt-2">{p.printerError}</p>}
           <PrinterTemps temps={p.temps} className="mt-3" />
@@ -201,8 +201,8 @@ export function PrinterStrip() {
         <PrintProgressBar p={p} className="flex-1 min-w-[5rem]" />
         <span className="text-2xl font-bold tabular-nums hud-glow-text shrink-0">{pct ?? '–'}<span className="text-sm text-muted font-semibold">%</span></span>
         <div className="text-sm tabular-nums whitespace-nowrap shrink-0">
-          <span className="text-muted">noch</span> {duration(p.progress?.printTimeLeft)}
-          {end && <span className="text-muted"> · bis {end}</span>}
+          {t('noch {duration}', { duration: duration(p.progress?.printTimeLeft) })}
+          {end && <span className="text-muted"> · {t('bis')} {end}</span>}
         </div>
       </div>
     </HudPanel>
@@ -300,10 +300,10 @@ function PrinterPopupLayer({ popup, position, size }: { popup: PrinterPopupEvent
             <div className={`font-semibold leading-tight truncate ${centered ? 'text-lg' : ''}`}>{t(POPUP_TITLE[popup.reason])}</div>
             <div className="text-xs text-muted truncate">{p?.name ?? t('3D-Drucker')} · {new Date(popup.ts).toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' })}</div>
           </div>
-          <button type="button" className="btn btn-icon" onClick={dismiss} aria-label="Schließen"><X size={centered ? 18 : 16} /></button>
+          <button type="button" className="btn btn-icon" onClick={dismiss} aria-label={t('Schließen')}><X size={centered ? 18 : 16} /></button>
         </div>
         {p?.webcam.available !== false && (
-          <button type="button" className="block w-full aspect-video" onClick={openPage} aria-label="3D-Drucker öffnen">
+          <button type="button" className="block w-full aspect-video" onClick={openPage} aria-label={t('3D-Drucker öffnen')}>
             <PrinterWebcam className="w-full h-full" />
           </button>
         )}
@@ -313,8 +313,8 @@ function PrinterPopupLayer({ popup, position, size }: { popup: PrinterPopupEvent
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mt-2 text-sm">
               {p.active && (
                 <span className="tabular-nums">
-                  <span className="text-muted">noch</span> {duration(p.progress?.printTimeLeft)}
-                  {end && <span className="text-muted"> · bis {end}</span>}
+                  {t('noch {duration}', { duration: duration(p.progress?.printTimeLeft) })}
+                  {end && <span className="text-muted"> · {t('bis')} {end}</span>}
                 </span>
               )}
               <PrinterTemps temps={p.temps} />
@@ -323,9 +323,9 @@ function PrinterPopupLayer({ popup, position, size }: { popup: PrinterPopupEvent
         )}
         <div className="p-3 flex gap-2">
           {/* the hide button gets the remaining width, so its longer text stays on one line */}
-          <button type="button" className={`btn !py-1.5 !text-xs whitespace-nowrap ${popup.reason === 'interval' && popup.jobId ? '' : 'flex-1'}`} onClick={openPage}><Printer3d size={14} /> Drucker öffnen</button>
+          <button type="button" className={`btn !py-1.5 !text-xs whitespace-nowrap ${popup.reason === 'interval' && popup.jobId ? '' : 'flex-1'}`} onClick={openPage}><Printer3d size={14} /> {t('Drucker öffnen')}</button>
           {popup.reason === 'interval' && popup.jobId && (
-            <button type="button" className="btn !py-1.5 !text-xs flex-1 whitespace-nowrap" onClick={() => hide(popup.jobId!)}><BellOff size={14} /> Bis Druckende ausblenden</button>
+            <button type="button" className="btn !py-1.5 !text-xs flex-1 whitespace-nowrap" onClick={() => hide(popup.jobId!)}><BellOff size={14} /> {t('Bis Druckende ausblenden')}</button>
           )}
         </div>
         <motion.div className="h-1 origin-left" style={{ background: color }} initial={{ scaleX: 1 }} animate={{ scaleX: 0 }} transition={{ duration: seconds, ease: 'linear' }} />

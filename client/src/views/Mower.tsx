@@ -77,32 +77,32 @@ function MapCard({ d, v, onExpand }: { d: Device; v: Record<string, unknown>; on
   const data = hasMapData(v);
   return (
     <Panel
-      title="Karte"
+      title={t('Karte')}
       right={
         <div className="flex items-center gap-2">
-          {live && <span className="chip on !cursor-default" style={toneStyle(status.color)}><i className="w-1.5 h-1.5 rounded-full bg-white anim-breathe" /> Live</span>}
-          {data && <button type="button" className="btn btn-icon" onClick={onExpand} aria-label="Karte groß anzeigen"><Expand size={16} /></button>}
+          {live && <span className="chip on !cursor-default" style={toneStyle(status.color)}><i className="w-1.5 h-1.5 rounded-full bg-white anim-breathe" /> {t('Live')}</span>}
+          {data && <button type="button" className="btn btn-icon" onClick={onExpand} aria-label={t('Karte groß anzeigen')}><Expand size={16} /></button>}
         </div>
       }
     >
       {data ? (
         <>
-          <button type="button" className="mower-ground block w-full p-0 cursor-zoom-in" onClick={onExpand} aria-label="Karte groß anzeigen">
+          <button type="button" className="mower-ground block w-full p-0 cursor-zoom-in" onClick={onExpand} aria-label={t('Karte groß anzeigen')}>
             <MowerMap d={d} values={v} className="mower-map-page" />
           </button>
           <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-xs text-muted">
-            <Key color={MAP_COLORS.swath} label="Gemäht (diese Sitzung)" round={false} />
-            <Key color={MAP_COLORS.start} label="Start" />
-            <Key color={status.color} label="Mäher" round={false} />
-            {d.states.station && <Key color={MAP_COLORS.station} label="Ladestation" round={false} />}
-            {located !== null && <span className="ml-auto">Position {timeAgo(located)}</span>}
+            <Key color={MAP_COLORS.swath} label={t('Gemäht (diese Sitzung)')} round={false} />
+            <Key color={MAP_COLORS.start} label={t('Start')} />
+            <Key color={status.color} label={t('Mäher')} round={false} />
+            {d.states.station && <Key color={MAP_COLORS.station} label={t('Ladestation')} round={false} />}
+            {located !== null && <span className="ml-auto">{t('Position {time}', { time: timeAgo(located) })}</span>}
           </div>
         </>
       ) : (
         <p className="text-sm text-muted">
           {mapped
-            ? 'Noch keine Kartendaten. Die Karte füllt sich, sobald der Mäher fährt.'
-            : 'Für die Karte die Datenpunkte Position, Fahrspur und Kartenausschnitt zuordnen. Im navimow-Adapter dazu die Karte (mapEnabled) einschalten.'}
+            ? t('Noch keine Kartendaten. Die Karte füllt sich, sobald der Mäher fährt.')
+            : t('Für die Karte die Datenpunkte Position, Fahrspur und Kartenausschnitt zuordnen. Im navimow-Adapter dazu die Karte (mapEnabled) einschalten.')}
         </p>
       )}
     </Panel>
@@ -119,17 +119,17 @@ function StatusCard({ d, v }: { d: Device; v: Record<string, unknown> }) {
   const charging = status.activity === 'charging' || (isDocked(status.activity) && battery !== null && battery < 100);
   const showProgress = Boolean(d.states.progress || d.states.track);
   return (
-    <Panel title="Zustand" className="h-full">
+    <Panel title={t('Zustand')} className="h-full">
       {(showProgress || d.states.battery) && (
         <div className="grid grid-cols-2 gap-3 justify-items-center">
-          {showProgress && <div className="w-full max-w-[10rem]"><ArcGauge value={progress} max={100} unit="%" colors={['#0ea5e9', status.color]} label="Fortschritt" /></div>}
-          {d.states.battery && <div className="w-full max-w-[10rem]"><LiquidGauge percent={battery} color={battery !== null && battery <= 20 ? '#f43f5e' : '#34d399'} charging={charging} label={charging ? 'Akku · lädt' : 'Akku'} /></div>}
+          {showProgress && <div className="w-full max-w-[10rem]"><ArcGauge value={progress} max={100} unit="%" colors={['#0ea5e9', status.color]} label={t('Fortschritt')} /></div>}
+          {d.states.battery && <div className="w-full max-w-[10rem]"><LiquidGauge percent={battery} color={battery !== null && battery <= 20 ? '#f43f5e' : '#34d399'} charging={charging} label={t(charging ? 'Akku · lädt' : 'Akku')} /></div>}
         </div>
       )}
       {(d.states.area || d.states.weekArea || area !== null) && (
         <div className="grid grid-cols-2 gap-2.5 mt-4">
-          <Fact label="Diese Sitzung" value={areaText(area)} sub={progress !== null ? `${num(progress, 0)} % der Fläche` : undefined} />
-          {d.states.weekArea && <Fact label="Diese Woche" value={areaText(numOrNull(v.weekArea))} />}
+          <Fact label={t('Diese Sitzung')} value={areaText(area)} sub={progress !== null ? t('{value} % der Fläche', { value: num(progress, 0) }) : undefined} />
+          {d.states.weekArea && <Fact label={t('Diese Woche')} value={areaText(numOrNull(v.weekArea))} />}
         </div>
       )}
     </Panel>
@@ -141,11 +141,11 @@ function ControlsCard({ d, v }: { d: Device; v: Record<string, unknown> }) {
   const status = mowerStatus(v.state);
   const hasCommands = ['start', 'pause', 'resume', 'home'].some((k) => d.states[k]);
   return (
-    <Panel title="Steuerung" className="h-full flex flex-col">
+    <Panel title={t('Steuerung')} className="h-full flex flex-col">
       {hasCommands ? (
         <MowerCommandButtons d={d} activity={status.activity} fill />
       ) : (
-        <p className="text-sm text-muted">Keine Knöpfe zugeordnet. Unter Einstellungen → Geräte die Datenpunkte für Start, Pause, Fortsetzen und Zur Station eintragen.</p>
+        <p className="text-sm text-muted">{t('Keine Knöpfe zugeordnet. Unter Einstellungen → Geräte die Datenpunkte für Start, Pause, Fortsetzen und Zur Station eintragen.')}</p>
       )}
     </Panel>
   );
@@ -158,7 +158,7 @@ function MaintenanceCard({ d }: { d: Device }) {
   const hasCommands = ['start', 'pause', 'resume', 'home'].some((k) => d.states[k]);
   if (!hasMaintenance && !hasCommands) return null;
   return (
-    <Panel title="Wartung">
+    <Panel title={t('Wartung')}>
       {hasMaintenance && (
         <div className="flex flex-wrap gap-2 mb-4">
           {d.states.refresh && (
@@ -173,7 +173,7 @@ function MaintenanceCard({ d }: { d: Device }) {
             <ConfirmButton
               icon={<MapPinOff size={15} />}
               label={t(MAINTENANCE_LABELS.station)}
-              question="Station vergessen?"
+              question={t('Station vergessen?')}
               busy={busy === 'station'}
               onConfirm={() => send('station', t(MAINTENANCE_LABELS.station), '')}
             />
@@ -181,8 +181,8 @@ function MaintenanceCard({ d }: { d: Device }) {
         </div>
       )}
       <p className="text-xs text-muted leading-relaxed">
-        Befehle gehen über die Navimow-Cloud an den Mäher; der Zustand folgt mit bis zu einer Minute Verzögerung.
-        {d.states.station && ' Eine vergessene Ladestation bestimmt der Adapter beim nächsten Andocken neu.'}
+        {t('Befehle gehen über die Navimow-Cloud an den Mäher; der Zustand folgt mit bis zu einer Minute Verzögerung.')}
+        {d.states.station && ` ${t('Eine vergessene Ladestation bestimmt der Adapter beim nächsten Andocken neu.')}`}
       </p>
     </Panel>
   );
@@ -198,17 +198,17 @@ function DetailsCard({ d, v }: { d: Device; v: Record<string, unknown> }) {
   const station = parsePoint(v.station);
   const at = (t: number) => `${clockTime(t)} (${timeAgo(t)})`;
   const rows: [string, string][] = [];
-  if (v.state != null && v.state !== '') rows.push(['Zustand (Adapter)', String(v.state)]);
-  if (v.model) rows.push(['Modell', String(v.model)]);
-  if (v.firmware) rows.push(['Firmware', String(v.firmware)]);
-  if (updated) rows.push(['Letzte Statusmeldung', at(updated)]);
-  if (located) rows.push(['Letzte Position', at(located)]);
-  if (x !== null && y !== null) rows.push(['Position', `x ${num(x, 2)} m · y ${num(y, 2)} m`]);
-  if (d.states.station) rows.push(['Ladestation', station ? `x ${num(station.x, 2)} m · y ${num(station.y, 2)} m` : 'noch unbekannt (wird beim Andocken bestimmt)']);
-  if (d.states.online) rows.push(['Navimow-Cloud', isOn(v.online) ? 'verbunden' : 'getrennt']);
+  if (v.state != null && v.state !== '') rows.push([t('Zustand (Adapter)'), String(v.state)]);
+  if (v.model) rows.push([t('Modell'), String(v.model)]);
+  if (v.firmware) rows.push([t('Firmware'), String(v.firmware)]);
+  if (updated) rows.push([t('Letzte Statusmeldung'), at(updated)]);
+  if (located) rows.push([t('Letzte Position'), at(located)]);
+  if (x !== null && y !== null) rows.push([t('Position'), `x ${num(x, 2)} m · y ${num(y, 2)} m`]);
+  if (d.states.station) rows.push([t('Ladestation'), station ? `x ${num(station.x, 2)} m · y ${num(station.y, 2)} m` : t('noch unbekannt (wird beim Andocken bestimmt)')]);
+  if (d.states.online) rows.push([t('Navimow-Cloud'), isOn(v.online) ? t('verbunden') : t('getrennt')]);
   if (!rows.length) return null;
   return (
-    <Panel title="Details">
+    <Panel title={t('Details')}>
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
         {rows.map(([k, val]) => (
           <div key={k} className="contents">
@@ -227,10 +227,10 @@ function Problem({ d, v }: { d: Device; v: Record<string, unknown> }) {
   const offline = Boolean(d.states.online) && !isOn(v.online);
   if (!offline && !status.problem) return null;
   const [title, text] = offline
-    ? ['Keine Verbindung zur Navimow-Cloud', 'Der ioBroker-Adapter navimow ist nicht mit der Cloud verbunden: Werte können veraltet sein und Befehle kommen nicht an. Im ioBroker die Instanz prüfen und bei Bedarf neu anmelden.']
+    ? [t('Keine Verbindung zur Navimow-Cloud'), t('Der ioBroker-Adapter navimow ist nicht mit der Cloud verbunden: Werte können veraltet sein und Befehle kommen nicht an. Im ioBroker die Instanz prüfen und bei Bedarf neu anmelden.')]
     : status.activity === 'lifted'
-      ? ['Mäher angehoben', 'Der Mäher meldet, dass er angehoben wurde. Bitte vor Ort nachsehen und ihn wieder absetzen.']
-      : [`Mäher meldet: ${status.label}`, 'Bitte den Mäher in der Navimow-App oder vor Ort prüfen.'];
+      ? [t('Mäher angehoben'), t('Der Mäher meldet, dass er angehoben wurde. Bitte vor Ort nachsehen und ihn wieder absetzen.')]
+      : [t('Mäher meldet: {status}', { status: t(status.label) }), t('Bitte den Mäher in der Navimow-App oder vor Ort prüfen.')];
   return (
     <div className="glass tile tone-alert active p-4 mb-4 flex items-start gap-3" role="status">
       <div className="icon-bubble on">{offline ? <CloudOff size={20} /> : <TriangleAlert size={20} />}</div>
@@ -248,7 +248,7 @@ function MowerPanels({ d, chooser }: { d: Device; chooser: ReactNode }) {
   const [big, setBig] = useState(false);
   useNow(30000);
   const updated = msOrNull(v.updated);
-  const subtitle = [v.model ? `Modell ${String(v.model)}` : null, updated ? `Status ${timeAgo(updated)}` : null].filter(Boolean).join(' · ') || undefined;
+  const subtitle = [v.model ? t('Modell {name}', { name: String(v.model) }) : null, updated ? t('Status {time}', { time: timeAgo(updated) }) : null].filter(Boolean).join(' · ') || undefined;
   // two columns only when the page itself is wide enough (map | state, controls, maintenance, details); below,
   // state and controls side by side above the map (from about 32rem, e.g. a 1200×1920 display at DPR 2),
   // on phones everything in one column: state, controls, map, maintenance, details
@@ -277,7 +277,7 @@ function MowerPanels({ d, chooser }: { d: Device; chooser: ReactNode }) {
           <div className="flex items-center gap-3">
             <h2 className="text-lg font-semibold flex-1 truncate">{d.name}</h2>
             <MowerStateChip value={v.state} />
-            <button type="button" className="btn btn-icon" onClick={() => setBig(false)} aria-label="Schließen"><X size={18} /></button>
+            <button type="button" className="btn btn-icon" onClick={() => setBig(false)} aria-label={t('Schließen')}><X size={18} /></button>
           </div>
           <div className="mower-ground"><MowerMap d={d} values={v} className="mower-map-large" /></div>
         </div>
@@ -295,11 +295,11 @@ export function MowerView() {
   if (!d) {
     return (
       <div>
-        <PageHeader title="Mähroboter" />
+        <PageHeader title={t('Mähroboter')} />
         <Empty
           icon={<LawnMower size={28} />}
-          title="Kein Mähroboter eingerichtet"
-          text="Lege unter Einstellungen → Geräte einen Mähroboter an. Mit dem ioBroker-Adapter navimow trägt „Aus navimow übernehmen“ alle Datenpunkte automatisch ein."
+          title={t('Kein Mähroboter eingerichtet')}
+          text={t('Lege unter Einstellungen → Geräte einen Mähroboter an. Mit dem ioBroker-Adapter navimow trägt „Aus navimow übernehmen“ alle Datenpunkte automatisch ein.')}
         >
           <OpenSettingsButton />
         </Empty>

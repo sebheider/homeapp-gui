@@ -3,6 +3,7 @@ import type { KeyboardEvent, PointerEvent } from 'react';
 import { GripVertical, MoveDiagonal2, Settings2, Trash2 } from 'lucide-react';
 import type { GridRect, Widget } from '../../../lib/widgets';
 import { widgetLabel } from '../shared';
+import { t } from '../../../lib/i18n';
 
 /** Active pointer gesture of the editor. */
 export interface Drag {
@@ -35,17 +36,17 @@ export function EditFrame({ w, active, canDrag, onPointerDown, onPointerMove, on
       <div className="cdash-bar flex items-center gap-1 p-1">
         {canDrag && (
           <button type="button" className="btn !p-2 min-h-9 min-w-9 cursor-grab active:cursor-grabbing touch-none"
-            aria-label={`${label} verschieben (Spalte ${w.x + 1}, Zeile ${w.y + 1}, ${w.w} × ${w.h})`}
-            title="Ziehen zum Verschieben · Tastatur: Pfeiltasten verschieben, Umschalt + Pfeiltasten ändern die Größe"
+            aria-label={t('{label} verschieben (Spalte {column}, Zeile {row}, {width} × {height})', { label, column: w.x + 1, row: w.y + 1, width: w.w, height: w.h })}
+            title={t('Ziehen zum Verschieben · Tastatur: Pfeiltasten verschieben, Umschalt + Pfeiltasten ändern die Größe')}
             onPointerDown={(e) => onPointerDown(e, 'move')} onKeyDown={onKey} {...gesture}
           ><GripVertical size={16} aria-hidden /></button>
         )}
         <span className="text-xs font-semibold truncate flex-1 min-w-0">{label} <span className="text-muted font-normal">· {w.w} × {w.h}</span></span>
-        <button type="button" className="btn !p-2 min-h-9 min-w-9" onClick={onSettings} aria-label={`${label}: Einstellungen`} title="Einstellungen"><Settings2 size={16} /></button>
-        <button type="button" className="btn !p-2 min-h-9 min-w-9 danger" onClick={onDelete} aria-label={`${label} entfernen`} title="Entfernen"><Trash2 size={16} /></button>
+        <button type="button" className="btn !p-2 min-h-9 min-w-9" onClick={onSettings} aria-label={t('{label}: Einstellungen', { label })} title={t('Einstellungen')}><Settings2 size={16} /></button>
+        <button type="button" className="btn !p-2 min-h-9 min-w-9 danger" onClick={onDelete} aria-label={t('{label} entfernen', { label })} title={t('Entfernen')}><Trash2 size={16} /></button>
       </div>
       {canDrag && (
-        <button type="button" className="cdash-resize btn !p-1.5 touch-none" aria-label={`${label}: Größe ändern`} title="Ziehen ändert die Größe"
+        <button type="button" className="cdash-resize btn !p-1.5 touch-none" aria-label={t('{label}: Größe ändern', { label })} title={t('Ziehen ändert die Größe')}
           tabIndex={-1} onPointerDown={(e) => onPointerDown(e, 'resize')} {...gesture}
         ><MoveDiagonal2 size={15} aria-hidden /></button>
       )}

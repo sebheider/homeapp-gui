@@ -8,6 +8,7 @@ import { KIND_STYLE, KindIcon, SnapshotImage, motionKey, useRecentMotion } from 
 import { HudPanel, toneStyle } from '../../components/Hud';
 import { MOTION_LABEL, type CameraInfo, type MotionEvent } from '../../lib/types';
 import { C } from './colors';
+import { t } from '../../lib/i18n';
 
 /** Camera picture in a HUD frame (brackets, scan lines, LIVE marker); glows while something was detected. */
 export function HudCamera({ cam }: { cam: CameraInfo }) {
@@ -26,7 +27,7 @@ export function HudCamera({ cam }: { cam: CameraInfo }) {
       </div>
       {evt && (
         <div className="absolute bottom-2 left-2 z-[3] hud-chip !text-[0.65rem] !py-0.5 backdrop-blur" style={toneStyle(color)}>
-          <KindIcon kind={evt.kind} size={11} /> {MOTION_LABEL[evt.kind]} {timeAgo(evt.ts)}
+          <KindIcon kind={evt.kind} size={11} /> {t(MOTION_LABEL[evt.kind])} {timeAgo(evt.ts)}
         </div>
       )}
     </button>
@@ -43,8 +44,8 @@ function ActivityTimeline({ events, now, hours = 6, hideEmpty = false }: { event
   return (
     <div className="hud-activity mt-3">
       <div className="flex justify-between text-[0.65rem] uppercase tracking-[0.18em] text-muted mb-1.5">
-        <span>Aktivität · {hours} h</span>
-        <span>{list.length} {list.length === 1 ? 'Ereignis' : 'Ereignisse'}</span>
+        <span>{t('Aktivität · {hours} h', { hours })}</span>
+        <span>{t(list.length === 1 ? '{count} Ereignis' : '{count} Ereignisse', { count: list.length })}</span>
       </div>
       <div className="relative h-9 rounded-xl overflow-hidden border border-line" style={{ background: 'color-mix(in srgb, var(--tone) 7%, transparent)' }}>
         {Array.from({ length: hours - 1 }, (_, i) => <i key={i} className="absolute top-0 bottom-0 w-px bg-[var(--line)]" style={{ left: `${((i + 1) / hours) * 100}%` }} />)}
@@ -54,7 +55,7 @@ function ActivityTimeline({ events, now, hours = 6, hideEmpty = false }: { event
           return (
             <span
               key={motionKey(e)}
-              title={`${MOTION_LABEL[e.kind]} · ${e.name} · ${clockTime(e.ts)}`}
+              title={`${t(MOTION_LABEL[e.kind])} · ${e.name} · ${clockTime(e.ts)}`}
               className={`absolute top-1/2 rounded-full ${i === 0 ? 'anim-ring' : ''}`}
               style={{ ...toneStyle(c), left: `${Math.min(98.5, ((e.ts - from) / (now - from)) * 100)}%`, width: size, height: size, marginLeft: -size / 2, marginTop: -size / 2, background: c, boxShadow: `0 0 10px ${c}` }}
             />
@@ -64,7 +65,7 @@ function ActivityTimeline({ events, now, hours = 6, hideEmpty = false }: { event
       </div>
       <div className="flex justify-between text-[0.6rem] text-muted mt-1">
         <span>−{hours} h</span>
-        <span>jetzt</span>
+        <span>{t('jetzt')}</span>
       </div>
     </div>
   );
@@ -80,9 +81,9 @@ export function SecurityPanel({ contacts, compact = false }: { contacts: Overvie
   const shownContacts = compact ? contacts.filter((c) => c.open) : contacts;
   return (
     <HudPanel
-      title="Sicherheit"
+      title={t('Sicherheit')}
       color={recent ? C.alert : C.violet}
-      right={cameras.length ? `${cameras.length} ${cameras.length === 1 ? 'Kamera' : 'Kameras'}` : undefined}
+      right={cameras.length ? t(cameras.length === 1 ? '{count} Kamera' : '{count} Kameras', { count: cameras.length }) : undefined}
       className={compact ? `kiosk-security h-full min-h-0 flex flex-col ${shownContacts.length ? 'has-contacts' : ''}` : 'h-full'}
       bodyClassName={compact ? 'flex-1 min-h-0 flex flex-col justify-center' : ''}
     >
@@ -97,7 +98,7 @@ export function SecurityPanel({ contacts, compact = false }: { contacts: Overvie
         <div className="flex flex-wrap gap-2 mt-3">
           {shownContacts.map(({ d, open }) => (
             <span key={d.id} className="hud-chip" style={toneStyle(open ? C.alert : C.green)}>
-              {open ? <DoorOpen size={12} /> : <DoorClosed size={12} />} {d.name} {open ? 'offen' : 'zu'}
+              {open ? <DoorOpen size={12} /> : <DoorClosed size={12} />} {open ? t('{name} offen', { name: d.name }) : t('{name} geschlossen', { name: d.name })}
             </span>
           ))}
         </div>
