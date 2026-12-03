@@ -3,6 +3,7 @@
  * (`useEnergySeries`), the animated flow diagram and the battery gauge. Used by the dashboard and
  * the energy page.
  */
+import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { BatteryCharging, Car, House, PlugZap, Sun } from 'lucide-react';
 import { useStateValues, useStore } from '../lib/store';
@@ -90,7 +91,7 @@ export function useEnergySeries(hours: number) {
 interface NodeProps {
   x: number;
   y: number;
-  icon: React.ReactNode;
+  icon: ReactNode;
   label: string;
   watts: number | null;
   color: string;

@@ -1,3 +1,4 @@
+/** Device card of air conditioners. */
 import { Fan } from 'lucide-react';
 import { isOn } from '../../lib/store';
 import type { ChoiceOption, Device, ModeOption } from '../../lib/types';

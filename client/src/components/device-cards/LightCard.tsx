@@ -1,3 +1,4 @@
+/** Device card of lights (on/off, dimmer, colours). */
 import type { CSSProperties } from 'react';
 import { isOn } from '../../lib/store';
 import type { Device } from '../../lib/types';
@@ -55,7 +56,7 @@ export function LightCard({ d }: { d: Device }) {
       {d.states.color && on && (
         <div className="flex gap-2 flex-wrap">
           {SWATCHES.map((c) => (
-            <button
+            <button type="button"
               key={c}
               aria-label={`Farbe ${c}`}
               onClick={() => set(d.states.color, c)}

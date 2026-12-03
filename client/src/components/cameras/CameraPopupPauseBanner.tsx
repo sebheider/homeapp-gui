@@ -1,14 +1,16 @@
+/** Banner shown while camera pop-ups are paused in this browser, with a countdown and a button to end the pause. */
 import { useEffect } from 'react';
 import { BellOff } from 'lucide-react';
 import { useStore } from '../../lib/store';
 import { useNow } from '../../lib/hooks';
 import { CAMERA_POPUP_PAUSE_KEY, loadCameraPopupPause } from '../../lib/cameraPopups';
 
-/** Remains above every page until the pause expires or is ended manually. */
+/**
+ * Remains above every page until the pause expires or is ended manually. Also keeps the pause in sync
+ * with other tabs of this browser (localStorage).
+ */
 export function CameraPopupPauseBanner() {
   const until = useStore((s) => s.cameraPopupsSuppressedUntil);
-  const resume = useStore((s) => s.resumeCameraPopups);
-  const now = useNow(1000);
   useEffect(() => {
     const reconcile = () => {
       const deadline = loadCameraPopupPause();
@@ -24,6 +26,14 @@ export function CameraPopupPauseBanner() {
     reconcile();
     return () => window.removeEventListener('storage', sync);
   }, []);
+  // the one-second clock only runs while a pause is active (this component sits above every page)
+  return until ? <ActivePause until={until} /> : null;
+}
+
+/** The banner itself with the countdown; ends the pause once it has expired. */
+function ActivePause({ until }: { until: number }) {
+  const resume = useStore((s) => s.resumeCameraPopups);
+  const now = useNow(1000);
   useEffect(() => {
     if (until && now >= until && useStore.getState().cameraPopupsSuppressedUntil === until) resume();
   }, [until, now, resume]);
@@ -38,7 +48,7 @@ export function CameraPopupPauseBanner() {
           In diesem Browser bis {new Date(until).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} · noch {Math.ceil((until - now) / 60000)} Min.
         </span>
       </div>
-      <button className="btn !py-1.5 !px-3 !text-xs" onClick={resume}>Unterdrückung beenden</button>
+      <button type="button" className="btn !py-1.5 !px-3 !text-xs" onClick={resume}>Unterdrückung beenden</button>
     </div>
   );
 }

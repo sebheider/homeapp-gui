@@ -94,12 +94,21 @@ export function AreaChart({ series, height = 220, unit = '', compact = false, fo
   const padB = compact ? 4 : 24;
 
   const geo = useMemo(() => {
-    const pts = series.flatMap((s) => s.data);
-    if (!pts.length) return null;
-    const t0 = Math.min(...pts.map((p) => p[0]));
-    const t1 = Math.max(...pts.map((p) => p[0]));
-    let lo = autoMin ? Math.min(...pts.map((p) => p[1])) : Math.min(0, ...pts.map((p) => p[1]));
-    let hi = Math.max(...pts.map((p) => p[1]));
+    // one pass over all points: no temporary arrays, and no `Math.min(...arr)` spread that can exceed
+    // the engine's argument limit on long histories
+    let t0 = Infinity;
+    let t1 = -Infinity;
+    let lo = autoMin ? Infinity : 0;
+    let hi = -Infinity;
+    for (const s of series) {
+      for (const [t, v] of s.data) {
+        if (t < t0) t0 = t;
+        if (t > t1) t1 = t;
+        if (v < lo) lo = v;
+        if (v > hi) hi = v;
+      }
+    }
+    if (t0 === Infinity) return null;
     if (hi - lo < 1e-6) hi = lo + 1;
     // round the axis to a pleasant step
     const step = niceStep((hi - lo) / 4);
@@ -129,6 +138,9 @@ export function AreaChart({ series, height = 220, unit = '', compact = false, fo
   for (let t = d0.getTime() + 3600e3; t < t1; t += 3600e3) {
     if (new Date(t).getHours() % every === 0) hoursTicks.push(t);
   }
+
+  // closest point of every series to the hovered time, searched once per render (used by markers and tooltip)
+  const hoverPts = hover !== null && !compact ? series.map((s) => (s.data.length ? valueAt(s, hover) : null)) : null;
 
   // converts the pointer position to a time on the x axis
   const onMove = (e: React.PointerEvent) => {
@@ -190,7 +202,10 @@ export function AreaChart({ series, height = 220, unit = '', compact = false, fo
         {hover !== null && !compact && (
           <g>
             <line x1={x(hover)} x2={x(hover)} y1={padT} y2={H - padB} stroke="var(--muted)" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />
-            {series.map((s) => s.data.length > 0 && <circle key={s.id} cx={x(valueAt(s, hover)[0])} cy={y(valueAt(s, hover)[1])} r="4" fill={s.color} stroke="#fff" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />)}
+            {series.map((s, i) => {
+              const p = hoverPts?.[i];
+              return p && <circle key={s.id} cx={x(p[0])} cy={y(p[1])} r="4" fill={s.color} stroke="#fff" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />;
+            })}
           </g>
         )}
       </svg>
@@ -200,11 +215,11 @@ export function AreaChart({ series, height = 220, unit = '', compact = false, fo
           style={{ left: `${(x(hover) / W) * 100}%`, transform: `translateX(${x(hover) / W > 0.7 ? '-105%' : '8%'})`, background: 'color-mix(in srgb, var(--bg2) 90%, transparent)' }}
         >
           <div className="text-muted mb-1">{clockTime(hover)}</div>
-          {series.map((s) => s.data.length > 0 && (
+          {series.map((s, i) => hoverPts?.[i] && (
             <div key={s.id} className="flex items-center gap-2">
               <i className="w-2 h-2 rounded-full" style={{ background: s.color }} />
               <span>{s.label}</span>
-              <b className="ml-auto pl-3 tabular-nums">{fmt(valueAt(s, hover)[1])} {unit}</b>
+              <b className="ml-auto pl-3 tabular-nums">{fmt(hoverPts[i]![1])} {unit}</b>
             </div>
           ))}
         </div>

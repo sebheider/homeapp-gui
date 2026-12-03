@@ -30,7 +30,8 @@ export function WastePanel({ count = 4 }: { count?: number }) {
     );
   }
   const next = nextPickup(waste.upcoming, now);
-  const days = next ? waste.upcoming.slice(waste.upcoming.indexOf(next), waste.upcoming.indexOf(next) + Math.max(1, count)) : [];
+  const from = next ? waste.upcoming.indexOf(next) : -1;
+  const days = next ? waste.upcoming.slice(from, from + Math.max(1, count)) : [];
   return (
     <HudPanel title="Müllabfuhr" color="#a3e635" right={waste.demo ? 'Beispiel' : undefined}>
       {waste.error && <p className="text-xs text-amber-400 mb-2">{waste.error}</p>}

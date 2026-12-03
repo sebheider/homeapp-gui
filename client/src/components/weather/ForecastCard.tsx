@@ -1,3 +1,4 @@
+/** Three-day forecast card of the weather page. */
 import { CloudSun, Umbrella, Wind } from 'lucide-react';
 import { num } from '../../lib/format';
 import { describeCode, fmtTime, uvLevel } from '../../lib/weather';

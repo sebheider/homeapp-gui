@@ -1,3 +1,4 @@
+/** Preview tile of a camera in the camera grid. */
 import { motion } from 'motion/react';
 import { Expand } from 'lucide-react';
 import { useStore } from '../../lib/store';
@@ -14,7 +15,7 @@ export function CameraTile({ cam, onOpen }: { cam: CameraInfo; onOpen: () => voi
   const motionEvt = useRecentMotion(cam.id);
   const style = motionEvt ? KIND_STYLE[motionEvt.kind] : null;
   return (
-    <motion.button
+    <motion.button type="button"
       layout={!still}
       onClick={onOpen}
       className={`glass tile interactive block w-full text-left overflow-hidden p-0 ${style ? `${style.tone} active` : ''}`}

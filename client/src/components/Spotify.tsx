@@ -68,19 +68,19 @@ export function SpotifyControls({ s, size = 'md', className = '' }: { s: Spotify
   const z = SIZES[size];
   return (
     <div className={`flex items-center justify-center gap-1 ${className}`} onClick={stop}>
-      <button className={`sp-btn ${z.btn} ${s.shuffle ? 'on' : ''}`} disabled={!s.can.shuffle} aria-pressed={s.shuffle} aria-label="Zufallswiedergabe" title={s.shuffle ? 'Zufallswiedergabe an' : 'Zufallswiedergabe aus'} onClick={() => cmd({ action: 'shuffle', state: !s.shuffle })}>
+      <button type="button" className={`sp-btn ${z.btn} ${s.shuffle ? 'on' : ''}`} disabled={!s.can.shuffle} aria-pressed={s.shuffle} aria-label="Zufallswiedergabe" title={s.shuffle ? 'Zufallswiedergabe an' : 'Zufallswiedergabe aus'} onClick={() => cmd({ action: 'shuffle', state: !s.shuffle })}>
         <Shuffle size={z.icon} />
       </button>
-      <button className={`sp-btn ${z.btn}`} disabled={!s.can.previous} aria-label="Vorheriger Titel" title="Vorheriger Titel" onClick={() => cmd({ action: 'previous' })}>
+      <button type="button" className={`sp-btn ${z.btn}`} disabled={!s.can.previous} aria-label="Vorheriger Titel" title="Vorheriger Titel" onClick={() => cmd({ action: 'previous' })}>
         <SkipBack size={z.icon} fill="currentColor" />
       </button>
-      <button className={`sp-btn sp-play ${z.play}`} aria-label={s.playing ? 'Pause' : 'Wiedergabe fortsetzen'} title={s.playing ? 'Pause' : 'Fortsetzen'} onClick={() => cmd(s.playing ? { action: 'pause' } : { action: 'play' })}>
+      <button type="button" className={`sp-btn sp-play ${z.play}`} aria-label={s.playing ? 'Pause' : 'Wiedergabe fortsetzen'} title={s.playing ? 'Pause' : 'Fortsetzen'} onClick={() => cmd(s.playing ? { action: 'pause' } : { action: 'play' })}>
         {s.playing ? <Pause size={z.playIcon} fill="currentColor" /> : <Play size={z.playIcon} fill="currentColor" className="translate-x-[1px]" />}
       </button>
-      <button className={`sp-btn ${z.btn}`} disabled={!s.can.next} aria-label="Nächster Titel" title="Nächster Titel" onClick={() => cmd({ action: 'next' })}>
+      <button type="button" className={`sp-btn ${z.btn}`} disabled={!s.can.next} aria-label="Nächster Titel" title="Nächster Titel" onClick={() => cmd({ action: 'next' })}>
         <SkipForward size={z.icon} fill="currentColor" />
       </button>
-      <button className={`sp-btn ${z.btn} ${s.repeat !== 'off' ? 'on' : ''}`} disabled={!s.can.repeat} aria-pressed={s.repeat !== 'off'} aria-label={REPEAT_LABEL[s.repeat]} title={REPEAT_LABEL[s.repeat]} onClick={() => cmd({ action: 'repeat', state: NEXT_REPEAT[s.repeat] })}>
+      <button type="button" className={`sp-btn ${z.btn} ${s.repeat !== 'off' ? 'on' : ''}`} disabled={!s.can.repeat} aria-pressed={s.repeat !== 'off'} aria-label={REPEAT_LABEL[s.repeat]} title={REPEAT_LABEL[s.repeat]} onClick={() => cmd({ action: 'repeat', state: NEXT_REPEAT[s.repeat] })}>
         {s.repeat === 'track' ? <Repeat1 size={z.icon} /> : <Repeat size={z.icon} />}
       </button>
     </div>
@@ -148,7 +148,7 @@ export function SpotifyVolume({ s, className = '' }: { s: SpotifyState; classNam
   const Icon = vol === 0 ? VolumeX : vol < 40 ? Volume1 : Volume2;
   return (
     <div className={`flex items-center gap-2 min-w-0 ${className}`} onClick={stop}>
-      <button className="sp-btn w-8 h-8 shrink-0" aria-label={vol === 0 ? 'Ton wieder an' : 'Stummschalten'} title={vol === 0 ? 'Ton wieder an' : 'Stummschalten'} onClick={() => cmd({ action: 'volume', volume: vol === 0 ? lastVolume.current : 0 })}>
+      <button type="button" className="sp-btn w-8 h-8 shrink-0" aria-label={vol === 0 ? 'Ton wieder an' : 'Stummschalten'} title={vol === 0 ? 'Ton wieder an' : 'Stummschalten'} onClick={() => cmd({ action: 'volume', volume: vol === 0 ? lastVolume.current : 0 })}>
         <Icon size={18} />
       </button>
       <div className="flex-1 min-w-[4rem] sp-volume">

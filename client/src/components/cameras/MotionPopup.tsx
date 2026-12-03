@@ -86,12 +86,12 @@ export function MotionPopup() {
         </p>
         <div className="grid grid-cols-2 gap-2">
           {CAMERA_POPUP_PAUSE_MINUTES.map((minutes) => (
-            <button key={minutes} className="btn" onClick={() => { suppress(minutes); setPauseDialog(false); }}>
+            <button type="button" key={minutes} className="btn" onClick={() => { suppress(minutes); setPauseDialog(false); }}>
               {minutes < 60 ? `${minutes} Minuten` : minutes === 60 ? '1 Stunde' : `${minutes / 60} Stunden`}
             </button>
           ))}
         </div>
-        <button className="btn mt-4" onClick={() => setPauseDialog(false)}>Abbrechen</button>
+        <button type="button" className="btn mt-4" onClick={() => setPauseDialog(false)}>Abbrechen</button>
       </Modal>
     </>
   );
@@ -150,15 +150,15 @@ function MotionPopupLayer({ popup, seconds, refresh, live, position, size, dismi
             <div className={`font-semibold leading-tight truncate ${centered ? 'text-lg' : ''}`}>{MOTION_LABEL[kind]}: {popup.name}</div>
             <div className="text-xs text-muted">{popup.source} · {new Date(popup.ts).toLocaleTimeString('de-DE')}</div>
           </div>
-          <button className="btn btn-icon" onClick={dismiss} aria-label="Schließen"><X size={centered ? 18 : 16} /></button>
+          <button type="button" className="btn btn-icon" onClick={dismiss} aria-label="Schließen"><X size={centered ? 18 : 16} /></button>
         </div>
-        <button className="block w-full aspect-video" onClick={() => { openCam(popup.cameraId); dismiss(); }} aria-label="Kamera vergrößern">
+        <button type="button" className="block w-full aspect-video" onClick={() => { openCam(popup.cameraId); dismiss(); }} aria-label="Kamera vergrößern">
           {live
             ? <LiveImage id={popup.cameraId} seconds={refresh} quality={size === 'medium' ? 'balanced' : 'high'} className="w-full h-full" />
             : <SnapshotImage id={popup.cameraId} seconds={refresh} quality={size === 'medium' ? 'balanced' : 'high'} className="w-full h-full" />}
         </button>
         <div className="px-3 py-2">
-          <button className="btn !py-1.5 !text-xs w-full" onClick={onSuppress}><BellOff size={14} /> Kamera Popups unterdrücken</button>
+          <button type="button" className="btn !py-1.5 !text-xs w-full" onClick={onSuppress}><BellOff size={14} /> Kamera Popups unterdrücken</button>
         </div>
         <motion.div key={seconds} className="h-1 origin-left" style={{ background: color }} initial={{ scaleX: 1 }} animate={{ scaleX: 0 }} transition={{ duration: seconds, ease: 'linear' }} />
       </motion.div>

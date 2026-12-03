@@ -138,8 +138,8 @@ export function RadarMap({ lat, lon, tz, fill = false }: { lat: number; lon: num
         </div>
 
         <div className="absolute top-2 right-2 flex flex-col gap-1.5">
-          <button className="btn btn-icon backdrop-blur" aria-label="Hineinzoomen" disabled={zoom >= MAX_ZOOM} onClick={() => setZoom(zoom + 1)}><Plus size={15} /></button>
-          <button className="btn btn-icon backdrop-blur" aria-label="Herauszoomen" disabled={zoom <= MIN_ZOOM} onClick={() => setZoom(zoom - 1)}><Minus size={15} /></button>
+          <button type="button" className="btn btn-icon backdrop-blur" aria-label="Hineinzoomen" disabled={zoom >= MAX_ZOOM} onClick={() => setZoom(zoom + 1)}><Plus size={15} /></button>
+          <button type="button" className="btn btn-icon backdrop-blur" aria-label="Herauszoomen" disabled={zoom <= MIN_ZOOM} onClick={() => setZoom(zoom - 1)}><Minus size={15} /></button>
         </div>
 
         {error && <div className="absolute inset-x-0 bottom-0 bg-rose-500/80 text-white text-xs px-3 py-1.5">{error}</div>}
@@ -149,7 +149,7 @@ export function RadarMap({ lat, lon, tz, fill = false }: { lat: number; lon: num
 
       {frames.length > 0 && (
         <div className="flex items-center gap-3 mt-3">
-          <button className="btn btn-icon" aria-label={playing ? 'Pause' : 'Abspielen'} onClick={() => setPlaying(!playing)}>{playing ? <Pause size={15} /> : <Play size={15} />}</button>
+          <button type="button" className="btn btn-icon" aria-label={playing ? 'Pause' : 'Abspielen'} onClick={() => setPlaying(!playing)}>{playing ? <Pause size={15} /> : <Play size={15} />}</button>
           <input
             type="range"
             className="flex-1 accent-violet-400"
@@ -164,7 +164,7 @@ export function RadarMap({ lat, lon, tz, fill = false }: { lat: number; lon: num
           />
           <div className="text-xs tabular-nums text-right w-28">
             <div className="font-semibold">{fmtTime(frame?.time, tz)} Uhr</div>
-            <div className="text-muted">{ageMin <= 2 ? 'aktuell' : ageMin < 0 ? `in ${-ageMin} min` : `vor ${ageMin} min`}</div>
+            <div className="text-muted">{ageMin < -2 ? `in ${-ageMin} min` : ageMin <= 2 ? 'aktuell' : `vor ${ageMin} min`}</div>
           </div>
         </div>
       )}

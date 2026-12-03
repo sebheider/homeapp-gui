@@ -18,7 +18,7 @@ export function TopBar({ nav, view }: { nav: NavItem[]; view: View }) {
   return (
     <header className="top-bar">
       <div className="flex items-center gap-2">
-        <button className="btn btn-icon" onClick={() => setMenuOpen(true)} aria-label="Menü öffnen" title="Menü öffnen">
+        <button type="button" className="btn btn-icon" onClick={() => setMenuOpen(true)} aria-label="Menü öffnen" title="Menü öffnen">
           <Menu size={20} />
         </button>
       </div>
@@ -96,7 +96,7 @@ export function Launcher({ nav, view, appName }: { nav: NavItem[]; view: View; a
                 <div className="text-lg font-bold leading-tight truncate">{appName}</div>
                 <Clock className="text-sm text-muted" />
               </div>
-              <button className="btn btn-icon" onClick={close} aria-label="Menü schließen">
+              <button type="button" className="btn btn-icon" onClick={close} aria-label="Menü schließen">
                 <X size={20} />
               </button>
             </div>
@@ -106,7 +106,7 @@ export function Launcher({ nav, view, appName }: { nav: NavItem[]; view: View; a
                 const Icon = n.icon;
                 const active = view === n.id;
                 return (
-                  <button key={n.id} className={`launcher-tile tone-${pageTone(n.id)} ${active ? 'active' : ''}`} onClick={() => setView(n.id)} aria-current={active ? 'page' : undefined}>
+                  <button type="button" key={n.id} className={`launcher-tile tone-${pageTone(n.id)} ${active ? 'active' : ''}`} onClick={() => setView(n.id)} aria-current={active ? 'page' : undefined}>
                     <span className={`icon-bubble ${active ? 'on' : ''}`}><Icon size={24} /></span>
                     <span className="line-clamp-2 max-w-full text-center leading-tight [overflow-wrap:anywhere] [hyphens:auto]" lang="de">{n.label}</span>
                   </button>
@@ -123,7 +123,7 @@ export function Launcher({ nav, view, appName }: { nav: NavItem[]; view: View; a
               <span className="section-title">Menüleiste unten</span>
               <div className="segmented" role="radiogroup" aria-label="Menüleiste unten">
                 {MENU_MODES.map((m) => (
-                  <button key={m.mode} role="radio" aria-checked={mode === m.mode} onClick={() => setDisplay(menuModeSettings(m.mode))}>{m.label}</button>
+                  <button type="button" key={m.mode} role="radio" aria-checked={mode === m.mode} onClick={() => setDisplay(menuModeSettings(m.mode))}>{m.label}</button>
                 ))}
               </div>
             </div>

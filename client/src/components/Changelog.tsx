@@ -12,6 +12,8 @@ import { Modal } from './ui';
 const SEEN_KEY = 'seenVersion';
 /** Number of releases shown before "Ältere Versionen anzeigen". */
 const INITIAL_RELEASES = 3;
+/** Link targets rendered as anchors: http(s), mailto and relative addresses (no scheme at all). */
+const SAFE_HREF = /^(?:https?:\/\/|mailto:|[^:]*$)/i;
 
 /** Inline Markdown: **bold**, *italic*, `code` and [links](url). */
 function inline(text: string): ReactNode[] {
@@ -27,7 +29,8 @@ function inline(text: string): ReactNode[] {
     else if (t.startsWith('`')) out.push(<code key={key} className="text-[0.85em] bg-black/20 rounded px-1">{t.slice(1, -1)}</code>);
     else if (t.startsWith('[')) {
       const [, label, href] = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(t)!;
-      out.push(<a key={key} href={href} target="_blank" rel="noreferrer" className="underline">{label}</a>);
+      // only web / mail links become anchors (no `javascript:` or other schemes from the text)
+      out.push(SAFE_HREF.test(href) ? <a key={key} href={href} target="_blank" rel="noreferrer" className="underline">{label}</a> : label);
     } else out.push(<i key={key}>{t.slice(1, -1)}</i>);
     last = m.index + t.length;
   }
@@ -87,7 +90,7 @@ export function ChangelogDialog() {
         </section>
       ))}
       {!all && list.length > INITIAL_RELEASES && (
-        <button className="btn w-full mt-3" onClick={() => setAll(true)}>Ältere Versionen anzeigen ({list.length - INITIAL_RELEASES})</button>
+        <button type="button" className="btn w-full mt-3" onClick={() => setAll(true)}>Ältere Versionen anzeigen ({list.length - INITIAL_RELEASES})</button>
       )}
     </Modal>
   );
@@ -97,7 +100,7 @@ export function ChangelogDialog() {
 export function VersionLink({ className = '' }: { className?: string }) {
   const show = useStore((s) => s.showChangelog);
   return (
-    <button className={`inline-flex items-center gap-1.5 text-xs text-muted hover:text-fg ${className}`} onClick={() => show(true)} title="Was ist neu?">
+    <button type="button" className={`inline-flex items-center gap-1.5 text-xs text-muted hover:text-fg ${className}`} onClick={() => show(true)} title="Was ist neu?">
       <Sparkles size={12} /> Version {VERSION}
     </button>
   );
