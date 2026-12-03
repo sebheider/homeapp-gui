@@ -17,19 +17,19 @@
         "zh-cn": "首个 ioBroker.web 扩展版本：响应式仪表板、房间、灯光、温控、能源、摄像头、天气和信息亭模式"
       }
     },
-    "title": "HomeApp GUI",
+    "title": "ioBroker HomeApp",
     "titleLang": {
-      "en": "HomeApp GUI",
-      "de": "HomeApp GUI",
-      "ru": "HomeApp GUI",
-      "pt": "HomeApp GUI",
-      "nl": "HomeApp GUI",
-      "fr": "HomeApp GUI",
-      "it": "HomeApp GUI",
-      "es": "HomeApp GUI",
-      "pl": "HomeApp GUI",
-      "uk": "HomeApp GUI",
-      "zh-cn": "HomeApp GUI"
+      "en": "ioBroker HomeApp",
+      "de": "ioBroker HomeApp",
+      "ru": "ioBroker HomeApp",
+      "pt": "ioBroker HomeApp",
+      "nl": "ioBroker HomeApp",
+      "fr": "ioBroker HomeApp",
+      "it": "ioBroker HomeApp",
+      "es": "ioBroker HomeApp",
+      "pl": "ioBroker HomeApp",
+      "uk": "ioBroker HomeApp",
+      "zh-cn": "ioBroker HomeApp"
     },
     "desc": {
       "en": "Modern, responsive smart-home dashboard for wall tablets, phones and desktops – rooms, lights, climate, energy, cameras, weather and more, served directly by the ioBroker web adapter",
